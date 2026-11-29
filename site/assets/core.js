@@ -895,22 +895,39 @@
     var t = document.querySelector(".v-title"); R.recent.add(cve, cve + " " + (t ? t.textContent : ""));
   })();
 
-  // ---------- [UX] "More" menu in the nav: a <details> element (works without JS); the panel is placed with fixed
-  // positioning so the scrollable nav on phones cannot clip it, and it closes on Esc, outside clicks and link clicks.
+  // ---------- [UX] "More" menu in the nav: a <details> element (works without JS). While open, the panel is moved to
+  // <body> and placed with fixed positioning: inside the nav it was clipped by the nav's horizontal scroll on phones and
+  // covered by later page content (the top bar is its own layer for view transitions). It closes on Esc, outside clicks,
+  // page scroll, link clicks and when focus leaves it; Tab or Arrow Down from "More" moves into the list.
   (function navMore() {
     var dm = document.querySelector(".nav-more"); if (!dm) return;
     var menu = dm.querySelector(".nav-more-menu"), sum = dm.querySelector("summary");
+    menu.id = menu.id || "nav-more-menu"; sum.setAttribute("aria-controls", menu.id);
     function place() {
       var r = sum.getBoundingClientRect(), w = Math.min(240, innerWidth - 24);
       var x = R.en ? r.left : r.right - w;
       menu.style.top = (r.bottom + 8) + "px"; menu.style.left = Math.max(12, Math.min(x, innerWidth - w - 12)) + "px"; menu.style.width = w + "px";
     }
-    dm.addEventListener("toggle", function () { if (dm.open) place(); });
+    function close(focusSum) { if (dm.open) dm.open = false; if (focusSum) sum.focus(); }
+    dm.addEventListener("toggle", function () {
+      sum.setAttribute("aria-expanded", String(dm.open));
+      if (dm.open) { document.body.appendChild(menu); menu.classList.add("nav-more-menu--out"); place(); }
+      else if (menu.parentNode !== dm) { menu.classList.remove("nav-more-menu--out"); dm.appendChild(menu); }
+    });
     window.addEventListener("resize", function () { if (dm.open) place(); });
-    window.addEventListener("scroll", function () { if (dm.open) dm.open = false; }, { passive: true });
-    document.addEventListener("click", function (e) { if (dm.open && !dm.contains(e.target)) dm.open = false; });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dm.open) { dm.open = false; sum.focus(); } });
-    menu.addEventListener("click", function (e) { if (e.target.closest("a")) dm.open = false; });
+    window.addEventListener("scroll", function () { close(false); }, { passive: true });
+    document.addEventListener("click", function (e) { if (dm.open && !dm.contains(e.target) && !menu.contains(e.target)) close(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dm.open) close(true); });
+    sum.addEventListener("keydown", function (e) {
+      if (dm.open && ((e.key === "Tab" && !e.shiftKey) || e.key === "ArrowDown")) { var f = menu.querySelector("a"); if (f) { e.preventDefault(); f.focus(); } }
+    });
+    menu.addEventListener("keydown", function (e) {
+      var ls = [].slice.call(menu.querySelectorAll("a")), i = ls.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ls[(i + (e.key === "ArrowDown" ? 1 : ls.length - 1)) % ls.length].focus(); }
+      else if (e.key === "Tab" && ((e.shiftKey && i === 0) || (!e.shiftKey && i === ls.length - 1))) { e.preventDefault(); close(true); }
+    });
+    menu.addEventListener("focusout", function (e) { if (dm.open && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== sum) close(false); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) close(false); });
   })();
 
   // ---------- [UX] Faster page changes: prefetch a site page when the pointer rests on its link (or it gets focus),

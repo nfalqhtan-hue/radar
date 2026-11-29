@@ -404,3 +404,8 @@ footer.foot p { margin: 4px 0; max-width: 80ch; }
 /* [Learn] dictionary links from the beginner layer */
 .d-terms a, .v-terms a { color: inherit; text-decoration: underline dotted color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: 3px; }
 .d-terms a:hover b, .v-terms a:hover b { color: var(--accent); }
+/* [fix] the top bar's view-transition-name makes it its own stacking layer, which trapped the "More" menu's z-index inside it,
+   so later page content (the home search box) painted over the menu and took its clicks. Lift the whole bar above the page. */
+.topbar { position: relative; z-index: 30; }
+/* the open "More" panel lives in <body>, outside the header, so it carries its own text colours and sits above page content */
+.nav-more-menu--out { z-index: 60; color: var(--ink-text); font-family: inherit; }
