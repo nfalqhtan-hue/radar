@@ -1,5 +1,51 @@
 {
- "generated_at": "2026-11-29T01:47:56+00:00",
+ "generated_at": "2026-11-29T01:59:11+00:00",
+ "health": {
+  "kev": {
+   "state": "ok",
+   "last_try": "2026-11-29T01:55:51+00:00",
+   "last_ok": "2026-11-29T01:55:51+00:00",
+   "items": 18,
+   "fails_in_a_row": 0,
+   "last_fail": "2026-11-27T19:54:09+00:00",
+   "error": null,
+   "partial": null,
+   "fails_24h": 0
+  },
+  "nvd": {
+   "state": "ok",
+   "last_try": "2026-11-29T01:55:52+00:00",
+   "last_ok": "2026-11-29T01:55:52+00:00",
+   "items": 8,
+   "fails_in_a_row": 0,
+   "last_fail": "2026-11-27T19:54:09+00:00",
+   "error": null,
+   "partial": null,
+   "fails_24h": 0
+  },
+  "rss": {
+   "state": "ok",
+   "last_try": "2026-11-29T01:55:54+00:00",
+   "last_ok": "2026-11-29T01:55:54+00:00",
+   "items": 115,
+   "fails_in_a_row": 0,
+   "last_fail": null,
+   "error": null,
+   "partial": null,
+   "fails_24h": 0
+  },
+  "upd": {
+   "state": "ok",
+   "last_try": "2026-11-29T01:55:59+00:00",
+   "last_ok": "2026-11-29T01:55:59+00:00",
+   "items": 123,
+   "fails_in_a_row": 0,
+   "last_fail": "2026-11-27T19:54:09+00:00",
+   "error": null,
+   "partial": null,
+   "fails_24h": 0
+  }
+ },
  "risk_model": {
   "weights": {
    "cvss": 35,
