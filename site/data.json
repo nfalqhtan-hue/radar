@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T01:18:20+00:00",
+ "generated_at": "2026-11-29T01:47:56+00:00",
  "risk_model": {
   "weights": {
    "cvss": 35,
@@ -27,6 +27,86 @@
   ]
  },
  "items": [
+  {
+   "id": "CVE-2026-138099",
+   "type": "vul",
+   "title": "CVE-2026-138099: A vulnerability was identified in Tenda AC10U 1.18.6. Affected by this vulnerability is th",
+   "summary": "تم اكتشاف ثغرة في Tenda AC10U 1.18.6، حيث تؤدي التلاعبات إلى كتابة خارج الحدود. يمكن تنفيذ الهجوم عن بُعد، وتم تسريب استغلالها علنًا وقد تُستخدم.",
+   "severity": "high",
+   "score": 7.5,
+   "kev": false,
+   "system": "Tenda AC10U",
+   "source": "NVD",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-138099",
+   "date": "2026-11-29T01:16:58+00:00",
+   "sum_src": "llm",
+   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
+   "risk": 75,
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
+  },
+  {
+   "id": "CVE-2026-138100",
+   "type": "vul",
+   "title": "CVE-2026-138100: A security flaw has been discovered in MassGen up to 0.1.97. Affected by this issue is the",
+   "summary": "تم اكتشاف ثغرة أمنية في MassGen حتى الإصدار 0.1.97، حيث يؤدي تنفيذ هجوم عن بُعد إلى فشل آلية الحماية. تم نشر استغلال هذه الثغرة بشكل عام ويمكن استخدامه في الهجمات.",
+   "severity": "high",
+   "score": 7.3,
+   "kev": false,
+   "system": "MassGen",
+   "source": "NVD",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-138100",
+   "date": "2026-11-29T01:16:58+00:00",
+   "sum_src": "llm",
+   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
+   "risk": 74,
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
+  },
+  {
+   "id": "CVE-2026-138097",
+   "type": "vul",
+   "title": "CVE-2026-138097: A vulnerability was found in weison-tech yii2-cms up to 1.0.2. This impacts the function i",
+   "summary": "",
+   "severity": "high",
+   "score": 7.3,
+   "kev": false,
+   "system": "غير محدد",
+   "source": "NVD",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-138097",
+   "date": "2026-11-29T01:16:57+00:00",
+   "sum_src": "failed",
+   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
+   "risk": 37,
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
+  },
+  {
+   "id": "CVE-2026-138098",
+   "type": "vul",
+   "title": "CVE-2026-138098: A vulnerability was determined in weison-tech yii2-cms up to 1.0.2. Affected is an unknown",
+   "summary": "تم اكتشاف ثغرة في weison-tech yii2-cms حتى الإصدار 1.0.2، حيث تؤدي التلاعبات إلى منح صلاحيات غير صحيحة ويمكن استغلالها عن بُعد.",
+   "severity": "high",
+   "score": 7.3,
+   "kev": false,
+   "system": "غير محدد",
+   "source": "NVD",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-138098",
+   "date": "2026-11-29T01:16:57+00:00",
+   "sum_src": "llm",
+   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
+   "risk": 37,
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
+  },
   {
    "id": "CVE-2026-138093",
    "type": "vul",
@@ -125,7 +205,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-138091",
@@ -145,7 +226,8 @@
    "risk_level": "high",
    "expl": "none",
    "pub_exploit": true,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-138089",
@@ -265,7 +347,8 @@
    "risk_level": "high",
    "expl": "none",
    "pub_exploit": true,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-138083",
@@ -1100,7 +1183,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-138036",
@@ -1710,7 +1794,8 @@
    "risk_level": "high",
    "expl": "none",
    "pub_exploit": true,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-107967",
@@ -1765,7 +1850,8 @@
    "risk_level": "high",
    "expl": "none",
    "pub_exploit": true,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "8c4af505888b41dc",
@@ -2130,7 +2216,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-136115",
@@ -2150,7 +2237,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-134129",
@@ -2951,7 +3039,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-137965",
@@ -3971,7 +4060,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "2778b393e6347199",
@@ -4036,7 +4126,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-80504",
@@ -4496,7 +4587,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-135009",
@@ -4516,7 +4608,8 @@
    "risk_level": "medium",
    "expl": "none",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-134987",
@@ -5314,86 +5407,6 @@
    "fix": "unknown"
   },
   {
-   "id": "CVE-2026-134963",
-   "type": "vul",
-   "title": "CVE-2026-134963: Improper Control of Generation of Code ('Code Injection') vulnerability in Webdeclic WPMas",
-   "summary": "تم اكتشاف ثغرة في Webdeclic WPMasterToolKit تسمح بحقن شيفرة، وتؤثر على الإصدارات من n/a إلى 2.26.1.",
-   "severity": "critical",
-   "score": 9.9,
-   "kev": false,
-   "system": "Webdeclic WPMasterToolKit",
-   "source": "NVD",
-   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-134963",
-   "date": "2026-11-27T13:17:23+00:00",
-   "sum_src": "llm",
-   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
-   "risk": 45,
-   "risk_level": "medium",
-   "expl": "none",
-   "pub_exploit": false,
-   "fix": "unknown"
-  },
-  {
-   "id": "CVE-2026-135930",
-   "type": "vul",
-   "title": "CVE-2026-135930: Authentication Bypass by Spoofing vulnerability in TMS Amelia ameliabooking allows Identit",
-   "summary": "ثغرة في تطبيق TMS Amelia ameliabooking تسمح للمهاجم بالتحايل على المصادقة من خلال التزوير، مما يؤدي إلى تزوير الهوية. تؤثر الثغرة على إصدارات Amelia من n/a إلى 2.4.14.",
-   "severity": "critical",
-   "score": 9.1,
-   "kev": false,
-   "system": "TMS Amelia",
-   "source": "NVD",
-   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-135930",
-   "date": "2026-11-27T13:17:23+00:00",
-   "sum_src": "llm",
-   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
-   "risk": 44,
-   "risk_level": "medium",
-   "expl": "none",
-   "pub_exploit": false,
-   "fix": "unknown"
-  },
-  {
-   "id": "CVE-2026-135933",
-   "type": "vul",
-   "title": "CVE-2026-135933: Incorrect Privilege Assignment vulnerability in Tobias WebinarIgnition webinar-ignition al",
-   "summary": "تم الكشف عن ثغرة في Tobias WebinarIgnition تسمى CVE-2026-135933 تتعلق بتحديد الصلاحيات بشكل غير صحيح، مما يسمح للمهاجم بتحقيق ارتفاع في الصلاحيات. الثغرة تؤثر على إصدارات WebinarIgnition من n/a حتى 4.28.1.",
-   "severity": "critical",
-   "score": 9.8,
-   "kev": false,
-   "system": "Tobias WebinarIgnition",
-   "source": "NVD",
-   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-135933",
-   "date": "2026-11-27T13:17:23+00:00",
-   "sum_src": "llm",
-   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
-   "risk": 47,
-   "risk_level": "medium",
-   "expl": "none",
-   "pub_exploit": false,
-   "fix": "unknown"
-  },
-  {
-   "id": "CVE-2026-134957",
-   "type": "vul",
-   "title": "CVE-2026-134957: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulne",
-   "summary": "",
-   "severity": "high",
-   "score": 7.1,
-   "kev": false,
-   "system": "WP Chill Image Photo Gallery Final",
-   "source": "NVD",
-   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-134957",
-   "date": "2026-11-27T13:17:23+00:00",
-   "sum_src": "failed",
-   "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
-   "risk": 35,
-   "risk_level": "low",
-   "expl": "none",
-   "pub_exploit": false,
-   "fix": "unknown"
-  },
-  {
    "id": "4895aa5a5bc0ae74",
    "type": "sec",
    "title": "Microsoft Store App Found Delivering Vinci RAT Capable of Remote System Control",
@@ -5653,7 +5666,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-129243",
@@ -5673,7 +5687,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "b48a0d6824bd0643",
@@ -6273,7 +6288,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "0a95f1b09baa5bea",
@@ -7162,7 +7178,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-133469",
@@ -7182,7 +7199,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": true,
-   "fix": "fixed"
+   "fix": "fixed",
+   "page": true
   },
   {
    "id": "CVE-2025-41450",
@@ -7202,7 +7220,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": true,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2023-25914",
@@ -7222,7 +7241,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2023-25915",
@@ -7242,7 +7262,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-133324",
@@ -7262,7 +7283,8 @@
    "risk_level": "high",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "workaround"
+   "fix": "workaround",
+   "page": true
   },
   {
    "id": "CVE-2026-133275",
@@ -7282,7 +7304,8 @@
    "risk_level": "high",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "workaround"
+   "fix": "workaround",
+   "page": true
   },
   {
    "id": "CVE-2026-133311",
@@ -7302,7 +7325,8 @@
    "risk_level": "high",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "workaround"
+   "fix": "workaround",
+   "page": true
   },
   {
    "id": "CVE-2026-133303",
@@ -7322,7 +7346,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "workaround"
+   "fix": "workaround",
+   "page": true
   },
   {
    "id": "CVE-2026-133323",
@@ -7342,7 +7367,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "workaround"
+   "fix": "workaround",
+   "page": true
   },
   {
    "id": "79070e62a418859b",
@@ -8015,7 +8041,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "workaround"
+   "fix": "workaround",
+   "page": true
   },
   {
    "id": "CVE-2026-131914",
@@ -8035,7 +8062,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "workaround"
+   "fix": "workaround",
+   "page": true
   },
   {
    "id": "CVE-2026-132165",
@@ -8055,7 +8083,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "5326978d09caca4b",
@@ -8242,7 +8271,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "fixed"
+   "fix": "fixed",
+   "page": true
   },
   {
    "id": "CVE-2026-134624",
@@ -8262,7 +8292,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "791eea4767a7c389",
@@ -8523,7 +8554,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "fixed"
+   "fix": "fixed",
+   "page": true
   },
   {
    "id": "CVE-2026-123890",
@@ -8543,7 +8575,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": true,
-   "fix": "fixed"
+   "fix": "fixed",
+   "page": true
   },
   {
    "id": "CVE-2025-42884",
@@ -8563,7 +8596,8 @@
    "risk_level": "high",
    "expl": "confirmed",
    "pub_exploit": false,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "CVE-2026-76466",
@@ -8583,7 +8617,8 @@
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": true,
-   "fix": "unknown"
+   "fix": "unknown",
+   "page": true
   },
   {
    "id": "07b7afd7782b78ff",
