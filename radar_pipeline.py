@@ -1435,7 +1435,7 @@ def weekly_page(r):
   {"".join(out)}
   <p class="v-back v-share"><button class="btn" type="button" data-share data-en="Share">مشاركة</button>
     <a class="btn" href="../../report.html#week={e(wk)}" data-en="Interactive version">النسخة التفاعلية</a>
-    <a class="btn" href="../../feed.xml" data-en="Follow by RSS">تابع عبر RSS</a></p>
+    <a class="btn" href="../../follow.html" data-en="Follow by RSS">تابع عبر RSS</a></p>
 </main>
 <div class="wrap"><footer class="foot">
   <p data-en="Every number comes from the radar's records for this week. Exploitation from CISA's list, scores from NVD.">كل رقم هنا من سجلات الرادار لهذا الأسبوع. الاستغلال من قائمة CISA، والدرجات من NVD.</p>

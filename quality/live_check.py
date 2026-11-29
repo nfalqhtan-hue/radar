@@ -55,6 +55,8 @@ s, wp = get("reports/weekly/" + w0 + ".html"); wp = wp.decode()
 check("weekly page: live, own canonical URL and Open Graph tags", s == 200 and ("reports/weekly/" + w0 + ".html") in wp and "og:title" in wp)
 s, fx = get("feed.xml")
 import xml.dom.minidom
+s, fo = get("follow.html"); fo = fo.decode()
+check("follow page: live, readable, with the feed link to copy (RSS buttons lead here, not to raw XML)", s == 200 and 'id="feed-url"' in fo and "feed.xml" in fo and "follow.html" in wp)
 check("feed.xml: valid Atom with entries", s == 200 and len(xml.dom.minidom.parseString(fx).getElementsByTagName("entry")) >= 1)
 print(f"\n{ok} passed, {bad} failed")
 sys.exit(1 if bad else 0)

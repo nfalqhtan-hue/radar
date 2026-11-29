@@ -1,0 +1,18 @@
+/* Tech Radar: Follow page */
+.f-page { max-width: 820px; padding-top: 24px; padding-bottom: 30px; }
+.f-sec { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.f-sec:last-child { border-bottom: 0; }
+.f-sec h2 { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin: 0 0 6px; }
+.f-sec h3 { font-size: 16px; margin: 14px 0 6px; }
+.f-sec p { line-height: 1.85; margin: 0 0 8px; }
+.f-note { color: var(--muted); font-size: 14px; }
+.f-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.f-btns .f-main { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 700; }
+.f-copy { display: flex; gap: 8px; margin-top: 8px; }
+.f-copy input { flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; text-align: left; }
+.f-copy input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
+.f-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; line-height: 1.75; }
+.f-items { margin: 8px 0 0; padding-inline-start: 22px; display: grid; gap: 10px; }
+.f-items a { font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
+.f-items time { display: block; color: var(--muted); font-size: 13px; }
+.f-items p { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }

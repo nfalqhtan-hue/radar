@@ -379,7 +379,7 @@
       R.share(u, document.title, cp);
     };
     sh.appendChild(cp);
-    var rs = el("a", "btn", L("تابع عبر RSS", "Follow by RSS")); rs.href = "feed.xml"; sh.appendChild(rs);
+    var rs = el("a", "btn", L("تابع عبر RSS", "Follow by RSS")); rs.href = "follow.html"; sh.appendChild(rs);
     doc.appendChild(sh);
     document.querySelectorAll("#archive a").forEach(function (a) { a.setAttribute("aria-current", String(a.dataset.day === r.week)); });
   }
