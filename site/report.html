@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css?v=r9">
-<link rel="stylesheet" href="assets/report.css?v=r6">
+<link rel="stylesheet" href="assets/report.css?v=r9">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the report">انتقل إلى التقرير</a>
@@ -44,15 +44,19 @@
       </div>
     </div>
     <div class="page-head">
-      <h1 data-en="Daily security report">التقرير الأمني اليومي</h1>
-      <p data-en="One report per day, built automatically after midnight (Riyadh time) from what the radar collected that day. Every sentence comes from fixed rules applied to the numbers and records below.">تقرير لكل يوم، يُبنى تلقائياً بعد منتصف الليل (بتوقيت الرياض) مما جمعه الرادار في ذلك اليوم. كل جملة فيه ناتجة عن قواعد ثابتة تُطبَّق على الأرقام والسجلات أدناه.</p>
+      <h1 id="ph" data-en="Daily security report">التقرير الأمني اليومي</h1>
+      <p id="ph-p" data-en="One report per day, built automatically after midnight (Riyadh time) from what the radar collected that day. Every sentence comes from fixed rules applied to the numbers and records below.">تقرير لكل يوم، يُبنى تلقائياً بعد منتصف الليل (بتوقيت الرياض) مما جمعه الرادار في ذلك اليوم. كل جملة فيه ناتجة عن قواعد ثابتة تُطبَّق على الأرقام والسجلات أدناه.</p>
     </div>
   </div>
 </header>
 
 <main id="main" class="wrap r-page" tabindex="-1">
+  <div class="r-kind" role="group" aria-label="نوع التقرير" data-en-aria-label="Report type">
+    <button type="button" data-k="day" aria-pressed="true" data-en="Daily">يومي</button>
+    <button type="button" data-k="week" aria-pressed="false" data-en="Weekly">أسبوعي</button>
+  </div>
   <div class="r-bar">
-    <label class="r-pick"><span data-en="Report for">تقرير يوم</span> <select id="day"></select></label>
+    <label class="r-pick"><span id="pick-l" data-en="Report for">تقرير يوم</span> <select id="day"></select></label>
     <button class="export-btn" id="export" type="button" title="يفتح نافذة الطباعة: اختر «حفظ كـ PDF»" data-en-title="Opens the print dialog: choose “Save as PDF”"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Export PDF">تصدير PDF</span></button>
   </div>
   <div id="state"></div>
@@ -71,6 +75,6 @@
 </div>
 
 <script src="assets/core.js?v=r9"></script>
-<script src="assets/report.js?v=r6"></script>
+<script src="assets/report.js?v=r9"></script>
 </body>
 </html>

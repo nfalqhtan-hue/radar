@@ -186,33 +186,173 @@
     document.querySelectorAll("#archive a").forEach(function (a) { a.setAttribute("aria-current", String(a.dataset.day === r.day)); });
   }
 
-  function load(day) {
-    $("state").textContent = "";
-    fetch("reports/" + encodeURIComponent(day) + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (r) { if (!r || r.day !== day) throw new Error("bad-format"); render(r); var p = new URLSearchParams(); p.set("day", day); R.setHash(p); $("day").value = day; })
-      .catch(function (e) { $("doc").hidden = true; R.errorNotice($("state"), e, function () { load(day); }); });
+  // ---------- [UX] Weekly report: same rules as the daily one (facts from the pipeline, sentences written here)
+  var weekF = new Intl.DateTimeFormat(R.en ? "en-US" : "ar-SA-u-nu-latn-ca-gregory", { day: "numeric", month: "long" });
+  function weekName(w) {
+    var a = Date.parse(w + "T12:00:00+03:00"), b = a + 6 * 864e5;
+    return L("من الأحد ", "Sunday ") + weekF.format(a) + L(" إلى السبت ", " to Saturday ") + R.dateF.format(b);
   }
-  R.status("loading");
-  fetch("reports/index.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
-    idx = (d && Array.isArray(d.reports) ? d.reports : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.day); });
-    R.status("ok", idx.length ? Date.parse(idx[0].generated_at) || Date.now() : Date.now());
-    var sel = $("day"), ar = $("archive"); sel.textContent = ""; ar.textContent = "";
-    if (!idx.length) {
-      $("state").appendChild(el("div", "empty", L("لا توجد تقارير بعد. أول تقرير يُبنى بعد منتصف الليل لليوم الذي سبقه.", "No reports yet. The first one is built after midnight for the day before.")));
-      return;
-    }
-    idx.forEach(function (x) {
-      var o = el("option", null, dayName(x.day)); o.value = x.day; sel.appendChild(o);
-      var li = el("li"), a = el("a", null, dayName(x.day)); a.href = "#day=" + x.day; a.dataset.day = x.day;
-      a.onclick = function (e) { e.preventDefault(); load(x.day); window.scrollTo({ top: 0, behavior: R.reduced ? "auto" : "smooth" }); };
-      li.appendChild(a); var c = x.counts || {};
-      li.appendChild(el("span", null, cnt(num(c.vulns), VULN[0], VULN[1]) + R.comma + L("حرجة ", "critical ") + nf.format(num(c.critical)) + R.comma + L("مستغلة جديدة ", "new exploited ") + nf.format(num(c.kev_added))));
-      ar.appendChild(li);
+  var NEWS_T = { ai: L("ذكاء اصطناعي", "AI"), gen: L("شركات وأخبار تقنية", "Tech companies"), os: L("أنظمة التشغيل", "Operating systems"),
+    dev: L("أجهزة وجوالات", "Devices and phones"), fix: L("برمجيات ومشكلات محلولة", "Software and fixed issues") };
+  function weekSummary(r) {
+    var c = r.counts || {}, out = [], cov = num(r.coverage_days);
+    out.push(R.en
+      ? "This week the radar recorded " + cnt(num(c.vulns), null, VULN[1]) + " newly published in NVD: " + nf.format(num(c.critical)) + " critical by CVSS, " + nf.format(num(c.risk_high)) + " with a high or critical risk score."
+      : "رصد الرادار هذا الأسبوع " + cnt(num(c.vulns), VULN[0]) + " نُشرت في NVD، منها " + nf.format(num(c.critical)) + " حرجة حسب CVSS، و" + nf.format(num(c.risk_high)) + " درجة خطرها عالية أو حرجة.");
+    out.push(num(c.kev_added) ? (R.en ? "CISA added " + cnt(num(c.kev_added), null, VULN[1]) + " to its exploited list." : "وأضافت CISA " + cnt(num(c.kev_added), VULN[0]) + " إلى قائمة الثغرات المستغلة.")
+      : L("ولم تُضف CISA أي ثغرة إلى قائمة الاستغلال هذا الأسبوع.", "CISA added no vulnerability to its exploited list this week."));
+    if (num(c.public_exploit)) out.push(R.en ? "Exploit details became public for " + nf.format(num(c.public_exploit)) + " of them (not proof of exploitation)." : "ونُشرت تفاصيل استغلال " + nf.format(num(c.public_exploit)) + " منها، وهذا ليس إثباتاً لاستغلالها.");
+    out.push(R.en ? "Vendors published " + nf.format(num(c.updates)) + " security updates and advisories" + (num(c.updates_action) ? ", " + nf.format(num(c.updates_action)) + " fixing an exploited vulnerability." : ".")
+      : "وأصدرت الشركات " + nf.format(num(c.updates)) + " تحديثاً ونشرة أمنية" + (num(c.updates_action) ? "، منها " + nf.format(num(c.updates_action)) + " تصلح ثغرة مستغلة." : "."));
+    out.push(R.en ? "The radar collected " + nf.format(num(c.news)) + " news items, " + nf.format(num(c.news_sec)) + " about security." : "وجمع الرادار " + nf.format(num(c.news)) + " خبراً، منها " + nf.format(num(c.news_sec)) + " أمنية.");
+    if (cov < 7) out.push(R.en ? "The radar ran on " + cov + " of the 7 days, so these numbers may be incomplete." : "عمل الرادار " + nf.format(cov) + " أيام من 7 في هذا الأسبوع، فقد تكون الأرقام ناقصة.");
+    return out;
+  }
+  function weekRecs(r) {
+    var out = [], tv = r.top_vulns || [];
+    tv.filter(function (v) { return v.kev; }).slice(0, 3).forEach(function (v) {
+      out.push([(R.en ? "Patch " + str(v.id, 40) + " in " : "عالج " + str(v.id, 40) + " في ") + R.sysName(str(v.system, 100)) + (v.fix === "fixed" ? L(": صدر لها إصلاح موثّق، فطبّقه.", ": a documented fix exists, apply it.") : v.fix === "workaround" ? L(": يتوفر حل مؤقت إلى أن يصدر الإصلاح.", ": a workaround is available until a fix ships.") : L(": راجع موقع الشركة لمعرفة الإصلاح.", ": check the vendor's site for the fix.")),
+        L("لأنها مدرجة في قائمة CISA للثغرات التي ثبت استغلالها.", "Because it is in CISA's Known Exploited list.")]);
     });
-    sel.onchange = function () { load(sel.value); };
-    var want = R.hashParams().get("day");
-    load(idx.some(function (x) { return x.day === want; }) ? want : idx[0].day);
-  }).catch(function (e) { R.status("error"); R.errorNotice($("state"), e, function () { location.reload(); }); });
+    (r.updates || []).filter(function (u) { return u.action; }).slice(0, 3).forEach(function (u) {
+      out.push([(R.en ? "Install the " + str(u.vendor, 60) + " update “" : "ثبّت تحديث " + str(u.vendor, 60) + " «") + str(u.title, 140) + L("»", "”") + (u.fixed ? L(" (الإصدار المصحح ", " (fixed version ") + str(u.fixed, 80) + ")" : "") + ".",
+        u.kev ? L("لأنه يصلح ثغرة في قائمة CISA.", "Because it fixes a CISA-listed vulnerability.") : L("لأن الشركة تذكر أن ثغرة فيه مستغلة.", "Because the vendor says a flaw in it is exploited.")]);
+    });
+    var c = r.counts || {};
+    if (num(c.critical)) out.push([R.en ? "Review this week's " + nf.format(num(c.critical)) + " critical vulnerabilities against the products you use." : "راجع الثغرات الحرجة لهذا الأسبوع (" + nf.format(num(c.critical)) + ") مقابل المنتجات التي تستخدمها.",
+      L("خطورتها عالية حسب CVSS، لكن صدور إصلاح لا يعني أنه مثبّت لديك.", "They are severe by CVSS; a released fix does not mean it is installed on your systems.")]);
+    if (!out.length) out.push([L("لا إجراء عاجلاً من بيانات هذا الأسبوع. استمر في التحديثات المعتادة.", "No urgent action from this week's data. Keep up with regular updates."), ""]);
+    return out;
+  }
+  function renderWeek(r) {
+    var doc = $("doc"); doc.textContent = ""; doc.hidden = false; cur = r;
+    var head = el("header", "r-head");
+    var h = el("h2", null, L("التقرير الأمني الأسبوعي: ", "Weekly security report: ") + weekName(r.week)); h.id = "r-title"; head.appendChild(h);
+    var g = Date.parse(r.generated_at), meta = el("p", "r-meta");
+    meta.textContent = L("الفترة: سبعة أيام بتوقيت الرياض، من منتصف ليل الأحد. أُنشئ التقرير ", "Period: seven days, Riyadh time, from Sunday midnight. Generated ")
+      + (g ? R.dateF.format(g) + L("، الساعة ", ", ") + R.timeF.format(g) : "") + L(". أيام عمل الرادار: ", ". Days the radar ran: ") + nf.format(num(r.coverage_days)) + L(" من 7.", " of 7.");
+    head.appendChild(meta); doc.appendChild(head);
+
+    var s1 = sec(doc, L("خلاصة الأسبوع", "Week in brief"));
+    var p = el("p", "r-lead"); p.textContent = weekSummary(r).join(" "); s1.appendChild(p);
+    var c = r.counts || {}, pv = r.previous || {}, pc = pv.counts || {};
+    var KEYS = [["vulns", L("ثغرات جديدة", "New vulnerabilities")], ["critical", L("حرجة (CVSS)", "Critical (CVSS)")], ["risk_high", L("خطر عالٍ أو حرج", "High or critical risk")],
+      ["kev_added", L("أُضيفت لقائمة CISA", "Added to CISA's list")], ["updates", L("تحديثات ونشرات", "Updates")], ["news", L("أخبار", "News")]];
+    var strip = el("dl", "r-nums");
+    KEYS.forEach(function (k) {
+      var d = el("div"); d.appendChild(el("dt", null, k[1])); var dd = el("dd", "num", nf.format(num(c[k[0]])));
+      if (pv.comparable) { var df = num(c[k[0]]) - num(pc[k[0]]); dd.appendChild(el("small", "r-delta", (df > 0 ? "+" : "") + nf.format(df) + L(" عن السابق", " vs last week"))); }
+      d.appendChild(dd); strip.appendChild(d);
+    });
+    s1.appendChild(strip);
+    s1.appendChild(el("p", "r-note", pv.comparable ? L("المقارنة مع الأسبوع السابق (", "Compared with the previous week (") + weekName(pv.week) + L(")، وقد عمل الرادار كل أيام الأسبوعين.", "); the radar ran on every day of both weeks.")
+      : L("لا نعرض مقارنة بالأسبوع السابق: لم يعمل الرادار كل أيام الأسبوعين (", "No comparison with the previous week: the radar did not run on every day of both weeks (") + nf.format(num(r.coverage_days)) + L(" من 7 هذا الأسبوع، و", " of 7 this week, ") + nf.format(num(pv.coverage_days)) + L(" من 7 في السابق)، فالفرق لن يكون دقيقاً.", " of 7 the week before), so a difference would mislead.")));
+
+    var s2 = sec(doc, L("أهم 5 ثغرات حسب أولوية المعالجة", "Top 5 vulnerabilities by priority"), L("المستغلة أولاً، ثم درجة الخطر، ثم CVSS. الاستغلال والإصلاح حالتان منفصلتان، وصدور الإصلاح لا يعني أنه مثبّت لديك.", "Exploited first, then risk score, then CVSS. Exploitation and fix are separate; a released fix does not mean it is installed."));
+    if (!(r.top_vulns || []).length) s2.appendChild(el("p", "r-empty", L("لا ثغرات في هذا الأسبوع ضمن ما رصده الرادار.", "No vulnerabilities this week in what the radar tracked.")));
+    else {
+      var tw = el("div", "r-tw"), t = el("table", "r-table"), tr = el("tr");
+      [L("الثغرة", "Vulnerability"), L("المنتج", "Product"), "CVSS", L("درجة الخطر", "Risk"), L("الاستغلال", "Exploitation"), L("الإصلاح", "Fix"), L("المصدر الرسمي", "Official source")].forEach(function (x) { var th = el("th", null, x); th.scope = "col"; tr.appendChild(th); });
+      var th0 = el("thead"); th0.appendChild(tr); t.appendChild(th0);
+      var tb = el("tbody");
+      r.top_vulns.forEach(function (v) {
+        var st = { expl: ({ confirmed: 1, none: 1 })[v.expl] ? v.expl : "unknown", fix: ({ fixed: 1, workaround: 1, no_fix: 1 })[v.fix] ? v.fix : "unknown" };
+        var row = el("tr"); row.appendChild(cveCell(v));
+        row.appendChild(el("td", null, R.sysName(str(v.system, 120))));
+        row.appendChild(el("td", "num", typeof v.score === "number" ? v.score.toFixed(1) : "—"));
+        var rc = el("td"); rc.appendChild(R.riskBadge({ risk: typeof v.risk === "number" ? v.risk : null, riskLevel: R.RISK[v.risk_level] ? v.risk_level : "unknown", kev: !!v.kev })); row.appendChild(rc);
+        var ec = el("td"); ec.appendChild(R.statusPill("expl", st, true)); row.appendChild(ec);
+        var fc = el("td"); fc.appendChild(R.statusPill("fix", st, true)); row.appendChild(fc);
+        var sc = el("td", "r-links"); sc.appendChild(linkTo("NVD", "https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(str(v.id, 40))));
+        if (R.safeUrl(v.fix_url)) { sc.appendChild(document.createTextNode(" ")); sc.appendChild(linkTo(L("الإصلاح", "Fix"), v.fix_url)); }
+        row.appendChild(sc); tb.appendChild(row);
+      });
+      t.appendChild(tb); tw.appendChild(t); s2.appendChild(tw);
+    }
+
+    var s3 = sec(doc, L("أهم الأخبار التقنية", "Top tech news"), L("الأحدث من كل مجال بالتناوب (الذكاء الاصطناعي، والشركات، وأنظمة التشغيل، والأجهزة، والبرمجيات). منقولة عن مصادرها كما نُشرت، والملخصات آلية وقد تخطئ.", "The newest of each field in turn (AI, companies, operating systems, devices, software). As published by their sources; summaries are machine-written and can be wrong."));
+    if (!(r.news_tech || []).length) s3.appendChild(el("p", "r-empty", L("لا أخبار تقنية ملخّصة هذا الأسبوع.", "No summarized tech news this week.")));
+    else {
+      var ul = el("ul", "r-list");
+      r.news_tech.forEach(function (n) {
+        var li = el("li"); li.appendChild(el("span", "r-cat", NEWS_T[n.type] || "")); li.appendChild(linkTo(str(n.title, 200), n.link, "auto"));
+        li.appendChild(el("small", null, " " + R.srcName(str(n.source, 80)) + (n.date ? R.comma + R.fmtDate(n.date) : "")));
+        if (!R.en && n.summary) li.appendChild(el("p", null, str(n.summary, 500)));
+        ul.appendChild(li);
+      });
+      s3.appendChild(ul);
+    }
+
+    var s4 = sec(doc, L("أهم التحديثات الأمنية", "Important security updates"), L("من النشرات الرسمية للشركات: ما يصلح ثغرة مستغلة أولاً، ثم التحديثات الأمنية بعدد الثغرات التي تعالجها.", "From the vendors' official bulletins: those fixing an exploited flaw first, then security patches by the number of flaws they fix."));
+    if (!(r.updates || []).length) s4.appendChild(el("p", "r-empty", L("لم تصدر تحديثات من المصادر المتابعة هذا الأسبوع.", "No updates from the tracked sources this week.")));
+    else {
+      var ul2 = el("ul", "r-list");
+      r.updates.forEach(function (u) {
+        var li = el("li"); if (u.action) li.className = "act";
+        li.appendChild(el("b", null, str(u.vendor, 60) + ": ")); li.appendChild(linkTo(str(u.title, 200), u.link, "auto"));
+        var bits = [];
+        if (u.product) bits.push(L("المنتج: ", "Product: ") + str(u.product, 80));
+        if (u.fixed) bits.push(L("الإصدار المصحح: ", "Fixed in: ") + str(u.fixed, 80));
+        if (Array.isArray(u.cves) && u.cves.length) bits.push(L("يعالج: ", "Fixes: ") + u.cves.map(function (x) { return str(x, 30); }).join(R.en ? ", " : "، ") + (num(u.cve_n) > u.cves.length ? L(" و", " and ") + nf.format(num(u.cve_n) - u.cves.length) + L(" أخرى", " more") : ""));
+        if (u.date) bits.push(R.fmtDate(u.date));
+        if (bits.length) { var m = el("small", "r-ubits", bits.join(" · ")); m.setAttribute("dir", "auto"); li.appendChild(m); }
+        if (u.action) li.appendChild(el("span", "r-flag", u.kev ? L("يصلح ثغرة في قائمة CISA", "Fixes a CISA-listed vulnerability") : L("الشركة تذكر استغلالاً", "Vendor reports exploitation")));
+        ul2.appendChild(li);
+      });
+      s4.appendChild(ul2);
+    }
+
+    var s5 = sec(doc, L("توصيات عملية", "Practical recommendations"), L("قواعد ثابتة مبنية على سجلات هذا التقرير، وليست نصيحة مخصصة لبيئتك.", "Fixed rules based on this report's records; not advice tailored to your environment."));
+    var ol = el("ol", "r-recs");
+    weekRecs(r).forEach(function (x) { var li = el("li"); li.appendChild(el("span", null, x[0])); if (x[1]) li.appendChild(el("small", null, x[1])); ol.appendChild(li); });
+    s5.appendChild(ol);
+    document.querySelectorAll("#archive a").forEach(function (a) { a.setAttribute("aria-current", String(a.dataset.day === r.week)); });
+  }
+
+  // ---------- daily / weekly switch, archive and loading
+  var kind = R.hashParams().get("week") ? "week" : "day", lists = {};
+  var KIND = {
+    day: { idx: "reports/index.json", file: function (d) { return "reports/" + encodeURIComponent(d) + ".json"; }, key: "day", name: dayName, render: render,
+      h1: L("التقرير الأمني اليومي", "Daily security report"), lede: L("تقرير لكل يوم، يُبنى تلقائياً بعد منتصف الليل (بتوقيت الرياض) مما جمعه الرادار في ذلك اليوم. كل جملة فيه ناتجة عن قواعد ثابتة تُطبَّق على الأرقام والسجلات أدناه.", "One report per day, built automatically after midnight (Riyadh time) from what the radar collected that day. Every sentence comes from fixed rules applied to the numbers and records below."),
+      pick: L("تقرير يوم", "Report for"), empty: L("لا توجد تقارير بعد. أول تقرير يُبنى بعد منتصف الليل لليوم الذي سبقه.", "No reports yet. The first one is built after midnight for the day before."),
+      line: function (x) { var c = x.counts || {}; return cnt(num(c.vulns), VULN[0], VULN[1]) + R.comma + L("حرجة ", "critical ") + nf.format(num(c.critical)) + R.comma + L("مستغلة جديدة ", "new exploited ") + nf.format(num(c.kev_added)); } },
+    week: { idx: "reports/weekly/index.json", file: function (w) { return "reports/weekly/" + encodeURIComponent(w) + ".json"; }, key: "week", name: weekName, render: renderWeek,
+      h1: L("التقرير الأمني الأسبوعي", "Weekly security report"), lede: L("تقرير لكل أسبوع (من الأحد إلى السبت بتوقيت الرياض)، يُبنى تلقائياً بعد انتهاء الأسبوع من الركائز الثلاث: الثغرات والتحديثات الأمنية والأخبار. الأرقام كلها من بيانات الرادار الفعلية.", "One report per week (Sunday to Saturday, Riyadh time), built automatically after the week ends from the three pillars: vulnerabilities, security updates and news. Every number comes from the radar's actual data."),
+      pick: L("تقرير أسبوع", "Report for week"), empty: L("لا يوجد تقرير أسبوعي بعد. يُبنى أول تقرير بعد انتهاء أول أسبوع عمل فيه الرادار.", "No weekly report yet. The first is built after the first week the radar ran ends."),
+      line: function (x) { var c = x.counts || {}; return cnt(num(c.vulns), VULN[0], VULN[1]) + R.comma + L("مستغلة جديدة ", "new exploited ") + nf.format(num(c.kev_added)) + R.comma + L("أيام العمل ", "days run ") + nf.format(num(x.coverage_days)) + "/7"; } }
+  };
+  function load(key) {
+    var K = KIND[kind];
+    $("state").textContent = "";
+    fetch(K.file(key), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (r) { if (!r || r[K.key] !== key) throw new Error("bad-format"); K.render(r); var p = new URLSearchParams(); p.set(K.key, key); R.setHash(p); $("day").value = key; })
+      .catch(function (e) { $("doc").hidden = true; R.errorNotice($("state"), e, function () { load(key); }); });
+  }
+  function showKind(k, want) {
+    kind = k; var K = KIND[k];
+    document.querySelectorAll(".r-kind button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.k === k)); });
+    $("ph").textContent = K.h1; $("ph-p").textContent = K.lede; $("pick-l").textContent = K.pick;
+    var sel = $("day"), ar = $("archive"); sel.textContent = ""; ar.textContent = ""; $("state").textContent = ""; $("doc").hidden = true;
+    (lists[k] || (lists[k] = fetch(K.idx, { cache: "no-cache" }).then(function (r) { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })))
+      .then(function (d) {
+        if (kind !== k) return;
+        idx = (d && Array.isArray(d.reports) ? d.reports : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x[K.key]); });
+        R.status("ok", idx.length ? Date.parse(idx[0].generated_at) || Date.now() : Date.now());
+        if (!idx.length) { $("state").appendChild(el("div", "empty", K.empty)); return; }
+        idx.forEach(function (x) {
+          var key = x[K.key];
+          var o = el("option", null, K.name(key)); o.value = key; sel.appendChild(o);
+          var li = el("li"), a = el("a", null, K.name(key)); a.href = "#" + K.key + "=" + key; a.dataset.day = key;
+          a.onclick = function (e) { e.preventDefault(); load(key); window.scrollTo({ top: 0, behavior: R.reduced ? "auto" : "smooth" }); };
+          li.appendChild(a); li.appendChild(el("span", null, K.line(x))); ar.appendChild(li);
+        });
+        sel.onchange = function () { load(sel.value); };
+        load(idx.some(function (x) { return x[K.key] === want; }) ? want : idx[0][K.key]);
+      }).catch(function (e) { lists[k] = null; R.status("error"); R.errorNotice($("state"), e, function () { showKind(k, want); }); });
+  }
+  document.querySelectorAll(".r-kind button").forEach(function (b) { b.onclick = function () { if (b.dataset.k !== kind) showKind(b.dataset.k); }; });
+  R.status("loading");
+  showKind(kind, R.hashParams().get(kind === "week" ? "week" : "day"));
 
   $("export").onclick = function () {
     if (!cur) return;
@@ -221,7 +361,7 @@
     var pr = $("doc").cloneNode(true); pr.id = "print-report"; pr.hidden = false; pr.className = "r-doc r-print"; pr.removeAttribute("aria-labelledby");
     var brand = el("p", "r-brand", L("رادار التقنية · nfalqhtan-hue.github.io/radar", "Tech Radar · nfalqhtan-hue.github.io/radar")); pr.insertBefore(brand, pr.firstChild);
     document.body.appendChild(pr);
-    var t0 = document.title; document.title = (R.en ? "tech-radar-daily-report-" : "تقرير-رادار-التقنية-") + cur.day;
+    var t0 = document.title; document.title = cur.week ? (R.en ? "tech-radar-weekly-report-" : "تقرير-رادار-التقنية-الأسبوعي-") + cur.week : (R.en ? "tech-radar-daily-report-" : "تقرير-رادار-التقنية-") + cur.day;
     var restore = function () { document.title = t0; window.removeEventListener("afterprint", restore); var x = $("print-report"); if (x) x.remove(); };
     window.addEventListener("afterprint", restore);
     setTimeout(function () { window.print(); restore(); }, 50);

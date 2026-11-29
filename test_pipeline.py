@@ -496,4 +496,19 @@ b_ = dict(uid="u1", title="Chrome 140 stable", link="https://chromereleases.exam
 s_, i_ = rp.status_of(vrow(refs="[]"), {"CVE-2026-0001": b_})
 check("status: vendor bulletin listing the CVE -> fixed with vendor, version, date and bulletin link",
       s_["fix"] == "fixed" and i_["src"] == "vendor" and i_["fixed"] == "140.0.1" and i_["url"].startswith("https://chromereleases") and i_["date"].startswith("2026-11-27"))
+# [UX] weekly report: Riyadh weeks start on Sunday; comparison only when both weeks were fully covered
+from datetime import date as _date
+check("weekly: week starts on Sunday", rp.week_start(_date(2026, 11, 29)) == _date(2026, 11, 29) and rp.week_start(_date(2026, 11, 28)) == _date(2026, 11, 22)
+      and rp.week_start(_date(2026, 11, 25)) == _date(2026, 11, 22))
+dw = tempfile.mkdtemp(); cw = sqlite3.connect(os.path.join(dw, "w.db")); cw.row_factory = sqlite3.Row; cw.executescript(rp.SCHEMA); rp.migrate(cw)
+for i in range(3):   # the radar ran on 3 days of the week of 2026-11-22
+    cw.execute("INSERT INTO events VALUES(?,?,?,?)", (f"2026-11-2{3 + i}T10:00:00+00:00", "", "fetch", "nvd:ok:5"))
+cw.execute("INSERT INTO items(uid,kind,type,title,text,link,source,status,published,nvd_published,score,severity,kev,kev_added,refs,summary_src,created,checked) "
+           "VALUES('CVE-2026-0009','vuln','vul','CVE-2026-0009: x','','https://nvd/x','NVD','published','2026-11-24T08:00:00+00:00','2026-11-24T08:00:00+00:00',9.8,'critical',1,'2026-11-24','[]','',?,?)",
+           ("2026-11-24T09:00:00+00:00", "2026-11-24T09:00:00+00:00"))
+WR = rp.build_weekly(cw, "2026-11-22", "2026-11-29T01:00:00+00:00")
+check("weekly: coverage counted, comparison withheld when a week was not fully covered, KEV added counted by calendar date",
+      WR["coverage_days"] == 3 and WR["previous"]["comparable"] is False and WR["counts"]["kev_added"] == 1 and WR["counts"]["critical"] == 1)
+check("weekly: top vulnerability carries separate exploitation and fix status", WR["top_vulns"][0]["expl"] == "confirmed" and WR["top_vulns"][0]["fix"] == "unknown")
+check("weekly: only weeks the radar ran on are built", rp.make_weekly(cw, "2026-11-29T01:00:00+00:00") == ["2026-11-22"])
 print(f"\n{ok} checks passed")

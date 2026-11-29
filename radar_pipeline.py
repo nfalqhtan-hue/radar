@@ -752,6 +752,8 @@ def export(con, out):
         json.dump(threat_map(con, gen), f, ensure_ascii=False, separators=(",", ":"))
     make_reports(con, gen); con.commit()                           # [CTI] daily report(s) for finished days
     export_reports(con, os.path.dirname(out) or ".")
+    make_weekly(con, gen); con.commit()                            # [UX] weekly report(s) for finished weeks
+    export_weekly(con, os.path.dirname(out) or ".")
 
 RIYADH = timezone(timedelta(hours=3))     # الأيام في الإحصائيات بتوقيت السعودية
 SEVS = ("critical", "high", "medium", "low", "unknown")
@@ -964,6 +966,124 @@ def export_reports(con, outdir):
         json.dump(dict(reports=idx), f, ensure_ascii=False, separators=(",", ":"))
     for fn in os.listdir(rd):
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", fn) and fn not in keep: os.remove(os.path.join(rd, fn))
+
+# ---------------------------------------------------------------- [UX] Weekly security report
+# One report per complete Riyadh week (Sunday 00:00 to the next Sunday, the Saudi working week), built at the first cycle
+# after the week ends. Facts only, like the daily report: the site writes every sentence from these facts with fixed rules.
+# The comparison with the previous week is marked comparable only when the radar ran on all 7 days of both weeks.
+WEEKLY_CATCHUP = 4
+WEEKLY_KEEP = 26
+NEWS_TYPES_ROTATION = ("ai", "gen", "os", "dev", "fix")   # AI, tech companies/general, operating systems, devices, fixed issues
+
+def week_start(d):
+    """Sunday on or before the date d."""
+    return d - timedelta(days=(d.weekday() + 1) % 7)
+
+def _bounds(start, days):
+    d0 = datetime.fromisoformat(start + "T00:00:00+03:00")
+    return (d0.astimezone(timezone.utc).isoformat(timespec="seconds"),
+            (d0 + timedelta(days=days)).astimezone(timezone.utc).isoformat(timespec="seconds"), d0)
+
+def coverage_days(con, start, days=7):
+    """How many of the period's Riyadh days the radar actually ran on (at least one fetch)."""
+    n = 0
+    for i in range(days):
+        day = (datetime.fromisoformat(start).date() + timedelta(days=i)).isoformat()
+        lo, hi, _ = _bounds(day, 1)
+        if con.execute("SELECT 1 FROM events WHERE kind='fetch' AND ts >= ? AND ts < ? LIMIT 1", (lo, hi)).fetchone(): n += 1
+    return n
+
+def week_counts(con, lo, hi, gnow, uidx, d_lo, d_hi):
+    q = lambda sql, *a: con.execute(sql, a).fetchall()
+    vul = [dict(r) for r in q("SELECT * FROM items WHERE kind='vuln' AND status='published' AND source='NVD' AND "
+                              "COALESCE(nvd_published, published) >= ? AND COALESCE(nvd_published, published) < ?", lo, hi)]
+    for v in vul: v["_risk"] = risk_score(v, gnow)
+    kev = [dict(r) for r in q("SELECT * FROM items WHERE kind='vuln' AND status='published' AND kev=1 AND kev_added >= ? AND kev_added < ?",
+                              d_lo, d_hi)]   # kev_added is a calendar date (CISA's), compared with the Riyadh dates of the week
+    upd = [dict(r) for r in q("SELECT * FROM items WHERE kind='update' AND status='published' AND published >= ? AND published < ?", lo, hi)]
+    news = [dict(r) for r in q("SELECT * FROM items WHERE kind='news' AND status='published' AND published >= ? AND published < ? ORDER BY published DESC", lo, hi)]
+    fixed = sum(1 for v in vul if status_of(v, uidx)[0]["fix"] == "fixed")
+    counts = dict(vulns=len(vul), critical=sum(v["severity"] == "critical" for v in vul), high=sum(v["severity"] == "high" for v in vul),
+                  risk_high=sum(1 for v in vul if v["_risk"] and v["_risk"]["score"] >= 70), kev_added=len(kev),
+                  public_exploit=sum(1 for v in vul if v["_risk"] and v["_risk"]["evidence"].get("exploit")), fixed=fixed,
+                  updates=len(upd), updates_action=sum(1 for u in upd if u["kev"] or u["vendor_flag"] == "exploited"),
+                  news=len(news), news_sec=sum(n["type"] == "sec" for n in news))
+    return counts, vul, kev, upd, news
+
+def build_weekly(con, start, gen):
+    """Facts for the Riyadh week that starts on Sunday `start` (YYYY-MM-DD)."""
+    lo, hi, d0 = _bounds(start, 7)
+    gnow = datetime.fromisoformat(gen); uidx = update_index(con)
+    end = (datetime.fromisoformat(start).date() + timedelta(days=7)).isoformat()
+    counts, vul, kev, upd, news = week_counts(con, lo, hi, gnow, uidx, start, end)
+    def vrow(v):
+        x = v.get("_risk") if "_risk" in v else risk_score(v, gnow)
+        stv, fi = status_of(v, uidx)
+        return dict(id=v["uid"], title=v["title"], score=v["score"], severity=v["severity"], risk=x["score"] if x else None,
+                    risk_level=x["level"] if x else "unknown", system=v["system"], kev=bool(v["kev"]), link=v["link"],
+                    summary=v["summary"] if v["summary_src"] == "llm" else "", fix_url=fi.get("url", ""), **stv)
+    # priority: known exploited first, then risk score, then CVSS; one row per CVE
+    pool, seen = [], set()
+    for v in kev + vul:
+        if v["uid"] in seen: continue
+        seen.add(v["uid"]); v.setdefault("_risk", risk_score(v, gnow)); pool.append(v)
+    pool.sort(key=lambda v: (-bool(v["kev"]), -((v["_risk"] or {}).get("score") or -1), -(v["score"] or 0), v["uid"]))
+    # tech news: newest of each category in turn (AI, tech companies, operating systems, devices, fixed issues)
+    by = {t: [n for n in news if n["type"] == t and n["summary_src"] == "llm"] for t in NEWS_TYPES_ROTATION}
+    tech = []
+    while len(tech) < 5 and any(by.values()):
+        for t in NEWS_TYPES_ROTATION:
+            if by[t] and len(tech) < 5: tech.append(by[t].pop(0))
+    def nrow(n): return dict(title=n["title"], source=n["source"], link=n["link"], date=n["published"], type=n["type"], summary=n["summary"])
+    upd.sort(key=lambda u: (-(bool(u["kev"]) or u["vendor_flag"] == "exploited"), {"patch": 0, "advisory": 1}.get(u["utype"], 2),
+                            -len([c for c in (u["cves"] or "").split(",") if c]), u["published"]))
+    p_start = (datetime.fromisoformat(start).date() - timedelta(days=7)).isoformat()
+    plo, phi, _ = _bounds(p_start, 7)
+    prev_counts = week_counts(con, plo, phi, gnow, uidx, p_start, start)[0]
+    cov, pcov = coverage_days(con, start), coverage_days(con, p_start)
+    return dict(
+        week=start, generated_at=gen, period=dict(start=d0.isoformat(), end=(d0 + timedelta(days=7)).isoformat()),
+        coverage_days=cov, counts=counts,
+        previous=dict(week=p_start, coverage_days=pcov, counts=prev_counts, comparable=cov == 7 and pcov == 7),
+        top_vulns=[vrow(v) for v in pool[:5]],
+        news_tech=[nrow(n) for n in tech],
+        news_sec_top=[nrow(n) for n in news if n["type"] == "sec" and n["summary_src"] == "llm"][:3],
+        updates=[dict(title=u["title"], vendor=u["system"], product=u["product"], utype=u["utype"], fixed=u["fixed_ver"], link=u["link"],
+                      affected=u["affected_ver"], date=u["published"], cves=[c for c in (u["cves"] or "").split(",") if c][:6],
+                      cve_n=len([c for c in (u["cves"] or "").split(",") if c]), action=bool(u["kev"]) or u["vendor_flag"] == "exploited",
+                      kev=bool(u["kev"]), vendor_exploited=u["vendor_flag"] == "exploited") for u in upd[:8]])
+
+def make_weekly(con, gen):
+    con.execute("CREATE TABLE IF NOT EXISTS weekly_reports(week TEXT PRIMARY KEY, generated_at TEXT, body TEXT)")
+    this = week_start(datetime.fromisoformat(gen).astimezone(RIYADH).date())
+    made = []
+    for i in range(WEEKLY_CATCHUP, 0, -1):
+        start = (this - timedelta(days=7 * i)).isoformat()
+        if con.execute("SELECT 1 FROM weekly_reports WHERE week=?", (start,)).fetchone(): continue
+        if not coverage_days(con, start): continue          # the radar did not run at all that week
+        r = build_weekly(con, start, gen)
+        con.execute("INSERT INTO weekly_reports VALUES(?,?,?)", (start, gen, json.dumps(r, ensure_ascii=False, separators=(",", ":"))))
+        made.append(start)
+    con.execute("DELETE FROM weekly_reports WHERE week < ?", ((this - timedelta(days=7 * WEEKLY_KEEP)).isoformat(),))
+    return made
+
+def export_weekly(con, outdir):
+    """site/reports/weekly/index.json + one file per week."""
+    con.execute("CREATE TABLE IF NOT EXISTS weekly_reports(week TEXT PRIMARY KEY, generated_at TEXT, body TEXT)")
+    wd = os.path.join(outdir, "reports", "weekly"); os.makedirs(wd, exist_ok=True)
+    rows = con.execute("SELECT week, generated_at, body FROM weekly_reports ORDER BY week DESC").fetchall()
+    keep = set()
+    for wk, g, body in rows:
+        fn = os.path.join(wd, wk + ".json"); keep.add(wk + ".json")
+        if not os.path.exists(fn) or open(fn, encoding="utf-8").read() != body:
+            with open(fn, "w", encoding="utf-8") as f: f.write(body)
+    idx = []
+    for wk, g, b in rows:
+        x = json.loads(b); idx.append(dict(week=wk, generated_at=g, coverage_days=x["coverage_days"], counts=x["counts"]))
+    with open(os.path.join(wd, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(dict(reports=idx), f, ensure_ascii=False, separators=(",", ":"))
+    for fn in os.listdir(wd):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", fn) and fn not in keep: os.remove(os.path.join(wd, fn))
 
 # ---------------------------------------------------------------- [CTI] Threat map (geo facts from news text)
 # A country is placed on the map ONLY when the article states its role in plain words, in a sentence about an attack:

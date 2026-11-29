@@ -68,3 +68,15 @@
   #print-report .r-nums dd { font-size: 16px; }
   #print-report a { color: #14213D; }
 }
+
+/* ===== [UX] Daily / weekly switch and weekly extras ===== */
+.r-kind { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); margin-bottom: 14px; }
+.r-kind button { min-height: 38px; padding: 4px 18px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; font-weight: 600; }
+.r-kind button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+:root[data-theme="dark"] .r-kind button[aria-pressed="true"] { background: var(--accent); color: #14213D; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .r-kind button[aria-pressed="true"] { background: var(--accent); color: #14213D; } }
+.r-delta { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.r-cat { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-inline-end: 8px; }
+.r-ubits { display: block; color: var(--muted); }
+.r-links a + a { margin-inline-start: 8px; }
+@media print { .r-kind { display: none; } .st { border: 1px solid currentColor; } }
