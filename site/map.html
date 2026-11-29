@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=r19">
+<link rel="stylesheet" href="assets/app.css?v=r20">
 <link rel="stylesheet" href="assets/dashboard.css?v=r6">
 <link rel="stylesheet" href="assets/map.css?v=r6">
 </head>
@@ -28,13 +28,17 @@
       </a>
       <nav class="nav" aria-label="أقسام الموقع" data-en-aria-label="Site sections">
         <a href="./" data-en="Home">الرئيسية</a>
-        <a href="alerts.html" data-en="Alerts">التنبيهات</a>
+        <a href="alerts.html" data-en="Vulnerabilities">الثغرات</a>
+        <a href="news.html" data-en="News">الأخبار</a>
         <a href="updates.html" data-en="Security updates">التحديثات الأمنية</a>
-        <a href="dashboard.html" data-en="Statistics">الإحصائيات</a>
-        <a href="trends.html" data-en="Trends">الاتجاهات</a>
-        <a href="report.html" data-en="Reports">التقارير</a>
-        <a href="map.html" aria-current="page" data-en="Threat map">الخريطة</a>
-        <a href="about.html" data-en="About">عن المشروع</a>
+        <a href="report.html#week=latest" data-en="Weekly report">التقرير الأسبوعي</a>
+        <details class="nav-more" data-current><summary data-en="More">المزيد</summary><div class="nav-more-menu">
+          <a href="dashboard.html" data-en="Statistics">الإحصائيات</a>
+          <a href="trends.html" data-en="Trends">الاتجاهات</a>
+          <a href="map.html" aria-current="page" data-en="Threat map">خريطة التهديدات</a>
+          <a href="report.html#day=latest" data-en="Daily reports">التقارير اليومية</a>
+          <a href="about.html" data-en="About">عن المشروع</a>
+        </div></details>
       </nav>
       <div class="top-actions">
         <span class="status loading" id="status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text" id="status-text" data-en="Loading">جارٍ التحميل</span></span>
@@ -90,7 +94,7 @@
   </footer>
 </div>
 
-<script src="assets/core.js?v=r19"></script>
+<script src="assets/core.js?v=r20"></script>
 <script src="assets/map.js?v=r6b"></script>
 </body>
 </html>

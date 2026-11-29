@@ -364,3 +364,17 @@ footer.foot p { margin: 4px 0; max-width: 80ch; }
 .d-box > .rv { opacity: 0; transform: translateY(18px); transition: opacity .45s var(--ease) var(--rv-d, 0ms), transform .45s var(--ease) var(--rv-d, 0ms); }
 .d-box > .rv.in { opacity: 1; transform: none; }
 @media print { .d-box > .rv { opacity: 1 !important; transform: none !important; } }
+
+/* ===== [UX] Nav "More" menu ===== */
+.nav-more { position: relative; }
+.nav-more > summary { list-style: none; cursor: pointer; color: var(--ink-muted); font-size: 15px; padding: 6px 12px; border-radius: var(--r-sm); min-height: 40px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.nav-more > summary::-webkit-details-marker { display: none; }
+.nav-more > summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.nav-more[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+.nav-more > summary:hover, .nav-more[open] > summary { color: var(--ink-text); background: rgba(255,255,255,.05); }
+.nav-more[data-current] > summary { color: var(--ink-text); box-shadow: inset 0 -2px 0 var(--brass); border-radius: 0; }
+.nav-more-menu { position: fixed; z-index: 30; display: grid; gap: 2px; padding: 6px; border-radius: 12px; background: var(--ink-2); border: 1px solid #2A4170; box-shadow: 0 14px 36px rgba(0,0,0,.45); }
+.nav-more-menu a { color: #C9D2E3; text-decoration: none; padding: 9px 12px; border-radius: 8px; min-height: 42px; display: flex; align-items: center; font-size: 15px; }
+.nav-more-menu a:hover, .nav-more-menu a:focus-visible { background: rgba(255,255,255,.06); color: #fff; }
+.nav-more-menu a[aria-current="page"] { color: var(--brass); font-weight: 600; }
+@media print { .nav-more { display: none; } }

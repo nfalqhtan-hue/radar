@@ -1063,9 +1063,10 @@ EXPL_TXT = {"confirmed": ("ثبت استغلالها", "Known exploited"), "none
 FIX_TXT = {"fixed": ("صدر تحديث لإصلاح الثغرة", "A fix has been released"), "workaround": ("يتوفر حل مؤقت", "A workaround is available"),
            "no_fix": ("لم يصدر إصلاح بعد", "No fix released yet"), "unknown": ("حالة الإصلاح غير معروفة", "Fix status unknown")}
 TONE = {"confirmed": "crit", "none": "mute", "unknown": "mute", "fixed": "good", "workaround": "warn", "no_fix": "bad"}
-NAV = [("index.html", "الرئيسية", "Home"), ("alerts.html", "التنبيهات", "Alerts"), ("updates.html", "التحديثات الأمنية", "Security updates"),
-       ("dashboard.html", "الإحصائيات", "Statistics"), ("trends.html", "الاتجاهات", "Trends"), ("report.html", "التقارير", "Reports"),
-       ("map.html", "الخريطة", "Threat map"), ("about.html", "عن المشروع", "About")]
+NAV = [("index.html", "الرئيسية", "Home"), ("alerts.html", "الثغرات", "Vulnerabilities"), ("news.html", "الأخبار", "News"),
+       ("updates.html", "التحديثات الأمنية", "Security updates"), ("report.html#week=latest", "التقرير الأسبوعي", "Weekly report")]
+NAV_MORE = [("dashboard.html", "الإحصائيات", "Statistics"), ("trends.html", "الاتجاهات", "Trends"), ("map.html", "خريطة التهديدات", "Threat map"),
+            ("report.html#day=latest", "التقارير اليومية", "Daily reports"), ("about.html", "عن المشروع", "About")]
 
 def vpage_wanted(r):
     return r["kind"] == "vuln" and bool(CVE_RE.match(r["uid"] or "")) and (bool(r["kev"]) or r["severity"] == "critical")
@@ -1111,7 +1112,9 @@ def vuln_page(r, risk, st, fi):
         try: return datetime.fromisoformat(str(d).replace("Z", "+00:00")).astimezone(RIYADH).strftime("%Y-%m-%d")
         except (ValueError, TypeError): return ""
     pub = fmt(r["nvd_published"] or r["published"]); chk = fmt(fi.get("checked") or r["checked"] or r["created"])
-    nav = "".join(f'<a href="../{h}" data-en="{en}">{ar}</a>' for h, ar, en in NAV)
+    nav = ("".join(f'<a href="../{h}" data-en="{en}">{ar}</a>' for h, ar, en in NAV)
+           + '<details class="nav-more"><summary data-en="More">المزيد</summary><div class="nav-more-menu">'
+           + "".join(f'<a href="../{h}" data-en="{en}">{ar}</a>' for h, ar, en in NAV_MORE) + '</div></details>')
     rows = [("المنتج المتأثر", "Affected product", f'<bdi>{e(prod)}</bdi>' if prod else "غير محدد"),
             ("تاريخ النشر", "Published", e(pub) or "غير متوفر"),
             ("آخر تحقق من المعلومات", "Information last checked", e(chk) or "غير متوفر")]
@@ -1155,7 +1158,7 @@ def vuln_page(r, risk, st, fi):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/app.css?v=r19">
+<link rel="stylesheet" href="../assets/app.css?v=r20">
 <link rel="stylesheet" href="../assets/vpage.css?v=r9">
 </head>
 <body>
@@ -1198,7 +1201,7 @@ def vuln_page(r, risk, st, fi):
 <div class="wrap"><footer class="foot">
   <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
 </footer></div>
-<script src="../assets/core.js?v=r19"></script>
+<script src="../assets/core.js?v=r20"></script>
 </body>
 </html>
 '''

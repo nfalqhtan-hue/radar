@@ -761,6 +761,24 @@
     box.appendChild(n);
   };
 
+  // ---------- [UX] "More" menu in the nav: a <details> element (works without JS); the panel is placed with fixed
+  // positioning so the scrollable nav on phones cannot clip it, and it closes on Esc, outside clicks and link clicks.
+  (function navMore() {
+    var dm = document.querySelector(".nav-more"); if (!dm) return;
+    var menu = dm.querySelector(".nav-more-menu"), sum = dm.querySelector("summary");
+    function place() {
+      var r = sum.getBoundingClientRect(), w = Math.min(240, innerWidth - 24);
+      var x = R.en ? r.left : r.right - w;
+      menu.style.top = (r.bottom + 8) + "px"; menu.style.left = Math.max(12, Math.min(x, innerWidth - w - 12)) + "px"; menu.style.width = w + "px";
+    }
+    dm.addEventListener("toggle", function () { if (dm.open) place(); });
+    window.addEventListener("resize", function () { if (dm.open) place(); });
+    window.addEventListener("scroll", function () { if (dm.open) dm.open = false; }, { passive: true });
+    document.addEventListener("click", function (e) { if (dm.open && !dm.contains(e.target)) dm.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dm.open) { dm.open = false; sum.focus(); } });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) dm.open = false; });
+  })();
+
   // ---------- [UX] Faster page changes: prefetch a site page when the pointer rests on its link (or it gets focus),
   // once per page. Same-origin only, so the Content Security Policy is unchanged.
   (function prefetch() {

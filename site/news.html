@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="News | Tech Radar">الأخبار | رادار التقنية</title>
+<meta name="description" content="أخبار التقنية والأمن السيبراني من مصادرها، ملخصة بالعربية مع رابط المصدر الأصلي." data-en-content="Technology and cybersecurity news from their sources, summarized in Arabic with a link to the original.">
+<meta name="theme-color" content="#0A1428">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230A1428'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23C9A063' stroke-width='1.5' opacity='.6'/%3E%3Cpath d='M16 16 L16 3 A13 13 0 0 1 27.3 9.5 Z' fill='%23C9A063' opacity='.55'/%3E%3Ccircle cx='22' cy='9' r='2.4' fill='%23FF6B66'/%3E%3C/svg%3E">
+<script>try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=r20">
+<link rel="stylesheet" href="assets/news.css?v=r20">
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to the updates">انتقل إلى التحديثات</a>
+<header class="scope">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="./" aria-label="رادار التقنية، الصفحة الرئيسية" data-en-aria-label="Tech Radar, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#2A4170"/><circle cx="16" cy="16" r="9" fill="none" stroke="#2A4170"/><path d="M16 16 L16 1 A15 15 0 0 1 29 8.5 Z" fill="#C9A063" opacity=".5"/><circle cx="22" cy="9" r="2.2" fill="#FF6B66"/></svg>
+        <b data-en="Tech Radar">رادار التقنية</b>
+      </a>
+      <nav class="nav" aria-label="أقسام الموقع" data-en-aria-label="Site sections">
+        <a href="./" data-en="Home">الرئيسية</a>
+        <a href="alerts.html" data-en="Vulnerabilities">الثغرات</a>
+        <a href="news.html" aria-current="page" data-en="News">الأخبار</a>
+        <a href="updates.html" data-en="Security updates">التحديثات الأمنية</a>
+        <a href="report.html#week=latest" data-en="Weekly report">التقرير الأسبوعي</a>
+        <details class="nav-more"><summary data-en="More">المزيد</summary><div class="nav-more-menu">
+          <a href="dashboard.html" data-en="Statistics">الإحصائيات</a>
+          <a href="trends.html" data-en="Trends">الاتجاهات</a>
+          <a href="map.html" data-en="Threat map">خريطة التهديدات</a>
+          <a href="report.html#day=latest" data-en="Daily reports">التقارير اليومية</a>
+          <a href="about.html" data-en="About">عن المشروع</a>
+        </div></details>
+      </nav>
+      <div class="top-actions">
+        <span class="status loading" id="status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text" id="status-text" data-en="Loading">جارٍ التحميل</span></span>
+        <button class="icon-btn lang-btn" id="lang" type="button" lang="en" aria-label="Switch to English">EN</button>
+        <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي والفاتح" data-en-aria-label="Toggle dark and light mode">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="page-head">
+      <h1 data-en="News">الأخبار</h1>
+      <p data-en="Technology and cybersecurity news as the sources published it, summarized in Arabic. Every item links to the original story; the summaries are machine-written, so the source is the reference.">أخبار التقنية والأمن السيبراني كما نشرتها مصادرها، ملخصة بالعربية. كل خبر مربوط بمصدره الأصلي، والملخصات آلية فالمصدر هو المرجع.</p>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap n-page" tabindex="-1">
+  <div class="n-tools">
+    <div class="n-search">
+      <label class="sr" for="nq" data-en="Search the news">ابحث في الأخبار</label>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="nq" type="search" placeholder="ابحث باسم شركة أو منتج أو كلمة" data-en-placeholder="Search by company, product or keyword" autocomplete="off" maxlength="80">
+    </div>
+    <div class="filters n-types" id="ntypes" role="group" aria-label="نوع الخبر" data-en-aria-label="News type"></div>
+  </div>
+  <p class="result-line" id="nresult" aria-live="polite"></p>
+  <div id="nfeed" class="n-feed" aria-busy="true">
+    <div class="skel-row" aria-hidden="true"><span class="skel a"></span><span class="skel b"></span><span class="skel c"></span></div>
+    <div class="skel-row" aria-hidden="true"><span class="skel a"></span><span class="skel b"></span><span class="skel c"></span></div>
+  </div>
+  <button class="more" id="nmore" type="button" hidden></button>
+</main>
+
+<div class="wrap">
+  <footer class="foot">
+    <p data-en="A graduation project by Abdullah Talal Alqahtani and Abdullah Yaqoub Alkhalifa.">مشروع تخرج من إعداد عبدالله طلال القحطاني وعبدالله يعقوب الخليفة.</p>
+    <p data-en="News is reported as its source published it, not as an incident the radar verified.">الأخبار تُعرض كما نشرها مصدرها، وليست حوادث تحقق منها الرادار.</p>
+  </footer>
+</div>
+
+<script src="assets/core.js?v=r20"></script>
+<script src="assets/news.js?v=r20"></script>
+</body>
+</html>

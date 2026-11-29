@@ -356,6 +356,12 @@
   document.querySelectorAll(".r-kind button").forEach(function (b) { b.onclick = function () { if (b.dataset.k !== kind) showKind(b.dataset.k); }; });
   R.status("loading");
   showKind(kind, R.hashParams().get(kind === "week" ? "week" : "day"));
+  // the nav links (#week=latest, #day=latest) can change the hash while this page is open
+  window.addEventListener("hashchange", function () {
+    var p = R.hashParams(), k = p.get("week") ? "week" : p.get("day") ? "day" : kind, want = p.get(k);
+    if (k !== kind || (want && want !== "latest" && (!cur || cur[k] !== want))) showKind(k, want);
+    else if (want === "latest") showKind(k, null);
+  });
 
   $("export").onclick = function () {
     if (!cur) return;

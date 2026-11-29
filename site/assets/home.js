@@ -410,6 +410,69 @@
     more.textContent = c.length > NOW_N ? L("عرض جميع التنبيهات (", "View all alerts (") + nf.format(c.length) + L(")", ")") : L("عرض جميع التنبيهات", "View all alerts");
   }
 
+  // ---------- [UX] Today on the radar: one vulnerability, one security update, one news item, each with why it matters.
+  // "Why it matters" is written from the item's own facts with fixed rules; news shows its source's summary instead.
+  function renderToday() {
+    var box = $("today"); box.textContent = "";
+    // not one of the cards already in the panel below; the newest of the rest
+    var vul = attention().filter(function (it) { return !topIds[it.id]; }).sort(function (a, b) { return b.t - a.t; })[0] || attention()[0];
+    var upds = all.filter(function (it) { return it.type === "upd" && it.utype !== "release" && ageH(it) <= 72; })
+      .sort(function (a, b) { return (b.action - a.action) || ((b.cveN || 0) - (a.cveN || 0)) || b.t - a.t; });
+    // shopping and deals stories are not "important news"; security first, then AI and platforms, then the rest
+    var DEALS = /(deals?|sale|discount|% off|black friday|cyber monday|prime day|coupon|gift guide|best .{0,30} to buy)/i;
+    var PRI = { sec: 3, ai: 2, os: 2, dev: 1, fix: 1, gen: 1 };
+    var news = all.filter(function (it) { return it.type !== "vul" && it.type !== "upd" && it.sumSrc === "llm" && it.summary && ageH(it) <= 36 && !DEALS.test(it.title); })
+      .sort(function (a, b) { return (PRI[b.type] || 0) - (PRI[a.type] || 0) || b.t - a.t; });
+    function tcard(kind, label, color, it, title, why, href, onClick) {
+      var c = el("article", "t-card"); c.style.setProperty("--c", color);
+      var top = el("div", "t-top"); top.appendChild(el("span", "t-kind", label));
+      if (it) { var tm = el("time", null, R.ago(it.t)); tm.dateTime = new Date(it.t).toISOString(); top.appendChild(tm); }
+      c.appendChild(top);
+      if (!it) { c.appendChild(el("p", "t-why", L("لا جديد في هذا القسم خلال آخر يومين.", "Nothing new here in the last two days."))); box.appendChild(c); return; }
+      var h = el("h3"), a = el("a", null, title); a.setAttribute("dir", "auto");
+      if (onClick) { a.href = href; a.onclick = onClick; } else if (R.safeUrl(href)) R.link(a, R.safeUrl(href));
+      h.appendChild(a); c.appendChild(h);
+      var w = el("p", "t-why"); w.appendChild(el("b", null, why[0])); w.appendChild(document.createTextNode(why[1])); c.appendChild(w);
+      c.appendChild(el("p", "t-src", L("المصدر: ", "Source: ") + R.srcName(it.source)));
+      box.appendChild(c);
+    }
+    if (vul) {
+      var cv = R.splitCve(vul);
+      var why = (vul.kev ? L("ثبت أن المهاجمين يستغلونها", "Attackers are known to exploit it") : vul.pubExploit ? L("تفاصيل استغلالها منشورة", "Exploit details are public") : L("خطورتها عالية", "It is highly severe"))
+        + L("، ودرجتها ", ", CVSS ") + Number(vul.score).toFixed(1) + L(" من 10. ", " of 10. ")
+        + (vul.fix === "fixed" ? L("وصدر لها إصلاح رسمي.", "An official fix is out.") : vul.fix === "workaround" ? L("ويتوفر لها حل مؤقت.", "A workaround is available.") : L("ولم نجد إصلاحاً موثّقاً بعد، فراجع نشرة الشركة.", "No documented fix found yet; check the vendor."));
+      tcard("vul", L("ثغرة اليوم", "Vulnerability"), "var(--s-" + sevOf(vul) + ")", vul, (cv.id ? cv.id + L(" في ", " in ") : "") + R.sysName(vul.system),
+        [L("لماذا تهمك: ", "Why it matters: "), why], "#v=" + encodeURIComponent(vul.id), function (e) { e.preventDefault(); R.openDetail(vul); });
+    } else tcard("vul", L("ثغرة اليوم", "Vulnerability"), "var(--s-unknown)", null);
+    var u = upds[0];
+    if (u) {
+      var uw = (u.cveN ? (R.en ? "Fixes " + u.cveN + " vulnerabilities" : "يصلح " + R.count(u.cveN, "ثغرة واحدة", "ثغرتين", "ثغرات", "ثغرة")) : L("نشرة أمنية من الشركة", "A security bulletin from the vendor"))
+        + L(" في ", " in ") + (u.product || u.system) + (u.action ? L("، منها ثغرة ثبت استغلالها", ", one of them known exploited") : "")
+        + (u.fixed ? L("، والإصدار المصحح ", "; fixed in ") + u.fixed : "") + ".";
+      tcard("upd", L("تحديث أمني", "Security update"), u.action ? "var(--s-critical)" : "var(--s-low)", u, u.title, [L("لماذا يهمك: ", "Why it matters: "), uw], u.link);
+    } else tcard("upd", L("تحديث أمني", "Security update"), "var(--s-low)", null);
+    var n = news[0];
+    if (n) tcard("news", n.type === "sec" ? L("خبر أمني", "Security news") : L("خبر تقني", "Tech news"), "var(--s-news)", n, n.title,
+      [L("الخلاصة: ", "In short: "), R.en ? "" : n.summary], n.link);
+    else tcard("news", L("خبر اليوم", "News"), "var(--s-news)", null);
+  }
+  function renderExplore() {
+    var box = $("explore"); box.textContent = "";
+    var cnt = function (f) { return all.filter(f).length; };
+    [["alerts.html", L("الثغرات", "Vulnerabilities"), L("المستغلة والحرجة، وحالة إصلاح كل ثغرة", "Exploited and critical, with each fix status"), cnt(function (it) { return it.type === "vul"; }), "var(--s-critical)"],
+     ["news.html", L("الأخبار", "News"), L("أخبار التقنية والأمن بالعربي من مصادرها", "Tech and security news in Arabic, from the source"), cnt(function (it) { return it.type !== "vul" && it.type !== "upd"; }), "var(--s-news)"],
+     ["updates.html", L("التحديثات الأمنية", "Security updates"), L("نشرات الشركات الرسمية والإصدارات المصححة", "Vendor bulletins and fixed versions"), cnt(function (it) { return it.type === "upd"; }), "var(--s-low)"],
+     ["report.html#week=latest", L("التقرير الأسبوعي", "Weekly report"), L("أهم ما حدث في الأسبوع في صفحة واحدة", "The week's essentials on one page"), null, "var(--accent)"],
+     ["trends.html", L("الاتجاهات والخريطة", "Trends and map"), L("كيف تتغير الأرقام، وأين تقع الهجمات", "How the numbers move, and where attacks land"), null, "var(--s-medium)"]
+    ].forEach(function (x) {
+      var a = el("a", "ex-tile"); a.href = x[0]; a.style.setProperty("--c", x[4]);
+      var t = el("b", null, x[1]); a.appendChild(t);
+      a.appendChild(el("span", null, x[2]));
+      if (x[3] != null) a.appendChild(el("small", "num", nf.format(x[3]) + L(" عنصراً الآن", " items now")));
+      box.appendChild(a);
+    });
+  }
+
   // ---------- [UX] key figures from the real data, last data update, search suggestions
   function renderKpis() {
     var vul = all.filter(function (it) { return it.type === "vul"; });
@@ -673,7 +736,7 @@
     }
     lastVisit = Number(base) > 0 ? Number(base) : null;
     R.store("radar-last-visit", String(Date.now()));
-    readHash(); renderNow(); renderKpis(); renderSugg(); renderRadar(); update(true);
+    readHash(); renderNow(); renderKpis(); renderToday(); renderExplore(); renderSugg(); renderRadar(); update(true);
     if (R.en || st.q) loadDet();
     // إذا فُتحت الصفحة برابط عنصر (#i-...) ننتقل إليه
     if (location.hash.indexOf("#i-") === 0) focusItem(decodeURIComponent(location.hash.slice(3)));
