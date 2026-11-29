@@ -73,6 +73,55 @@
       + L(". أولوية التصرف، وتختلف عن خطورة CVSS.", ". Priority for action, separate from CVSS severity.");
     return b;
   };
+  // ---------- [UX] Exploitation and remediation: two separate facts computed by the pipeline from specific evidence.
+  // [label, short label for cards, css tone]
+  R.EXPL = R.en
+    ? { confirmed: ["Known exploited", "Exploited", "crit"], none: ["No reliable report of exploitation", "No exploitation reported", "mute"], unknown: ["Exploitation unknown", "Exploitation unknown", "mute"] }
+    : { confirmed: ["ثبت استغلالها", "ثبت استغلالها", "crit"], none: ["لا توجد إفادة موثوقة بالاستغلال", "لا إفادة بالاستغلال", "mute"], unknown: ["غير معروف", "الاستغلال غير معروف", "mute"] };
+  R.FIX = R.en
+    ? { fixed: ["A fix has been released", "Fix released", "good"], workaround: ["A workaround is available", "Workaround", "warn"], no_fix: ["No fix released yet", "No fix yet", "bad"], unknown: ["Fix status unknown", "Fix unknown", "mute"] }
+    : { fixed: ["صدر تحديث لإصلاح الثغرة", "صدر إصلاح", "good"], workaround: ["يتوفر حل مؤقت", "حل مؤقت", "warn"], no_fix: ["لم يصدر إصلاح بعد", "لا إصلاح بعد", "bad"], unknown: ["حالة الإصلاح غير معروفة", "الإصلاح غير معروف", "mute"] };
+  R.EXPL_NOTE = L("بحسب المصادر التي يجمعها الرادار (قائمة CISA للثغرات المستغلة). غياب الثغرة عن القائمة لا يعني أنها غير مستغلة.",
+    "Per the sources the radar collects (CISA's Known Exploited list). Absence from the list does not mean it is not exploited.");
+  R.statusPill = function (kind, it, short) {
+    var map = kind === "expl" ? R.EXPL : R.FIX, v = map[it[kind]] || map.unknown;
+    var p = R.el("span", "st st-" + v[2], short ? v[1] : v[0]);
+    if (short) p.title = v[0];
+    return p;
+  };
+
+  // ---------- [UX] Personal marks kept in this browser only (no account): saved items and "I updated this product"
+  R.marks = function (key) {
+    var name = "radar-" + key, set = {};
+    try { (JSON.parse(R.store(name) || "[]") || []).forEach(function (id) { if (typeof id === "string") set[id] = 1; }); } catch (e) {}
+    return {
+      has: function (id) { return !!set[id]; },
+      count: function () { return Object.keys(set).length; },
+      toggle: function (id) {
+        if (set[id]) delete set[id]; else set[id] = 1;
+        R.store(name, JSON.stringify(Object.keys(set).slice(-500)));
+        document.dispatchEvent(new CustomEvent("radar-marks", { detail: { key: key, id: id } }));
+        return !!set[id];
+      }
+    };
+  };
+  R.saved = R.marks("saved");
+  R.patched = R.marks("patched");
+  R.saveBtn = function (it) {
+    var b = R.el("button", "save-btn"); b.type = "button";
+    function paint() {
+      var on = R.saved.has(it.id);
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", on ? L("إزالة من المحفوظات", "Remove from saved") : L("حفظ للرجوع إليه لاحقاً", "Save for later"));
+      b.title = b.getAttribute("aria-label");
+    }
+    var s = b.appendChild(R.svg("svg", { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": "true" }));
+    s.appendChild(R.svg("path", { d: "M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.5a1 1 0 0 1 1-1Z", "stroke-width": 1.8, "stroke-linejoin": "round" }));
+    b.onclick = function (e) { e.stopPropagation(); R.saved.toggle(it.id); paint(); };
+    paint();
+    return b;
+  };
+
   // العنوان يصل بصيغة «CVE-2026-1234: وصف»، فنفصل الرقم عن الوصف للعرض
   R.splitCve = function (it) {
     var m = /^(CVE-\d{4}-\d{4,})\s*:\s*(.*)$/.exec(it.title || "");
@@ -170,6 +219,11 @@
     var rs = typeof it.risk === "number" && isFinite(it.risk) && it.risk >= 0 && it.risk <= 100 ? Math.round(it.risk) : null;
     o.risk = o.type === "vul" ? rs : null;
     o.riskLevel = o.type === "vul" ? (rs != null && R.RISK[it.risk_level] && it.risk_level !== "unknown" ? it.risk_level : "unknown") : null;
+    if (o.type === "vul") {   // [UX] separate statuses; anything unexpected falls back to "unknown", never to a claim
+      o.expl = o.kev ? "confirmed" : (it.expl === "none" ? "none" : "unknown");
+      o.fix = ({ fixed: 1, workaround: 1, no_fix: 1 })[it.fix] ? it.fix : "unknown";
+      o.pubExploit = it.pub_exploit === true;
+    }
     o.t = Date.parse(o.date) || genAt;
     if (o.type === "upd") {   // [CTI] security update fields, validated like the rest
       o.utype = R.UTYPE[it.utype] ? it.utype : "advisory";
@@ -258,9 +312,11 @@
     var h = R.el("h2", "d-id"); h.id = "d-title"; h.appendChild(R.el("bdi", null, id)); head.appendChild(h);
     var tags = R.el("div", "d-tags");
     tags.appendChild(R.el("span", "pill", L("الخطورة: ", "Severity: ") + R.SEV[sv]));
-    tags.appendChild(R.el("span", "pill " + (it.kev ? "kev" : "nokev"), it.kev ? L("ثبت استغلالها", "Known exploited") : L("لا دليل منشور على استغلالها", "No published evidence of exploitation")));
+    tags.appendChild(R.statusPill("expl", it, true));
+    tags.appendChild(R.statusPill("fix", it, true));
     head.appendChild(tags); head.appendChild(close);
     box.appendChild(head);
+    box.classList.toggle("is-patched", R.patched.has(it.id));
 
     // الدرجة: رقم كبير + مقياس من 10
     var scoreBox = R.el("section", "d-score");
@@ -276,6 +332,34 @@
     (R.en ? ["Low", "Medium 4+", "High 7+", "Critical 9+"] : ["منخفضة", "متوسطة 4+", "عالية 7+", "حرجة 9+"]).forEach(function (x) { scale.appendChild(R.el("span", null, x)); });
     scoreBox.appendChild(scale);
     box.appendChild(scoreBox);
+
+    // [UX] Exploitation and remediation, side by side: a vulnerability can be exploited AND fixed at the same time
+    var stSec = R.el("section", "d-sec d-status");
+    stSec.appendChild(R.el("h3", null, L("حالة الاستغلال والإصلاح", "Exploitation and fix status")));
+    var stGrid = R.el("div", "d-st-grid");
+    var eb = R.el("div", "d-st"); eb.appendChild(R.el("span", "d-label", L("الاستغلال", "Exploitation"))); eb.appendChild(R.statusPill("expl", it));
+    eb.appendChild(R.el("p", "d-note", it.expl === "confirmed" ? L("مدرجة في قائمة CISA للثغرات التي ثبت استغلالها.", "Listed in CISA's Known Exploited Vulnerabilities catalog.")
+      : it.expl === "none" ? R.EXPL_NOTE : L("لم تصلنا بيانات المراجع من NVD لهذه الثغرة بعد، فلا نحكم على حالتها.", "NVD's reference data for this vulnerability has not reached us yet, so we make no call.")));
+    if (it.pubExploit && it.expl !== "confirmed") eb.appendChild(R.el("p", "d-note d-warn", L("تنبيه: يوجد استغلال منشور (شيفرة أو شرح علني)، وهذا ليس إثباتاً لاستغلالها فعلياً.", "Note: a public exploit exists (code or write-up). That is not proof of exploitation in the wild.")));
+    stGrid.appendChild(eb);
+    var fb = R.el("div", "d-st"); fb.appendChild(R.el("span", "d-label", L("الإصلاح", "Fix"))); fb.appendChild(R.statusPill("fix", it));
+    var fixNote = R.el("p", "d-note", it.fix === "unknown"
+      ? L("لم نجد إثباتاً محدداً لإصلاح في مصادرنا (نشرات الشركات أو رابط موسوم «Patch» في NVD). هذا لا يعني عدم وجود إصلاح: راجع موقع الشركة.",
+          "We found no specific proof of a fix in our sources (vendor bulletins or an NVD reference tagged “Patch”). That does not mean none exists: check the vendor's site.")
+      : "…");
+    fb.appendChild(fixNote);
+    stGrid.appendChild(fb);
+    stSec.appendChild(stGrid);
+    var fixFacts = R.el("dl", "facts d-fix"); fixFacts.hidden = true; stSec.appendChild(fixFacts);
+    // personal mark, kept in this browser only
+    var mine = R.el("label", "mine");
+    var cb = R.el("input"); cb.type = "checkbox"; cb.checked = R.patched.has(it.id);
+    cb.onchange = function () { var on = R.patched.toggle(it.id); cb.checked = on; box.classList.toggle("is-patched", on); };
+    mine.appendChild(cb);
+    var mt = R.el("span"); mt.appendChild(R.el("b", null, L("تم تحديث المنتج لدي", "I have updated this product")));
+    mt.appendChild(R.el("small", null, L("علامة شخصية تُحفظ في متصفحك فقط، ولا تعني أن الثغرة أُصلحت لدى غيرك.", "A personal mark kept in this browser only. It does not mean the flaw is fixed for anyone else.")));
+    mine.appendChild(mt); stSec.appendChild(mine);
+    box.appendChild(stSec);
 
     // [CTI] Risk score: number + level now (from data.json), factor breakdown when details.json arrives
     var riskSec = R.el("section", "d-sec d-risk"); riskSec.style.setProperty("--c", "var(--s-" + (it.riskLevel || "unknown") + ")");
@@ -333,7 +417,7 @@
     var seen = fact(dl, L("رصدها الرادار", "First seen by the radar"), "…");
     fact(dl, L("المنتج المتأثر", "Affected product"), R.el("bdi", null, R.sysName(it.system)),
       kevSrc ? L("من بيانات CISA", "From CISA data") : L("مستخرج آلياً من نص الوصف، تحقق منه في المصدر", "Extracted automatically from the description; verify it at the source"));
-    var expl = fact(dl, L("حالة الاستغلال", "Exploitation"), it.kev ? L("ثبت استغلالها بحسب CISA", "Known exploited, per CISA") : L("لا دليل منشور على استغلالها", "No published evidence"),
+    var expl = fact(dl, L("حالة الاستغلال", "Exploitation"), it.kev ? L("ثبت استغلالها بحسب CISA", "Known exploited, per CISA") : R.EXPL[it.expl][0],
       it.kev ? null : L("ليست في قائمة CISA للثغرات المستغلة حتى آخر تحديث، وهذا لا يعني أنها آمنة", "Not in CISA's Known Exploited Vulnerabilities list as of the last update. That does not make it safe."));
     fact(dl, L("مصدر الرصد", "Detected via"), R.srcName(it.source));
     var vec = fact(dl, L("متجه CVSS", "CVSS vector"), "…"); vec.parentNode.hidden = true;
@@ -362,6 +446,10 @@
       setTimeout(function () { share.textContent = shareTxt; }, 2500);
     };
     links.appendChild(share);
+    var sv2 = R.el("button", "btn"); sv2.type = "button";
+    function paintSave() { sv2.textContent = R.saved.has(it.id) ? L("محفوظة ✓ (إزالة)", "Saved ✓ (remove)") : L("احفظها للرجوع إليها", "Save for later"); }
+    sv2.onclick = function () { R.saved.toggle(it.id); paintSave(); }; paintSave();
+    links.appendChild(sv2);
     box.appendChild(links);
     d.appendChild(box);
 
@@ -384,6 +472,7 @@
       if (!x.modified) mod.appendChild(R.el("small", null, L("يُجلب تدريجياً في دورات التحديث", "Fetched gradually during update cycles")));
       seen.textContent = x.seen ? R.fmtDate(x.seen) + L("، الساعة ", ", ") + R.timeF.format(Date.parse(x.seen)) : L("غير مسجّل", "Not recorded");
       renderRisk(rBody, it, x);
+      renderFix(fixNote, fixFacts, it, x.fix_info);
       if (x.vector) { vec.textContent = ""; var vb = R.el("bdi", "d-vec", (x.cvss_ver ? "v" + x.cvss_ver + " " : "") + x.vector); vb.setAttribute("dir", "ltr"); vec.appendChild(vb); vec.parentNode.hidden = false; }
       if (it.kev) {
         if (x.kev_added) expl.textContent = L("ثبت استغلالها: أضافتها CISA إلى قائمتها في ", "Known exploited: CISA added it to its list on ") + R.fmtDate(x.kev_added);
@@ -403,8 +492,32 @@
       mod.textContent = L("غير متوفر", "Not available"); seen.textContent = L("غير متوفر", "Not available");
       rBody.textContent = "";
       if (pubN) pubN.textContent = L("غير متوفر", "Not available");
+      if (it.fix !== "unknown") fixNote.textContent = L("تعذّر تحميل تفاصيل الإصلاح.", "Could not load the fix details.");
     });
   };
+  // ---------- [UX] Fix evidence: only what a specific source states (vendor bulletin, or NVD reference tagged Patch/Mitigation)
+  function renderFix(note, dl, it, fi) {
+    fi = fi && typeof fi === "object" ? fi : {};
+    dl.textContent = "";
+    function ltr(s) { var b = R.el("bdi", null, s); b.setAttribute("dir", "ltr"); return b; }
+    if (it.fix !== "unknown") {
+      note.textContent = fi.src === "vendor"
+        ? L("المصدر: نشرة أمنية رسمية من الشركة تذكر رقم هذه الثغرة ضمن ما أصلحته.", "Source: an official vendor security bulletin that lists this CVE among the fixed issues.")
+        : it.fix === "workaround"
+          ? L("المصدر: رابط موسوم «Mitigation» (تخفيف) في سجل NVD لهذه الثغرة.", "Source: a reference tagged “Mitigation” in this CVE's NVD record.")
+          : L("المصدر: رابط موسوم «Patch» (إصلاح) في سجل NVD لهذه الثغرة.", "Source: a reference tagged “Patch” in this CVE's NVD record.");
+      if (fi.vendor) fact(dl, L("الشركة المطورة", "Vendor"), ltr(fi.vendor + (fi.product ? " " + fi.product : "")));
+      if (fi.affected) fact(dl, L("الإصدار المتأثر", "Affected version"), ltr(fi.affected));
+      if (fi.fixed) fact(dl, L("الإصدار الذي يعالجها", "Fixed in"), ltr(fi.fixed));
+      if (fi.date) fact(dl, L("تاريخ صدور التحديث", "Update released"), R.fmtDate(fi.date));
+      var u = R.safeUrl(fi.url);
+      if (u) { var a = R.link(R.el("a", null, fi.src === "vendor" ? L("نشرة الإصلاح الرسمية", "Official fix bulletin") : u.replace(/^https?:\/\//, "").slice(0, 60)), u); a.setAttribute("dir", "auto"); fact(dl, L("الرابط", "Link"), a); }
+    }
+    if (fi.checked) fact(dl, L("آخر تحقق من الحالة", "Status last checked"), R.fmtDate(fi.checked),
+      L("آخر مرة راجع فيها الرادار سجل الثغرة في NVD", "When the radar last read this CVE's NVD record"));
+    dl.hidden = !dl.children.length;
+  }
+
   // ---------- [CTI] Risk breakdown: each factor, its weight, and the points it adds. Points of known factors sum to the score.
   var AV = { N: L("عبر الشبكة", "over the network"), A: L("من شبكة مجاورة", "from an adjacent network"), L: L("بوصول محلي", "with local access"), P: L("بوصول مادي", "with physical access") };
   function vecText(v) {
@@ -530,7 +643,7 @@
     }
 
     var tb = R.el("table", "pr-table"), th = R.el("thead"), tr = R.el("tr");
-    [L("#", "#"), L("العنصر", "Item"), L("المنتج المتأثر", "Affected product"), "CVSS", L("الخطورة", "Severity"), L("درجة الخطر", "Risk"), L("الاستغلال", "Exploitation"), L("التاريخ", "Date"), L("رابط المصدر", "Source link")]
+    [L("#", "#"), L("العنصر", "Item"), L("المنتج المتأثر", "Affected product"), "CVSS", L("الخطورة", "Severity"), L("درجة الخطر", "Risk"), L("الاستغلال", "Exploitation"), L("الإصلاح", "Fix"), L("التاريخ", "Date"), L("رابط المصدر", "Source link")]
       .forEach(function (h) { tr.appendChild(R.el("th", null, h)); });
     th.appendChild(tr); tb.appendChild(th);
     var body = R.el("tbody");
@@ -547,7 +660,8 @@
       var sc = R.el("td"); if (sv) { var p = R.el("span", "pill", R.SEV[sv]); p.style.setProperty("--c", "var(--p-" + sv + ")"); sc.appendChild(p); } else sc.textContent = "—";
       r.appendChild(sc);
       r.appendChild(R.el("td", "num", it.type !== "vul" ? "—" : it.risk != null ? it.risk + " · " + R.RISK[it.riskLevel] : R.RISK.unknown));
-      r.appendChild(R.el("td", it.kev ? "kev" : "muted", it.type !== "vul" ? "—" : it.kev ? L("ثبت استغلالها", "Known exploited") : L("لا دليل منشور", "No evidence")));
+      r.appendChild(R.el("td", it.kev ? "kev" : "muted", it.type !== "vul" ? "—" : R.EXPL[it.expl][1]));
+      r.appendChild(R.el("td", "muted", it.type !== "vul" ? "—" : R.FIX[it.fix][1]));
       r.appendChild(R.el("td", "num", R.fmtDate(it.date) || "—"));
       var u = it.type === "vul" ? "https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(cv.id || it.id) : R.safeUrl(it.link);
       var lc = R.el("td", "url"); if (u) { var a = R.el("a", null, u.replace(/^https?:\/\//, "")); a.href = u; lc.appendChild(a); } r.appendChild(lc);
@@ -585,6 +699,44 @@
     }
     box.appendChild(n);
   };
+
+  // ---------- [UX] Intro: radar rings, one sweep, a few blips, the name and the motto. About 2 seconds, once per browser
+  // session, never with reduced motion or on a shared link to a vulnerability. Pure SVG + CSS; data keeps loading underneath.
+  (function intro() {
+    var seen = null;
+    try { seen = sessionStorage.getItem("radar-intro"); sessionStorage.setItem("radar-intro", "1"); } catch (e) { return; }
+    if (seen || R.reduced || /(^|[#&])v=/.test(location.hash) || /bot|crawl|spider|headless/i.test(navigator.userAgent)) return;
+    var ov = R.el("div", "r-intro"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", L("مقدمة رادار التقنية", "Tech Radar intro"));
+    var s = R.svg("svg", { viewBox: "-120 -120 240 240", "class": "r-intro-radar", "aria-hidden": "true" });
+    [36, 70, 104].forEach(function (r, i) { var c = R.svg("circle", { r: r, "class": "i-ring" }); c.style.animationDelay = (i * 0.12) + "s"; s.appendChild(c); });
+    var sw = R.svg("g", { "class": "i-sweep" });
+    sw.appendChild(R.svg("path", { d: "M0 0 L0 -104 A104 104 0 0 1 73.5 -73.5 Z", "class": "i-beam" }));
+    sw.appendChild(R.svg("line", { x1: 0, y1: 0, x2: 0, y2: -104, "class": "i-edge" }));
+    s.appendChild(sw);
+    [[58, -40, 0.55, "#FF6B66"], [-62, 28, 0.85, "#E8C547"], [24, 66, 1.05, "#5FCB8D"], [-30, -78, 1.25, "#D7AE6E"]].forEach(function (b) {
+      var c = R.svg("circle", { cx: b[0], cy: b[1], r: 3.4, fill: b[3], "class": "i-blip" }); c.style.animationDelay = b[2] + "s"; s.appendChild(c);
+    });
+    s.appendChild(R.svg("circle", { r: 3, "class": "i-core" }));
+    ov.appendChild(s);
+    var tx = R.el("div", "r-intro-text");
+    tx.appendChild(R.el("b", null, L("رادار التقنية", "Tech Radar")));
+    tx.appendChild(R.el("span", null, L("عينك على التهديدات، وآخر مستجدات التقنية", "Your eye on threats, and the latest in tech")));
+    ov.appendChild(tx);
+    var skip = R.el("button", "r-intro-skip", L("تخطي المقدمة", "Skip intro")); skip.type = "button"; ov.appendChild(skip);
+    var done = false, prev = document.activeElement;
+    function end() {
+      if (done) return; done = true;
+      ov.classList.add("out");
+      document.removeEventListener("keydown", onKey);
+      setTimeout(function () { ov.remove(); document.documentElement.classList.remove("r-intro-on"); if (prev && prev.focus) try { prev.focus({ preventScroll: true }); } catch (e) {} }, 380);
+    }
+    function onKey(e) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") end(); }
+    skip.onclick = end; ov.addEventListener("click", end); document.addEventListener("keydown", onKey);
+    document.documentElement.classList.add("r-intro-on");
+    document.body.appendChild(ov);
+    skip.focus({ preventScroll: true });
+    setTimeout(end, 2100);
+  })();
 
   // ---------- Visit counter (GoatCounter, account "mr7con"): one image request per page view. No cookies, no script from
   // a third party, nothing stored in the browser. It sends only the page path, its title, the referring site and the

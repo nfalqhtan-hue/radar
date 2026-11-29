@@ -657,6 +657,45 @@ def update_fields(r):
                 fixed=r["fixed_ver"] or "", affected=r["affected_ver"] or "", vendor_exploited=r["vendor_flag"] == "exploited",
                 action=bool(r["kev"]) or r["vendor_flag"] == "exploited")
 
+# ---------------------------------------------------------------- [UX] exploitation and remediation status (two separate facts)
+# Exploitation: confirmed = listed in CISA KEV; none = not in KEV and NVD's reference data was read (no exploitation
+#   reported by the sources the radar collects, which is NOT "not exploited"); unknown = NVD reference data not read yet.
+#   A public exploit (NVD "Exploit" tag, or the CNA text says so) is reported apart: it is not proof of exploitation.
+# Remediation, only from specific evidence, never guessed from the date or severity:
+#   fixed      a vendor security bulletin the radar collected lists this CVE, or NVD tags a reference "Patch"
+#   workaround NVD tags a reference "Mitigation" (and no fix is known)
+#   no_fix     reserved for an official source that says no fix exists yet (no collected source states this today)
+#   unknown    anything else. A "Vendor Advisory" link or generic advice to update is not proof of a fix.
+def update_index(con):
+    """CVE -> newest security bulletin (kind=update, utype=patch) that lists it."""
+    idx = {}
+    for r in con.execute("SELECT uid, title, link, system, product, fixed_ver, affected_ver, published, cves FROM items "
+                         "WHERE kind='update' AND utype='patch' AND COALESCE(cves,'')<>'' ORDER BY published").fetchall():
+        for c in r["cves"].split(","):
+            if c: idx[c] = r
+    return idx
+
+def status_of(r, upd_idx):
+    """Returns (data_fields, fix_info) for a vulnerability row. fix_info goes to details.json."""
+    try: refs = json.loads(r["refs"]) if r["refs"] else None
+    except ValueError: refs = None
+    tagged = lambda tag: [x for x in (refs or []) if tag in (x.get("t") or [])]
+    expl = "confirmed" if r["kev"] else "none" if refs is not None else "unknown"
+    pub = bool(tagged("Exploit")) or bool(_PUBLIC_EXPLOIT.search(r["text"] or ""))
+    info = {"checked": r["checked"] or r["created"]}
+    b = upd_idx.get(r["uid"])
+    if b:
+        fix = "fixed"
+        info.update(src="vendor", vendor=b["system"] or "", product=b["product"] or "", fixed=b["fixed_ver"] or "",
+                    affected=b["affected_ver"] or "", date=b["published"] or "", url=b["link"] or "", title=b["title"] or "")
+    elif tagged("Patch"):
+        fix = "fixed"; info.update(src="nvd", url=tagged("Patch")[0].get("u", ""))
+    elif tagged("Mitigation"):
+        fix = "workaround"; info.update(src="nvd", url=tagged("Mitigation")[0].get("u", ""))
+    else:
+        fix = "unknown"
+    return dict(expl=expl, pub_exploit=pub, fix=fix), {k: v for k, v in info.items() if v}
+
 def export(con, out):
     # [أسبوع 7] حصة لكل نوع: NVD تنشر مئات الثغرات يومياً فكانت تدفع الأخبار خارج آخر 200 عنصر
     q = "SELECT * FROM items WHERE status='published' AND kind=? ORDER BY published DESC LIMIT ?"
@@ -671,12 +710,14 @@ def export(con, out):
     risk = {r["uid"]: risk_score(dict(r), gnow) for r in rows if r["kind"] == "vuln"}   # [CTI] same reference time for every item
     def rk(r, k):
         x = risk.get(r["uid"]); return x[k] if x else None
+    uidx = update_index(con)
+    stat = {r["uid"]: status_of(r, uidx) for r in rows if r["kind"] == "vuln"}   # [UX] recomputed from stored data every cycle
     data = {"generated_at": gen, "risk_model": dict(weights=RISK_WEIGHTS, levels=[[t, l] for t, l in RISK_LEVELS]), "items": [
         dict(id=r["uid"], type=r["type"], title=r["title"], summary=r["summary"], severity=r["severity"], score=r["score"],
              kev=bool(r["kev"]), system=r["system"], source=r["source"], link=r["link"], date=r["published"],
              sum_src=r["summary_src"] or ("pending" if r["pending"] else ""),
              advice=ADVICE if r["kind"] == "vuln" else None,
-             **({"risk": rk(r, "score"), "risk_level": rk(r, "level") or "unknown"} if r["kind"] == "vuln" else {}),
+             **({"risk": rk(r, "score"), "risk_level": rk(r, "level") or "unknown", **stat[r["uid"]][0]} if r["kind"] == "vuln" else {}),
              **(update_fields(r) if r["kind"] == "update" else {})) for r in rows]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -686,7 +727,8 @@ def export(con, out):
                                             kev_added=r["kev_added"], kev_action=r["kev_action"], kev_due=r["kev_due"],
                                             kev_ransom=r["kev_ransom"], seen=r["created"], nvd_published=r["nvd_published"],
                                             cwe=r["cwe"], nvd_status=r["nvd_status"], refs=json.loads(r["refs"]) if r["refs"] else None,
-                                            risk_f=rk(r, "factors"), risk_ev=rk(r, "evidence")).items() if v}
+                                            risk_f=rk(r, "factors"), risk_ev=rk(r, "evidence"),
+                                            fix_info=stat[r["uid"]][1] if r["uid"] in stat else None).items() if v}
            for r in rows}
     with open(os.path.join(os.path.dirname(out) or ".", "details.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": gen, "items": det}, f, ensure_ascii=False, separators=(",", ":"))

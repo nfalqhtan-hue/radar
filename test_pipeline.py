@@ -478,4 +478,22 @@ TM = rp.threat_map(cm, nowm.isoformat(timespec="seconds"))
 check("map: located incidents, unlocated security news listed apart, non-security news and items older than 30 days left out",
       [i["id"] for i in TM["incidents"]] == ["m1"] and [u["id"] for u in TM["unlocated"]] == ["m2"]
       and TM["incidents"][0]["places"][0]["role"] == "origin" and TM["incidents"][0]["severity"] == "unknown" and TM["countries"]["KP"]["ar"] == "كوريا الشمالية")
+# [UX] exploitation and remediation are separate facts, and a fix is only reported with specific evidence
+def vrow(**k):
+    base = dict(uid="CVE-2026-0001", kev=0, refs=None, text="", checked="2026-11-29T00:00:00+00:00", created="2026-11-28T00:00:00+00:00")
+    base.update(k); return base
+R1 = json.dumps
+s_, i_ = rp.status_of(vrow(), {})
+check("status: no NVD reference data -> exploitation unknown, fix unknown", s_ == dict(expl="unknown", pub_exploit=False, fix="unknown"))
+s_, _ = rp.status_of(vrow(refs=R1([{"u": "https://v.example/adv", "t": ["Vendor Advisory"]}])), {})
+check("status: a vendor advisory link alone is not proof of a fix; not in KEV -> no reliable report", s_["fix"] == "unknown" and s_["expl"] == "none")
+s_, i_ = rp.status_of(vrow(kev=1, refs=R1([{"u": "https://v.example/patch", "t": ["Patch"]}])), {})
+check("status: exploited AND fixed shown together (KEV + NVD Patch tag)", s_["expl"] == "confirmed" and s_["fix"] == "fixed" and i_["src"] == "nvd" and i_["url"] == "https://v.example/patch")
+s_, _ = rp.status_of(vrow(refs=R1([{"u": "https://v.example/m", "t": ["Mitigation"]}, {"u": "https://x/e", "t": ["Exploit"]}])), {})
+check("status: Mitigation tag -> workaround; public exploit reported apart, not as confirmed", s_ == dict(expl="none", pub_exploit=True, fix="workaround"))
+b_ = dict(uid="u1", title="Chrome 140 stable", link="https://chromereleases.example/1", system="Google", product="Chrome", fixed_ver="140.0.1",
+          affected_ver="", published="2026-11-27T10:00:00+00:00", cves="CVE-2026-0001")
+s_, i_ = rp.status_of(vrow(refs="[]"), {"CVE-2026-0001": b_})
+check("status: vendor bulletin listing the CVE -> fixed with vendor, version, date and bulletin link",
+      s_["fix"] == "fixed" and i_["src"] == "vendor" and i_["fixed"] == "140.0.1" and i_["url"].startswith("https://chromereleases") and i_["date"].startswith("2026-11-27"))
 print(f"\n{ok} checks passed")

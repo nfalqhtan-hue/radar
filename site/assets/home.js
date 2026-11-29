@@ -1,21 +1,27 @@
-/* رادار التقنية: الصفحة الرئيسية (الرادار، «ما يحتاج انتباهك الآن»، الخلاصة والبحث والتصفية) */
+/* رادار التقنية: الصفحة الرئيسية (البحث، المؤشرات، «ما يحتاج انتباهك الآن»، الرادار، الخلاصة والتصفية) */
 (function () {
   "use strict";
   var R = window.Radar, $ = R.$, el = R.el, svg = R.svg, nf = R.nf, L = R.L;
   var TYPES = R.TYPES, SEV = R.SEV, SEV_ORDER = R.SEV_ORDER, sevOf = R.sevOf, rank = R.rank;
-  var PAGE = 40, WINDOW_H = 24, SWEEP_MS = 7000;
+  var PAGE = 40, WINDOW_H = 24, SWEEP_MS = 7000, NOW_N = 4;
   // فلتر التاريخ: حسب تاريخ النشر (ولعناصر قائمة CISA تاريخ إدراجها)
   var RANGES = [["", L("الكل", "Any time"), 0], ["24h", L("آخر 24 ساعة", "Last 24 hours"), 24], ["7d", L("آخر 7 أيام", "Last 7 days"), 168], ["30d", L("آخر 30 يوماً", "Last 30 days"), 720]];
   var SORTS = { "new": 1, old: 1, imp: 1, risk: 1 };
+  // [UX] vulnerability status filters (exploitation and fix are separate facts) and personal lists kept in this browser
+  var STATS = [["expl", L("ثبت استغلالها", "Known exploited"), function (it) { return it.expl === "confirmed"; }],
+    ["fixed", L("صدر لها إصلاح", "Fix released"), function (it) { return it.fix === "fixed"; }],
+    ["work", L("يتوفر حل مؤقت", "Workaround available"), function (it) { return it.fix === "workaround"; }],
+    ["nodata", L("لا تتوفر معلومات إصلاح كافية", "Not enough fix information"), function (it) { return it.fix === "unknown"; }]];
+  var MINE = [["saved", L("المحفوظة", "Saved"), function (it) { return R.saved.has(it.id); }],
+    ["patched", L("حدّثتُ المنتج لدي", "I updated the product"), function (it) { return R.patched.has(it.id); }]];
+  function pick(list, k) { return list.filter(function (x) { return x[0] === k; })[0]; }
 
   var all = [], byId = {}, det = null, genAt = null, lastVisit = null, topIds = {};
-  var st = { type: "", sev: "", risk: "", q: "", since: "", sort: "new", newOnly: false, shown: PAGE };
+  var st = { type: "", sev: "", risk: "", stat: "", my: "", q: "", since: "", sort: "new", newOnly: false, shown: PAGE };
   var FIRST_VISIT_H = 6;   // في أول زيارة لا يوجد «منذ آخر زيارة»، فيُعد جديداً ما وصل في آخر 6 ساعات
   function baseline() { return lastVisit || (genAt - FIRST_VISIT_H * 36e5); }
   function isNew(it) { return it.t > baseline(); }
   function ageH(it) { return (genAt - it.t) / 36e5; }
-  // النص المعروض تحت العنوان: بالعربية الملخص (والقالبي يكرر الشارة والنظام فلا نعرضه)، وبالإنجليزية نص المصدر الأصلي
-  function bodyText(it) { return parts(it).body; }
   // بالإنجليزية: عنوان ثغرات NVD هو أول 90 حرفاً من الوصف، فنجعل الجملة الأولى عنواناً والباقي نصاً بدل تكرار البداية مرتين
   function parts(it) {
     var cv = R.splitCve(it), title = cv.rest || it.title;
@@ -31,14 +37,16 @@
   }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
   function scrollTo(node, block) { node.scrollIntoView({ behavior: R.reduced ? "auto" : "smooth", block: block || "start" }); }
-  function filtering() { return !!(st.type || st.sev || st.risk || st.q || st.since || st.newOnly); }
+  function filtering() { return !!(st.type || st.sev || st.risk || st.stat || st.my || st.q || st.since || st.newOnly); }
 
   // ---------- الحالة في الرابط (لمشاركة نتيجة بحث أو تصفية)
   function readHash() {
     var p = R.hashParams();
     st.type = TYPES[p.get("type")] ? p.get("type") : "";
-    st.sev = (SEV[p.get("sev")] || p.get("sev") === "kev") ? p.get("sev") : "";
+    st.sev = SEV[p.get("sev")] ? p.get("sev") : "";
     st.risk = R.RISK[p.get("r")] ? p.get("r") : "";
+    st.stat = pick(STATS, p.get("st")) ? p.get("st") : p.get("sev") === "kev" ? "expl" : "";   // old links: sev=kev
+    st.my = pick(MINE, p.get("my")) ? p.get("my") : "";
     st.q = (p.get("q") || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 80);
     st.since = RANGES.some(function (r) { return r[0] && r[0] === p.get("d"); }) ? p.get("d") : "";
     st.sort = SORTS[p.get("sort")] ? p.get("sort") : "new";
@@ -50,6 +58,8 @@
     if (st.type) p.set("type", st.type);
     if (st.sev) p.set("sev", st.sev);
     if (st.risk) p.set("r", st.risk);
+    if (st.stat) p.set("st", st.stat);
+    if (st.my) p.set("my", st.my);
     if (st.q) p.set("q", st.q);
     if (st.since) p.set("d", st.since);
     if (st.sort !== "new") p.set("sort", st.sort);
@@ -59,6 +69,15 @@
   }
 
   // ---------- البحث: كل كلمة يجب أن تظهر (رقم CVE، اسم منتج، كلمة من العنوان أو الملخص أو الوصف الأصلي)
+  // [UX] Arabic and English names of the same thing count as one term («برامج الفدية» finds «ransomware» and the reverse)
+  var SYN = [["برامج الفديه", "برمجيات الفديه", "فديه", "ransomware", "ransom"], ["تصيد", "phishing"], ["برمجيات خبيثه", "برمجيه خبيثه", "malware"],
+    ["تسريب", "اختراق", "breach", "leak", "hacked"], ["ثغره", "ثغرات", "vulnerability", "vulnerabilities"], ["تحديث", "تحديثات", "update", "patch"],
+    ["كروم", "chrome"], ["ويندوز", "windows"], ["مايكروسوفت", "microsoft"], ["ابل", "apple"], ["جوجل", "قوقل", "google"], ["اندرويد", "android"],
+    ["لينكس", "linux"], ["سامسونج", "samsung"], ["ايفون", "iphone"], ["فورتينت", "fortinet", "fortigate"], ["سيسكو", "cisco"], ["اوراكل", "oracle"]];
+  var SYN_RE = SYN.map(function (g) {
+    var alt = g.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|");
+    return new RegExp("(^|[^\\p{L}\\p{N}])(?:وال|بال|لل|ال|و|ب|ل)?(?:" + alt + ")", "u");
+  });
   function hay(it) {
     if (it._hay == null || (det && !it._hayDet)) {
       var x = det && det[it.id];
@@ -67,24 +86,40 @@
     }
     return it._hay;
   }
-  function terms() { return R.norm(st.q).split(/\s+/).filter(Boolean); }
+  // a term is a plain substring, or the index of a synonym group (matched at a word start)
+  function terms() {
+    var q = " " + R.norm(st.q).replace(/\s+/g, " ").trim() + " ", out = [];
+    SYN.forEach(function (g, gi) {
+      g.forEach(function (w) {
+        if (w.indexOf(" ") < 0) return;
+        var i = q.indexOf(" " + w + " "); if (i < 0) i = q.indexOf(" ال" + w + " ");
+        if (i >= 0) { q = q.replace(new RegExp(" (?:ال)?" + w + " "), " "); out.push(gi); }
+      });
+    });
+    q.split(" ").filter(Boolean).forEach(function (w) {
+      var bare = w.replace(/^(?:وال|بال|ال)/, ""), gi = -1;
+      SYN.forEach(function (g, k) { if (gi < 0 && (g.indexOf(w) >= 0 || g.indexOf(bare) >= 0)) gi = k; });
+      out.push(gi >= 0 ? gi : w);
+    });
+    return out;
+  }
+  function hit(h, t) { return typeof t === "number" ? SYN_RE[t].test(h) : h.indexOf(t) !== -1; }
 
   // ---------- التصفية والترتيب
   function match(it, skip, tq) {
     if (skip !== "new" && st.newOnly && !isNew(it)) return false;
     if (skip !== "type" && st.type && it.type !== st.type) return false;
-    if (skip !== "sev" && st.sev) {
-      if (st.sev === "kev") { if (!it.kev) return false; }
-      else if (sevOf(it) !== st.sev) return false;
-    }
+    if (skip !== "sev" && st.sev && sevOf(it) !== st.sev) return false;
     if (skip !== "risk" && st.risk && it.riskLevel !== st.risk) return false;
+    if (skip !== "stat" && st.stat && (it.type !== "vul" || !pick(STATS, st.stat)[2](it))) return false;
+    if (skip !== "my" && st.my && !pick(MINE, st.my)[2](it)) return false;
     if (skip !== "date" && st.since) {
       var hrs = RANGES.filter(function (r) { return r[0] === st.since; })[0][2];
       if (ageH(it) > hrs) return false;
     }
     if (st.q) {
       var h = hay(it), ts = tq || terms();
-      for (var i = 0; i < ts.length; i++) if (h.indexOf(ts[i]) === -1) return false;
+      for (var i = 0; i < ts.length; i++) if (!hit(h, ts[i])) return false;
     }
     return true;
   }
@@ -95,53 +130,60 @@
       : st.sort === "old" ? function (a, b) { return a.t - b.t; } : function (a, b) { return b.t - a.t; });
   }
 
-  // ---------- عنصر في الخلاصة
+  // ---------- بطاقة عنصر في الخلاصة: الأساسيات فقط، والتفاصيل في النافذة أو المصدر
+  function sevPill(it) {
+    var sv = sevOf(it), p = el("span", "pill", SEV[sv] + (it.score != null ? " " + Number(it.score).toFixed(1) : ""));
+    p.style.setProperty("--c", "var(--s-" + sv + ")"); p.title = L("خطورة CVSS من NVD", "CVSS severity from NVD");
+    return p;
+  }
   function item(it) {
     var sv = sevOf(it), cv = R.splitCve(it), pp = parts(it), text = pp.body;
-    var art = el("article", "item" + (text ? "" : " compact"));
+    var art = el("article", "item" + (text ? "" : " compact") + (R.patched.has(it.id) ? " patched" : ""));
     art.id = "i-" + it.id; art.style.setProperty("--c", sv ? "var(--s-" + sv + ")" : it.type === "upd" ? (it.action ? "var(--s-critical)" : "var(--s-low)") : "var(--s-news)");
-    art.appendChild(el("div", "rail"));
-    var body = el("div");
     var top = el("div", "item-top");
     top.appendChild(el("span", "tag", it.type === "upd" ? R.UTYPE[it.utype] : TYPES[it.type] || L("أخرى", "Other")));
-    if (it.type === "upd" && it.action) top.appendChild(el("span", "pill kev", L("تحتاج تصرفاً", "Act now")));
     if (cv.id) top.appendChild(el("bdi", "cve", cv.id));
-    if (sv) top.appendChild(el("span", "pill", SEV[sv] + (it.score != null ? " " + Number(it.score).toFixed(1) : "")));
-    if (it.kev) top.appendChild(el("span", "pill kev", L("ثبت استغلالها", "Known exploited")));
-    if (sv) top.appendChild(R.riskBadge(it));
+    if (sv) { top.appendChild(sevPill(it)); top.appendChild(R.riskBadge(it)); }
+    if (it.type === "upd" && it.action) top.appendChild(el("span", "pill kev", L("تحتاج تصرفاً", "Act now")));
     if (lastVisit && it.t > lastVisit) top.appendChild(el("span", "new", L("جديد منذ زيارتك", "New since your visit")));
-    var tm = el("time", "time", R.timeF.format(it.t)); tm.dateTime = new Date(it.t).toISOString(); top.appendChild(tm);
-    body.appendChild(top);
+    var tm = el("time", "time", R.dayLabel(it.t) + L("، ", ", ") + R.timeF.format(it.t)); tm.dateTime = new Date(it.t).toISOString(); top.appendChild(tm);
+    top.appendChild(R.saveBtn(it));
+    art.appendChild(top);
 
     var h = el("h3"); h.setAttribute("dir", "auto");
     var url = R.safeUrl(it.link), title = pp.title;
     if (it.type === "vul") {
-      // عنوان الثغرة يفتح نافذة التفاصيل، ورابط المصدر يبقى في أسفل العنصر
+      // عنوان الثغرة يفتح نافذة التفاصيل، ورابط المصدر يبقى في أسفل البطاقة
       var da = el("a", null, title); da.href = "#v=" + encodeURIComponent(it.id);
       da.onclick = function (e) { e.preventDefault(); R.openDetail(it); };
       h.appendChild(da);
     } else if (url) h.appendChild(R.link(el("a", null, title), url)); else h.textContent = title;
-    body.appendChild(h);
+    art.appendChild(h);
     if (text) {
       var p = el("p", "sum"); p.setAttribute("dir", "auto"); if (R.en) p.setAttribute("lang", "en");
       // مصدر النص ظاهر دائماً: ملخص آلي بالعربية، أو نص المصدر الأصلي بالإنجليزية
       if (!R.en && it.sumSrc === "llm") { var tg = el("span", "src-tag", "ملخص آلي"); tg.title = "كتبه نموذج لغوي (Qwen3) واجتاز فحص الجودة، وقد يخطئ"; p.appendChild(tg); }
-      p.appendChild(document.createTextNode(text)); body.appendChild(p);
+      p.appendChild(document.createTextNode(text)); art.appendChild(p);
     } else if (it.sumSrc === "failed" && !R.en) {
-      var nf2 = el("p", "sum-failed", "لا يوجد ملخص عربي موثوق لهذا العنصر، فاعتمد على المصدر."); nf2.title = "رفض فحص الجودة الملخص المقترح"; body.appendChild(nf2);
+      var nf2 = el("p", "sum-failed", "لا يوجد ملخص عربي موثوق لهذا العنصر، فاعتمد على المصدر."); nf2.title = "رفض فحص الجودة الملخص المقترح"; art.appendChild(nf2);
     }
-    if (it.advice && R.isCrit(it)) {
-      var ad = el("p", "advice"); ad.appendChild(el("b", null, L("ماذا تفعل: ", "What to do: "))); ad.appendChild(document.createTextNode(R.ADVICE)); body.appendChild(ad);
+    if (it.type === "vul") {
+      var sr = el("div", "item-status");
+      sr.appendChild(R.statusPill("expl", it, true)); sr.appendChild(R.statusPill("fix", it, true));
+      if (R.patched.has(it.id)) sr.appendChild(el("span", "mine-tag", L("✓ حدّثتُ المنتج لدي", "✓ I updated it")));
+      art.appendChild(sr);
     }
     var foot = el("div", "item-foot");
     if (it.type === "upd") {   // [CTI] vendor and fixed version, only when the vendor stated it
       var us = el("span"); us.appendChild(document.createTextNode(L("الشركة: ", "Vendor: "))); us.appendChild(el("bdi", null, it.system)); foot.appendChild(us);
       if (it.fixed) { var uf = el("span"); uf.appendChild(document.createTextNode(L("الإصدار المصحح: ", "Fixed in: "))); var fv = el("bdi", null, it.fixed); fv.setAttribute("dir", "ltr"); uf.appendChild(fv); foot.appendChild(uf); }
-    } else if (it.system) { var s = el("span"); s.appendChild(document.createTextNode(L("النظام المتأثر: ", "Affected: "))); s.appendChild(el("bdi", null, R.sysName(it.system))); foot.appendChild(s); }
+    } else if (it.system) { var s = el("span"); s.appendChild(document.createTextNode(L("المنتج: ", "Product: "))); s.appendChild(el("bdi", null, R.sysName(it.system))); foot.appendChild(s); }
     var src = el("span"); src.appendChild(document.createTextNode(L("المصدر: ", "Source: "))); src.appendChild(el("bdi", null, R.srcName(it.source))); foot.appendChild(src);
-    if (url) foot.appendChild(R.link(el("a", null, it.type === "vul" ? L("التفاصيل في NVD", "Details in NVD") : it.type === "upd" ? L("نشرة الشركة", "Vendor bulletin") : L("اقرأ الخبر كاملاً", "Read the full story")), url));
-    body.appendChild(foot);
-    art.appendChild(body);
+    var acts = el("span", "item-links");
+    if (it.type === "vul") { var dl = el("a", null, L("التفاصيل وحالة الإصلاح", "Details and fix status")); dl.href = "#v=" + encodeURIComponent(it.id); dl.onclick = function (e) { e.preventDefault(); R.openDetail(it); }; acts.appendChild(dl); }
+    if (url) acts.appendChild(R.link(el("a", null, it.type === "vul" ? L("المصدر الرسمي (NVD)", "Official source (NVD)") : it.type === "upd" ? L("نشرة الشركة", "Vendor bulletin") : L("اقرأ الخبر من مصدره", "Read it at the source")), url));
+    foot.appendChild(acts);
+    art.appendChild(foot);
     return art;
   }
 
@@ -157,7 +199,7 @@
     base.forEach(function (it) { cnt[it.type] = (cnt[it.type] || 0) + 1; });
     chip(box, !st.type, L("الكل", "All"), base.length, function () { st.type = ""; update(); });
     R.TYPE_ORDER.filter(function (t) { return cnt[t] || st.type === t; }).forEach(function (t) {
-      chip(box, st.type === t, TYPES[t], cnt[t] || 0, function () { st.type = t; if (t !== "vul") { st.sev = ""; st.risk = ""; } update(); });
+      chip(box, st.type === t, TYPES[t], cnt[t] || 0, function () { st.type = t; if (t !== "vul") { st.sev = ""; st.risk = ""; st.stat = ""; } update(); });
     });
 
     var db = $("dates"); db.textContent = "";
@@ -171,7 +213,7 @@
     vul.forEach(function (it) { var s = sevOf(it); sc[s] = (sc[s] || 0) + 1; });
     // الشريط للعرض فقط، والأزرار هي صفوف المفتاح (أهداف لمس أكبر من شريط ارتفاعه 12px)
     var bar = $("sevbar"), lg = $("sevlegend"); bar.textContent = ""; lg.textContent = "";
-    bar.classList.toggle("picking", !!st.sev && st.sev !== "kev");
+    bar.classList.toggle("picking", !!st.sev);
     SEV_ORDER.forEach(function (s) {
       if (!sc[s] && st.sev !== s) return;
       var seg = el("span", st.sev === s ? "on" : null); seg.style.setProperty("--c", "var(--s-" + s + ")"); seg.style.flex = String(sc[s] || 0); bar.appendChild(seg);
@@ -181,15 +223,26 @@
       b.onclick = function () { st.sev = st.sev === s ? "" : s; if (st.sev) st.type = "vul"; update(); };
       li.appendChild(b); lg.appendChild(li);
     });
-    var kev = vul.filter(function (it) { return it.kev; }).length;
-    if (kev || st.sev === "kev") {
-      var li = el("li"), b = el("button", "sev-btn kev-btn"); b.type = "button"; b.style.setProperty("--c", "var(--s-critical)");
-      b.setAttribute("aria-pressed", String(st.sev === "kev"));
-      b.appendChild(el("span", null, L("ثبت استغلالها (CISA)", "Known exploited (CISA)"))); b.appendChild(el("span", "n", nf.format(kev)));
-      b.onclick = function () { st.sev = st.sev === "kev" ? "" : "kev"; if (st.sev) st.type = "vul"; update(); };
-      li.appendChild(b); lg.appendChild(li);
-    }
     $("sev-box").hidden = !vul.length && !st.sev;
+    // [UX] vulnerability status (exploitation / fix): each count respects the other filters
+    var sb = $("stats"); sb.textContent = "";
+    var sv = filtered("stat").filter(function (it) { return it.type === "vul"; });
+    STATS.forEach(function (s) {
+      var n = sv.filter(s[2]).length;
+      if (!n && st.stat !== s[0]) return;
+      chip(sb, st.stat === s[0], s[1], n, function () { st.stat = st.stat === s[0] ? "" : s[0]; if (st.stat) st.type = "vul"; update(); });
+    });
+    $("stat-box").hidden = !sv.length && !st.stat;
+    // [UX] personal lists, shown only once something is saved or marked
+    var mb = $("mine"); mb.textContent = "";
+    var mv = filtered("my"), anyMine = false;
+    MINE.forEach(function (m) {
+      var n = mv.filter(m[2]).length;
+      if (!n && st.my !== m[0]) return;
+      anyMine = true;
+      chip(mb, st.my === m[0], m[1], n, function () { st.my = st.my === m[0] ? "" : m[0]; update(); });
+    });
+    $("my-box").hidden = !anyMine;
     // [CTI] risk-level filter: each count respects the other filters
     var rb = $("risks"); rb.textContent = "";
     var rv = filtered("risk").filter(function (it) { return it.type === "vul"; }), rc = {};
@@ -200,7 +253,7 @@
     });
     $("risk-box").hidden = !rv.length && !st.risk;
     $("clear-wrap").hidden = !filtering();
-    var n = (st.type ? 1 : 0) + (st.sev ? 1 : 0) + (st.risk ? 1 : 0) + (st.since ? 1 : 0) + (st.newOnly ? 1 : 0);
+    var n = (st.type ? 1 : 0) + (st.sev ? 1 : 0) + (st.risk ? 1 : 0) + (st.stat ? 1 : 0) + (st.my ? 1 : 0) + (st.since ? 1 : 0) + (st.newOnly ? 1 : 0);
     $("filters-on").textContent = n ? (R.en ? n + " active" : n === 1 ? "تصفية واحدة فعّالة" : n === 2 ? "تصفيتان فعّالتان" : nf.format(n) + " تصفيات فعّالة") : "";
   }
 
@@ -214,15 +267,19 @@
       if (!all.length) {
         e.appendChild(el("b", null, L("لا توجد عناصر في ملف البيانات بعد. ", "No items in the data file yet. ")));
         e.appendChild(document.createTextNode(L("ستظهر هنا بعد أول دورة تحديث ناجحة للرادار.", "They will appear after the radar's first successful update.")));
+      } else if (st.my && !(st.type || st.sev || st.stat || st.q || st.since || st.newOnly)) {
+        e.appendChild(el("b", null, st.my === "saved" ? L("لا عناصر محفوظة هنا. ", "Nothing saved here. ") : L("لم تعلّم أي ثغرة بعد. ", "You have not marked any vulnerability yet. ")));
+        e.appendChild(document.createTextNode(L("قد يكون العنصر خرج من بيانات الموقع الحالية.", "The item may have left the site's current data.")));
       } else if (st.newOnly && !(st.type || st.sev || st.q || st.since)) {
         e.appendChild(el("b", null, lastVisit ? L("لا جديد منذ زيارتك الأخيرة. ", "Nothing new since your last visit. ")
           : L("لم يصل شيء في آخر ", "Nothing arrived in the last ") + R.countL(FIRST_VISIT_H, ["ساعة", "ساعتين", "ساعات", "ساعة"], ["hour", "hours"]) + ". "));
         e.appendChild(document.createTextNode(L("الرادار يتحدث كل ساعة، أو أطفئ «الجديد فقط» لترى كل ما رصدناه.", "The radar updates hourly. Turn off “New only” to see everything.")));
       } else {
-        e.appendChild(el("b", null, L("لا توجد نتائج مطابقة. ", "No matching results. ")));
+        e.appendChild(el("b", null, st.q ? L("لا نتائج لـ «", "No results for “") + st.q + L("». ", "”. ") : L("لا توجد نتائج مطابقة. ", "No matching results. ")));
         e.appendChild(document.createTextNode(st.q
-          ? L("جرّب كلمة أقل أو أعم، أو رقم CVE كاملاً، أو اضغط «إلغاء التصفية».", "Try fewer or broader words, a full CVE number, or press “Clear filters”.")
-          : L("وسّع نطاق التاريخ أو اضغط «إلغاء التصفية».", "Widen the date range or press “Clear filters”.")));
+          ? L("جرّب كلمة أقل أو اسم المنتج بالإنجليزية (مثل Chrome)، أو رقم CVE كاملاً.", "Try fewer words, the product's name, or a full CVE number.")
+          : L("وسّع نطاق التاريخ أو ألغِ بعض التصفيات.", "Widen the date range or clear some filters.")));
+        var cb = el("button", "btn", L("إلغاء البحث والتصفية", "Clear search and filters")); cb.type = "button"; cb.onclick = clearAll; e.appendChild(cb);
       }
       feed.appendChild(e);
     }
@@ -250,12 +307,18 @@
     b.disabled = !st.newOnly && n === 0;
   }
 
-  function update(keepShown) { if (!keepShown) st.shown = PAGE; renderSide(); renderFeed(); writeHash(); }
+  function update(keepShown) {
+    if (!keepShown) st.shown = PAGE;
+    document.body.classList.toggle("searching", !!st.q);   // while searching, the results come straight under the search box
+    $("q-clear").hidden = !$("q").value;
+    renderSide(); renderFeed(); writeHash();
+  }
+  function clearAll() { st.type = ""; st.sev = ""; st.risk = ""; st.stat = ""; st.my = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; update(); }
 
   // ---------- الانتقال إلى عنصر (من الرادار)
   function focusItem(id) {
     var it = byId[id]; if (!it) return;
-    if (!match(it)) { st.type = ""; st.sev = ""; st.risk = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; }
+    if (!match(it)) { st.type = ""; st.sev = ""; st.risk = ""; st.stat = ""; st.my = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; }
     var idx = sorted(filtered()).indexOf(it);
     if (idx >= st.shown) st.shown = Math.ceil((idx + 1) / PAGE) * PAGE;
     update(true);
@@ -265,45 +328,89 @@
     var a = node.querySelector("h3 a"); if (a) a.focus({ preventScroll: true });
   }
 
-  // ---------- قائمة «ما يحتاج انتباهك الآن»
+  // ---------- [UX] «ما يحتاج انتباهك الآن»: 3-4 cards, exploited first, then risk; one card per CVE
+  function attention() {
+    var seen = {}, c = all.filter(R.isCrit).sort(function (a, b) {
+      return (b.kev - a.kev) || R.riskRank(b) - R.riskRank(a) || (b.score || 0) - (a.score || 0) || b.t - a.t;
+    });
+    return c.filter(function (it) { var k = R.splitCve(it).id || it.id; if (seen[k]) return false; seen[k] = 1; return true; });
+  }
   function renderNow() {
-    var c = all.filter(R.isCrit).sort(function (a, b) { return rank(b) - rank(a) || b.t - a.t; });
-    // الخطورة (درجة CVSS) وثبوت الاستغلال (قائمة CISA) أمران مستقلان، فنعدّ كلاً منهما وحده
+    var c = attention();
     var crit = c.filter(function (it) { return it.severity === "critical"; }).length;
     var kev = c.filter(function (it) { return it.kev; }).length;
     var lede = $("lede"); lede.textContent = "";
     if (c.length && R.en) {
       if (crit) lede.appendChild(el("strong", null, crit + " critical " + (crit === 1 ? "vulnerability" : "vulnerabilities")));
       if (crit && kev) lede.appendChild(document.createTextNode(" by score, and "));
-      if (kev) lede.appendChild(el("strong", null, kev + (kev === 1 ? " that attackers are known to have exploited" : " that attackers are known to have exploited")));
+      if (kev) lede.appendChild(el("strong", null, kev + " that attackers are known to have exploited"));
       lede.appendChild(document.createTextNode((kev ? ", per CISA" : " by score") + ". Start with these."));
     } else if (c.length) {
       if (crit) lede.appendChild(el("strong", null, R.count(crit, "ثغرة حرجة واحدة", "ثغرتان حرجتان", "ثغرات حرجة", "ثغرة حرجة")));
       if (crit && kev) lede.appendChild(document.createTextNode(" حسب درجتها، و"));
       if (kev) lede.appendChild(el("strong", null, R.count(kev, "ثغرة واحدة", "ثغرتان", "ثغرات", "ثغرة") + " ثبت أن المهاجمين استغلوها"));
       lede.appendChild(document.createTextNode((kev ? " بحسب وكالة CISA" : " حسب درجتها") + ". ابدأ بهذه."));
-    } else lede.textContent = L("لا توجد ثغرات حرجة أو مستغلة في بيانات الرادار الآن. آخر الأخبار في الأسفل.", "No critical or exploited vulnerabilities in the radar's data right now. The latest news is below.");
+    } else lede.textContent = L("لا شيء عاجل الآن: لا ثغرات حرجة ولا مستغلة في بيانات الرادار. آخر الأخبار في الأسفل.", "Nothing urgent right now: no critical or exploited vulnerabilities in the radar's data. The latest news is below.");
     var ol = $("now"); ol.textContent = ""; topIds = {};
-    if (!c.length) ol.appendChild(el("li", "now-empty", L("لا شيء عاجل الآن.", "Nothing urgent right now.")));
-    c.slice(0, 4).forEach(function (it) {
+    if (!c.length) { var q = el("li", "now-empty"); q.appendChild(el("b", null, L("الوضع هادئ", "All quiet"))); q.appendChild(el("span", null, L("سنعرض هنا أي ثغرة حرجة أو مستغلة فور رصدها.", "Any critical or exploited vulnerability will show here as soon as it is detected."))); ol.appendChild(q); }
+    c.slice(0, NOW_N).forEach(function (it) {
       topIds[it.id] = true;
-      var li = el("li"), a = el("a", "now-item"); a.href = "#v=" + encodeURIComponent(it.id);
+      var sv = sevOf(it), cv = R.splitCve(it);
+      var li = el("li"), card = el("article", "ncard"); card.style.setProperty("--c", "var(--s-" + sv + ")");
+      var hd = el("div", "ncard-top");
+      hd.appendChild(el("bdi", "cve", cv.id || it.id));
+      var tm = el("time", null, R.fmtDate(it.date) || R.ago(it.t)); tm.dateTime = new Date(it.t).toISOString(); tm.title = R.dateLabel(it); hd.appendChild(tm);
+      card.appendChild(hd);
+      var h = el("h3"), a = el("a", null, cv.rest || it.title); a.href = "#v=" + encodeURIComponent(it.id); a.setAttribute("dir", "auto");
       a.onclick = function (e) { e.preventDefault(); R.openDetail(it); };
-      var sc = el("span", "score" + (it.kev ? " kev" : ""), it.score != null ? Number(it.score).toFixed(1) : "?");
-      sc.appendChild(el("small", null, it.kev ? L("مستغلة", "Exploited") : "CVSS"));
-      a.appendChild(sc);
-      var cv = R.splitCve(it);
-      var tx = el("span"); var t = el("span", "now-title", cv.rest || it.title); t.setAttribute("dir", "auto"); tx.appendChild(t);
-      var meta = el("span", "now-meta");
-      if (cv.id) { meta.appendChild(el("bdi", null, cv.id)); meta.appendChild(document.createTextNode(R.comma)); }
-      if (it.system) { meta.appendChild(el("bdi", null, R.sysName(it.system))); meta.appendChild(document.createTextNode(R.comma)); }
-      meta.appendChild(document.createTextNode(R.ago(it.t)));
-      tx.appendChild(meta);
-      a.appendChild(tx); li.appendChild(a); ol.appendChild(li);
+      h.appendChild(a); card.appendChild(h);
+      var pr = el("p", "ncard-prod"); pr.appendChild(document.createTextNode(L("المنتج: ", "Product: "))); pr.appendChild(el("bdi", null, R.sysName(it.system))); card.appendChild(pr);
+      var nums = el("div", "ncard-nums");
+      nums.appendChild(sevPill(it)); nums.appendChild(R.riskBadge(it));
+      card.appendChild(nums);
+      var sts = el("div", "ncard-st"); sts.appendChild(R.statusPill("expl", it, true)); sts.appendChild(R.statusPill("fix", it, true)); card.appendChild(sts);
+      li.appendChild(card); ol.appendChild(li);
     });
     var more = $("now-more");
-    more.hidden = c.length <= 4;
-    more.textContent = L("افتح مركز التنبيهات", "Open the alerts center");
+    more.textContent = c.length > NOW_N ? L("عرض جميع التنبيهات (", "View all alerts (") + nf.format(c.length) + L(")", ")") : L("عرض جميع التنبيهات", "View all alerts");
+  }
+
+  // ---------- [UX] key figures from the real data, last data update, search suggestions
+  function renderKpis() {
+    var vul = all.filter(function (it) { return it.type === "vul"; });
+    var rows = [
+      ["crit", vul.filter(function (it) { return it.severity === "critical"; }).length, L("ثغرة حرجة", "critical vulnerabilities"), "critical", function () { st.type = "vul"; st.sev = "critical"; st.stat = ""; }],
+      ["expl", vul.filter(function (it) { return it.expl === "confirmed"; }).length, L("ثبت استغلالها", "known exploited"), "critical", function () { st.type = "vul"; st.stat = "expl"; st.sev = ""; }],
+      ["fixed", vul.filter(function (it) { return it.fix === "fixed"; }).length, L("صدر لها إصلاح موثّق", "with a documented fix"), "low", function () { st.type = "vul"; st.stat = "fixed"; st.sev = ""; }],
+      ["news", all.filter(function (it) { return it.type !== "vul" && ageH(it) <= 24; }).length, L("خبر وتحديث في آخر 24 ساعة", "news items and updates in 24 hours"), "news", function () { st.type = ""; st.sev = ""; st.stat = ""; st.since = "24h"; }]
+    ];
+    var ul = $("kpis"); ul.textContent = "";
+    rows.forEach(function (r) {
+      var li = el("li"), b = el("button", "kpi"); b.type = "button"; b.style.setProperty("--c", "var(--s-" + r[3] + ")");
+      b.appendChild(el("b", "num", nf.format(r[1]))); b.appendChild(el("span", null, r[2]));
+      b.title = L("اعرضها في القائمة", "Show them in the list");
+      b.onclick = function () { st.q = ""; $("q").value = ""; st.risk = ""; st.my = ""; st.newOnly = false; r[4](); update(); scrollTo($("main")); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    var up = $("updated"); up.textContent = "";
+    up.appendChild(document.createTextNode(L("آخر تحديث للبيانات: ", "Data last updated: ")));
+    var t = el("time", null, R.dateF.format(genAt) + L("، الساعة ", ", ") + R.timeF.format(genAt)); t.dateTime = new Date(genAt).toISOString(); up.appendChild(t);
+    up.appendChild(document.createTextNode(L(". يتحدث تلقائياً كل ساعة تقريباً، وليس لحظياً.", ". Updates automatically about once an hour, not in real time.")));
+  }
+  // suggestions that would find nothing in today's data are skipped, so a suggestion never leads to an empty list
+  function renderSugg() {
+    var box = $("q-sugg"); box.textContent = "";
+    var cand = ["CVE", "Chrome", "Windows", L("برامج الفدية", "Ransomware"), "Microsoft", L("تسريب", "Breach"), "Linux", "Apple"], keep = st.q, out = [];
+    cand.forEach(function (s) {
+      if (out.length >= 4) return; st.q = s; var tq = terms();
+      if (!all.length || all.some(function (it) { var h = hay(it); return tq.every(function (t) { return hit(h, t); }); })) out.push(s);
+    });
+    st.q = keep;
+    out.forEach(function (s) {
+      var b = el("button", "sugg", s); b.type = "button"; if (/^[A-Za-z]/.test(s)) b.setAttribute("dir", "ltr");
+      b.onclick = function () { $("q").value = s; st.q = s; loadDet(); update(); $("q").focus(); };
+      box.appendChild(b);
+    });
   }
 
   // ---------- شاشة الرادار
@@ -371,14 +478,15 @@
       ? pts.length + " items in the last 24 hours" + (crit ? ", " + crit + " critical" : "")
       : nf.format(pts.length) + " عنصراً في آخر 24 ساعة" + (crit ? "، منها " + nf.format(crit) + " حرجة" : "");
     $("radar-cap").textContent = R.en
-      ? "Radar map with " + pts.length + " items from the last 24 hours, newest at the center. The list beside it shows the most serious."
-      : "خريطة رادار فيها " + nf.format(pts.length) + " عنصراً من آخر 24 ساعة، الأحدث في المركز. القائمة المجاورة تعرض الأخطر منها.";
+      ? "Radar map with " + pts.length + " items from the last 24 hours, newest at the center. The cards beside it show the most serious."
+      : "خريطة رادار فيها " + nf.format(pts.length) + " عنصراً من آخر 24 ساعة، الأحدث في المركز. البطاقات المجاورة تعرض الأخطر منها.";
   }
 
   // ---------- الأحداث
   var deb;
   $("q").addEventListener("input", function (e) {
     clearTimeout(deb);
+    $("q-clear").hidden = !e.target.value;
     deb = setTimeout(function () {
       st.q = e.target.value.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80);
       if (st.q) loadDet();   // البحث يشمل الوصف الأصلي، فنحمّله عند أول بحث
@@ -386,15 +494,20 @@
     }, 160);
   });
   $("q").addEventListener("keydown", function (e) { if (e.key === "Escape" && this.value) { this.value = ""; st.q = ""; update(); } });
-  $("clear").onclick = function () { st.type = ""; st.sev = ""; st.risk = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; update(); };
+  $("q-clear").onclick = function () { $("q").value = ""; st.q = ""; update(); $("q").focus(); };
+  $("clear").onclick = clearAll;
   $("newonly").onclick = function () { st.newOnly = !st.newOnly; update(); };
   $("more").onclick = function () { st.shown += PAGE; update(true); };
   document.querySelectorAll(".sort button").forEach(function (b) { b.onclick = function () { st.sort = b.dataset.sort; update(); }; });
+  // saving or marking from a card or the details window refreshes the lists (keeps the reader's place)
+  document.addEventListener("radar-marks", function () { if (all.length) { renderSide(); renderFeed(); } });
   // تصدير النتائج المعروضة حالياً (بكل فلاترها وترتيبها) إلى تقرير PDF
   function scopeText() {
     var p = [];
     if (st.type) p.push(TYPES[st.type]);
-    if (st.sev) p.push(st.sev === "kev" ? L("ثبت استغلالها", "Known exploited") : L("الخطورة: ", "Severity: ") + SEV[st.sev]);
+    if (st.sev) p.push(L("الخطورة: ", "Severity: ") + SEV[st.sev]);
+    if (st.stat) p.push(pick(STATS, st.stat)[1]);
+    if (st.my) p.push(pick(MINE, st.my)[1]);
     if (st.risk) p.push(R.RISK[st.risk]);
     if (st.since) p.push(RANGES.filter(function (r) { return r[0] === st.since; })[0][1]);
     if (st.q) p.push(L("بحث: «", "Search: “") + st.q + L("»", "”"));
@@ -425,7 +538,7 @@
   }
 
   // ---------- التحميل
-  radarGrid();
+  radarGrid(); renderSugg();
   $("feed").setAttribute("aria-busy", "true");
   R.load().then(function (d) {
     genAt = d.genAt; all = d.items; byId = {};
@@ -439,13 +552,14 @@
     }
     lastVisit = Number(base) > 0 ? Number(base) : null;
     R.store("radar-last-visit", String(Date.now()));
-    readHash(); renderNow(); renderRadar(); update(true);
+    readHash(); renderNow(); renderKpis(); renderSugg(); renderRadar(); update(true);
     if (R.en || st.q) loadDet();
     // إذا فُتحت الصفحة برابط عنصر (#i-...) ننتقل إليه
     if (location.hash.indexOf("#i-") === 0) focusItem(decodeURIComponent(location.hash.slice(3)));
     else R.openFromHash(byId);   // رابط مشارَك لثغرة (#v=CVE-...)
   }).catch(function (err) {
     $("now").textContent = ""; $("lede").textContent = L("تعذّر تحميل آخر البيانات.", "Could not load the latest data.");
+    $("updated").textContent = L("تعذّر قراءة وقت آخر تحديث.", "Could not read the last update time.");
     var ld = $("radar-load"); if (ld) ld.textContent = L("لا توجد بيانات", "No data");
     R.errorNotice($("feed"), err, function () { location.reload(); });
   });
