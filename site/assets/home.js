@@ -9,11 +9,13 @@
   var SORTS = { "new": 1, old: 1, imp: 1, risk: 1 };
   // [UX] vulnerability status filters (exploitation and fix are separate facts) and personal lists kept in this browser
   var STATS = [["expl", L("ثبت استغلالها", "Known exploited"), function (it) { return it.expl === "confirmed"; }],
+    ["poc", L("إثبات مفهوم علني", "Public proof of concept"), function (it) { return it.expl === "poc"; }],
     ["fixed", L("صدر لها إصلاح", "Fix released"), function (it) { return it.fix === "fixed"; }],
     ["work", L("يتوفر حل مؤقت", "Workaround available"), function (it) { return it.fix === "workaround"; }],
     ["nodata", L("لا تتوفر معلومات إصلاح كافية", "Not enough fix information"), function (it) { return it.fix === "unknown"; }]];
   var MINE = [["saved", L("المحفوظة", "Saved"), function (it) { return R.saved.has(it.id); }],
-    ["patched", L("حدّثتُ المنتج لدي", "I updated the product"), function (it) { return R.patched.has(it.id); }]];
+    ["patched", L("حدّثتُ المنتج لدي", "I updated the product"), function (it) { return R.patched.has(it.id); }],
+    ["recent", L("شوهدت مؤخراً", "Recently viewed"), function (it) { return R.recent.has(it.id); }]];
   function pick(list, k) { return list.filter(function (x) { return x[0] === k; })[0]; }
 
   var all = [], byId = {}, det = null, genAt = null, lastVisit = null, topIds = {};
@@ -253,6 +255,10 @@
       chip(mb, st.my === m[0], m[1], n, function () { st.my = st.my === m[0] ? "" : m[0]; update(); });
     });
     $("my-box").hidden = !anyMine;
+    if (st.my === "recent") {
+      var cr = el("button", "clear", L("مسح سجل المشاهدة", "Clear viewing history")); cr.type = "button";
+      cr.onclick = function () { R.recent.clear(); st.my = ""; update(); }; mb.appendChild(cr);
+    }
     // [CTI] risk-level filter: each count respects the other filters
     var rb = $("risks"); rb.textContent = "";
     var rv = filtered("risk").filter(function (it) { return it.type === "vul"; }), rc = {};

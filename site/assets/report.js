@@ -256,7 +256,7 @@
       var th0 = el("thead"); th0.appendChild(tr); t.appendChild(th0);
       var tb = el("tbody");
       r.top_vulns.forEach(function (v) {
-        var st = { expl: ({ confirmed: 1, none: 1 })[v.expl] ? v.expl : "unknown", fix: ({ fixed: 1, workaround: 1, no_fix: 1 })[v.fix] ? v.fix : "unknown" };
+        var st = { expl: ({ confirmed: 1, poc: 1, none: 1 })[v.expl] ? v.expl : "unknown", fix: ({ fixed: 1, workaround: 1, no_fix: 1 })[v.fix] ? v.fix : "unknown" };
         var row = el("tr"); row.appendChild(cveCell(v));
         row.appendChild(el("td", null, R.sysName(str(v.system, 120))));
         row.appendChild(el("td", "num", typeof v.score === "number" ? v.score.toFixed(1) : "—"));

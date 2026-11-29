@@ -490,7 +490,7 @@ check("status: a vendor advisory link alone is not proof of a fix; not in KEV ->
 s_, i_ = rp.status_of(vrow(kev=1, refs=R1([{"u": "https://v.example/patch", "t": ["Patch"]}])), {})
 check("status: exploited AND fixed shown together (KEV + NVD Patch tag)", s_["expl"] == "confirmed" and s_["fix"] == "fixed" and i_["src"] == "nvd" and i_["url"] == "https://v.example/patch")
 s_, _ = rp.status_of(vrow(refs=R1([{"u": "https://v.example/m", "t": ["Mitigation"]}, {"u": "https://x/e", "t": ["Exploit"]}])), {})
-check("status: Mitigation tag -> workaround; public exploit reported apart, not as confirmed", s_ == dict(expl="none", pub_exploit=True, fix="workaround"))
+check("status: Mitigation tag -> workaround; a public exploit is its own state (poc), never confirmed", s_ == dict(expl="poc", pub_exploit=True, fix="workaround"))
 b_ = dict(uid="u1", title="Chrome 140 stable", link="https://chromereleases.example/1", system="Google", product="Chrome", fixed_ver="140.0.1",
           affected_ver="", published="2026-11-27T10:00:00+00:00", cves="CVE-2026-0001")
 s_, i_ = rp.status_of(vrow(refs="[]"), {"CVE-2026-0001": b_})
@@ -536,4 +536,20 @@ L1 = rp.check_links(cl, prober=lambda u: "broken" if "gone" in u else "ok", now=
 L2 = rp.check_links(cl, prober=lambda u: "broken", now=_dt2(2026, 11, 29, 9, tzinfo=_tz2.utc), pause=0)
 check("links: results stored per item, and a second run the same day does nothing",
       L1 == {"n1": "broken", "n2": "ok"} and L2 == {} and cl.execute("SELECT link_state FROM items WHERE uid='n1'").fetchone()[0] == "broken")
+# [UX] beginner layer: facts in, plain sentences out; missing facts are said to be missing, never filled in
+import explain as ex_
+S1 = ex_.simple("Vates Xen Orchestra", "CWE-287", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8, "critical", "confirmed", "fixed", {"fixed": "5.110.1"}, "2026-12-01")
+t1 = " ".join(a for _, a in S1["ar"])
+check("simple: kind from CWE, reach from the vector, exploited and fixed together, the fixed version and CISA deadline",
+      "خلل في التحقق من الهوية" in t1 and "عن بُعد" in t1 and "دون أي حساب" in t1 and "ثبت أن المهاجمين" in t1 and "5.110.1" in t1 and "1 ديسمبر 2026" in t1
+      and S1["cwe"] == "CWE-287" and "kev" in S1["terms"] and "patch" in S1["terms"])
+S2 = ex_.simple("", "NVD-CWE-noinfo", "", None, "unknown", "unknown", "unknown", {})
+t2 = " ".join(a for _, a in S2["ar"])
+check("simple: no CWE, no vector, no score -> says so, no reach sentence, no invented fix",
+      "غير مصنّف" in t2 and "لم تُقيَّم" in t2 and "كيف ممكن" not in " ".join(q for q, _ in S2["ar"]) and "لم نجد إصلاحاً موثّقاً" in t2)
+S3 = ex_.simple("X", "CWE-79", "CVSS:3.1/AV:N/AC:L/PR:N/UI:R", 6.1, "medium", "poc", "unknown", {})
+check("simple: proof of concept is described as public exploit details, not as an attack", "تفاصيل استغلالها منشورة" in " ".join(a for _, a in S3["ar"]) and "poc" in S3["terms"])
+TL = ex_.timeline({"nvd_published": "2026-11-20T10:00:00", "created": "2026-11-21T01:00:00+00:00", "kev": 1, "kev_added": "2026-11-22",
+                   "kev_due": "2026-12-13", "modified": None, "source": "NVD"}, {"src": "vendor", "date": "2026-11-23T00:00:00+00:00"})
+check("timeline: only dated events, oldest first, missing dates left out", [d for d, _, _ in TL] == ["2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-12-13"])
 print(f"\n{ok} checks passed")

@@ -76,8 +76,8 @@
   // ---------- [UX] Exploitation and remediation: two separate facts computed by the pipeline from specific evidence.
   // [label, short label for cards, css tone]
   R.EXPL = R.en
-    ? { confirmed: ["Known exploited", "Exploited", "crit"], none: ["No reliable report of exploitation", "No exploitation reported", "mute"], unknown: ["Exploitation unknown", "Exploitation unknown", "mute"] }
-    : { confirmed: ["ثبت استغلالها", "ثبت استغلالها", "crit"], none: ["لا توجد إفادة موثوقة بالاستغلال", "لا إفادة بالاستغلال", "mute"], unknown: ["غير معروف", "الاستغلال غير معروف", "mute"] };
+    ? { confirmed: ["Known exploited", "Exploited", "crit"], poc: ["Public proof of concept", "Public PoC", "bad"], none: ["No reliable report of exploitation", "No exploitation reported", "mute"], unknown: ["Exploitation unknown", "Exploitation unknown", "mute"] }
+    : { confirmed: ["ثبت استغلالها", "ثبت استغلالها", "crit"], poc: ["يوجد إثبات مفهوم علني", "إثبات مفهوم علني", "bad"], none: ["لا توجد إفادة موثوقة بالاستغلال", "لا إفادة بالاستغلال", "mute"], unknown: ["غير معروف", "الاستغلال غير معروف", "mute"] };
   R.FIX = R.en
     ? { fixed: ["A fix has been released", "Fix released", "good"], workaround: ["A workaround is available", "Workaround", "warn"], no_fix: ["No fix released yet", "No fix yet", "bad"], unknown: ["Fix status unknown", "Fix unknown", "mute"] }
     : { fixed: ["صدر تحديث لإصلاح الثغرة", "صدر إصلاح", "good"], workaround: ["يتوفر حل مؤقت", "حل مؤقت", "warn"], no_fix: ["لم يصدر إصلاح بعد", "لا إصلاح بعد", "bad"], unknown: ["حالة الإصلاح غير معروفة", "الإصلاح غير معروف", "mute"] };
@@ -106,6 +106,37 @@
     };
   };
   R.saved = R.marks("saved");
+  // [UX] explanation level: "simple" (default) or "tech"; parts marked data-layer show only on their level
+  R.level = function (v) {
+    if (v === "simple" || v === "tech") { R.store("radar-level", v); document.querySelectorAll("[data-level-toggle]").forEach(function (t) { R.applyLevel(t.closest("article, main, body") || document); }); }
+    return R.store("radar-level") === "tech" ? "tech" : "simple";
+  };
+  R.applyLevel = function (root) {
+    var lv = R.level();
+    root.querySelectorAll("[data-layer]").forEach(function (e) { e.hidden = e.dataset.layer !== lv; });
+    root.querySelectorAll("[data-level-toggle] button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.level === lv)); });
+  };
+  R.levelToggle = function () {
+    var g = R.el("div", "lvl"); g.setAttribute("role", "group"); g.setAttribute("aria-label", L("مستوى الشرح", "Explanation level")); g.dataset.levelToggle = "";
+    [["simple", L("مبسّط", "Simple")], ["tech", L("تقني", "Technical")]].forEach(function (x) {
+      var b = R.el("button", null, x[1]); b.type = "button"; b.dataset.level = x[0]; g.appendChild(b);
+    });
+    return g;
+  };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-level-toggle] button"); if (!b) return;
+    R.level(b.dataset.level);
+  });
+  R.recent = {
+    list: function () { try { var a = JSON.parse(R.store("radar-recent") || "[]"); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.id === "string"; }) : []; } catch (e) { return []; } },
+    has: function (id) { return R.recent.list().some(function (x) { return x.id === id; }); },
+    add: function (id, title) {
+      var a = R.recent.list().filter(function (x) { return x.id !== id; });
+      a.unshift({ id: id, title: String(title || id).slice(0, 160), at: Date.now() });
+      R.store("radar-recent", JSON.stringify(a.slice(0, 20)));
+    },
+    clear: function () { R.store("radar-recent", "[]"); document.dispatchEvent(new CustomEvent("radar-marks", { detail: { key: "recent" } })); }
+  };
   R.patched = R.marks("patched");
   R.saveBtn = function (it) {
     var b = R.el("button", "save-btn"); b.type = "button";
@@ -238,7 +269,7 @@
     o.risk = o.type === "vul" ? rs : null;
     o.riskLevel = o.type === "vul" ? (rs != null && R.RISK[it.risk_level] && it.risk_level !== "unknown" ? it.risk_level : "unknown") : null;
     if (o.type === "vul") {   // [UX] separate statuses; anything unexpected falls back to "unknown", never to a claim
-      o.expl = o.kev ? "confirmed" : (it.expl === "none" ? "none" : "unknown");
+      o.expl = o.kev ? "confirmed" : ({ poc: 1, none: 1 })[it.expl] ? it.expl : "unknown";
       o.fix = ({ fixed: 1, workaround: 1, no_fix: 1 })[it.fix] ? it.fix : "unknown";
       o.pubExploit = it.pub_exploit === true;
       o.page = it.page === true && /^CVE-\d{4}-\d{4,}$/.test(o.id);   // a shareable page exists at v/<CVE>.html
@@ -263,6 +294,7 @@
         var genAt = Date.parse(d.generated_at) || Date.now(), seen = {}, items = [];
         d.items.forEach(function (raw) { var it = clean(raw, genAt); if (it && !seen[it.id]) { seen[it.id] = 1; items.push(it); } });
         R.status("ok", genAt, d.health);
+        R.items = items;
         return { genAt: genAt, items: items, raw: d };
       })
       .catch(function (err) { R.status("error"); throw err; });
@@ -352,6 +384,11 @@
     (R.en ? ["Low", "Medium 4+", "High 7+", "Critical 9+"] : ["منخفضة", "متوسطة 4+", "عالية 7+", "حرجة 9+"]).forEach(function (x) { scale.appendChild(R.el("span", null, x)); });
     scoreBox.appendChild(scale);
     box.appendChild(scoreBox);
+    box.appendChild(R.levelToggle());
+    var simpleSec = R.el("section", "d-sec d-simple"); simpleSec.dataset.layer = "simple";
+    simpleSec.appendChild(R.el("h3", null, L("بكلام بسيط", "In plain words")));
+    var simpleBody = simpleSec.appendChild(R.el("div")); simpleBody.appendChild(R.el("span", "skel"));
+    box.appendChild(simpleSec);
 
     // [UX] Exploitation and remediation, side by side: a vulnerability can be exploited AND fixed at the same time
     var stSec = R.el("section", "d-sec d-status");
@@ -360,7 +397,7 @@
     var eb = R.el("div", "d-st"); eb.appendChild(R.el("span", "d-label", L("الاستغلال", "Exploitation"))); eb.appendChild(R.statusPill("expl", it));
     eb.appendChild(R.el("p", "d-note", it.expl === "confirmed" ? L("مدرجة في قائمة CISA للثغرات التي ثبت استغلالها.", "Listed in CISA's Known Exploited Vulnerabilities catalog.")
       : it.expl === "none" ? R.EXPL_NOTE : L("لم تصلنا بيانات المراجع من NVD لهذه الثغرة بعد، فلا نحكم على حالتها.", "NVD's reference data for this vulnerability has not reached us yet, so we make no call.")));
-    if (it.pubExploit && it.expl !== "confirmed") eb.appendChild(R.el("p", "d-note d-warn", L("تنبيه: يوجد استغلال منشور (شيفرة أو شرح علني)، وهذا ليس إثباتاً لاستغلالها فعلياً.", "Note: a public exploit exists (code or write-up). That is not proof of exploitation in the wild.")));
+    if (it.expl === "poc") eb.appendChild(R.el("p", "d-note d-warn", L("توجد شيفرة أو شرح علني يبيّن أنها قابلة للاستغلال (وسم «Exploit» في NVD أو وصف الجهة المبلّغة). هذا يرفع احتمال الهجوم، لكنه ليس إثباتاً لهجوم فعلي.", "Code or a public write-up shows it can be exploited (an NVD “Exploit” tag or the reporter's description). That raises the chance of attacks but is not proof of one.")));
     stGrid.appendChild(eb);
     var fb = R.el("div", "d-st"); fb.appendChild(R.el("span", "d-label", L("الإصلاح", "Fix"))); fb.appendChild(R.statusPill("fix", it));
     var fixNote = R.el("p", "d-note", it.fix === "unknown"
@@ -397,11 +434,11 @@
       : L("لا نحسب درجة لثغرة بلا درجة CVSS وغير مدرجة في قائمة CISA، بدل أن نعرض رقماً غير موثوق.",
           "We do not score a vulnerability with no CVSS score and no CISA listing, rather than show an unreliable number.")));
     rh.appendChild(rt); riskSec.appendChild(rh);
-    var rBody = R.el("div"); riskSec.appendChild(rBody);
+    var rBody = R.el("div"); rBody.dataset.layer = "tech"; riskSec.appendChild(rBody);
     if (it.risk != null) rBody.appendChild(R.el("span", "skel"));
     box.appendChild(riskSec);
 
-    var desc = R.el("section", "d-sec");
+    var desc = R.el("section", "d-sec"); desc.dataset.layer = "tech";
     desc.appendChild(R.el("h3", null, L("وصف الثغرة", "Description")));
     var title = R.el("p", "d-title-text", cv.rest || it.title); title.setAttribute("dir", "auto"); desc.appendChild(title);
     var orig = R.el("div", "d-orig"); orig.appendChild(R.el("span", "skel"));
@@ -428,7 +465,7 @@
     }
     box.appendChild(sum);
 
-    var facts = R.el("section", "d-sec");
+    var facts = R.el("section", "d-sec"); facts.dataset.layer = "tech";
     facts.appendChild(R.el("h3", null, L("البيانات", "Facts")));
     var dl = R.el("dl", "facts");
     fact(dl, L("التصنيف", "Rating"), R.SEV[sv], it.score != null ? L("حسب سلّم NVD لدرجة CVSS", "NVD's CVSS severity scale") : L("تظهر الدرجة حين تقيّمها NVD", "The score appears once NVD rates it"));
@@ -446,9 +483,13 @@
     box.appendChild(facts);
 
     var kevSec = R.el("section", "d-sec d-kev"); kevSec.hidden = true; box.appendChild(kevSec);
+    var tlSec = R.el("section", "d-sec"); tlSec.appendChild(R.el("h3", null, L("الخط الزمني", "Timeline")));
+    var tlBody = tlSec.appendChild(R.el("div")); tlBody.appendChild(R.el("span", "skel")); box.appendChild(tlSec);
+    var relSec = R.el("section", "d-sec"); relSec.appendChild(R.el("h3", null, L("محتوى مرتبط", "Related")));
+    var relBody = relSec.appendChild(R.el("div")); relBody.appendChild(R.el("span", "skel")); box.appendChild(relSec);
 
     if (it.advice) {
-      var adv = R.el("section", "d-sec");
+      var adv = R.el("section", "d-sec"); adv.dataset.layer = "tech";   // the plain level has its own "what should I do"
       adv.appendChild(R.el("h3", null, L("ماذا تفعل", "What to do")));
       adv.appendChild(R.el("p", null, R.ADVICE));
       box.appendChild(adv);
@@ -477,6 +518,7 @@
 
     var p = R.hashParams(); p.set("v", it.id); R.setHash(p);
     if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+    R.applyLevel(box); R.recent.add(it.id, (cv.id ? cv.id + " " : "") + (cv.rest || it.title));
     close.focus({ preventScroll: true }); d.scrollTop = 0;
     animateDetail(d, box);
 
@@ -496,6 +538,7 @@
       seen.textContent = x.seen ? R.fmtDate(x.seen) + L("، الساعة ", ", ") + R.timeF.format(Date.parse(x.seen)) : L("غير مسجّل", "Not recorded");
       renderRisk(rBody, it, x);
       renderFix(fixNote, fixFacts, it, x.fix_info);
+      renderSimple(simpleBody, x.simple); renderTimeline(tlBody, x.timeline); renderRelated(relBody, x.related);
       if (x.vector) { vec.textContent = ""; var vb = R.el("bdi", "d-vec", (x.cvss_ver ? "v" + x.cvss_ver + " " : "") + x.vector); vb.setAttribute("dir", "ltr"); vec.appendChild(vb); vec.parentNode.hidden = false; }
       if (it.kev) {
         if (x.kev_added) expl.textContent = L("ثبت استغلالها: أضافتها CISA إلى قائمتها في ", "Known exploited: CISA added it to its list on ") + R.fmtDate(x.kev_added);
@@ -507,6 +550,7 @@
         if (x.kev_action) { var ka = R.el("span", "d-en", x.kev_action); ka.setAttribute("dir", "ltr"); ka.setAttribute("lang", "en"); fact(kd, L("الإجراء المطلوب", "Required action"), ka); }
         if (!kd.children.length) kd.appendChild(R.el("p", "d-note", L("تفاصيل CISA لهذه الثغرة لم تُسجَّل بعد.", "CISA details for this vulnerability are not recorded yet.")));
         kevSec.appendChild(kd);
+        kevSec.dataset.layer = "tech"; R.applyLevel(box);   // CISA details belong to the technical level
       }
     }).catch(function () {
       if (dlgItem !== it) return;
@@ -516,6 +560,7 @@
       rBody.textContent = "";
       if (pubN) pubN.textContent = L("غير متوفر", "Not available");
       if (it.fix !== "unknown") fixNote.textContent = L("تعذّر تحميل تفاصيل الإصلاح.", "Could not load the fix details.");
+      [simpleBody, tlBody, relBody].forEach(function (b) { b.textContent = ""; b.appendChild(R.el("p", "d-note", L("تعذّر تحميل هذا الجزء.", "Could not load this part."))); });
     });
   };
   // ---------- [UX] Details window motion: numbers count up from 0 and sections appear one by one as they scroll
@@ -553,6 +598,64 @@
     window.addEventListener("resize", check);
     setTimeout(check, 30);
     d.addEventListener("close", function () { d.removeEventListener("scroll", check); window.removeEventListener("resize", check); secs.forEach(fire); }, { once: true });
+  }
+
+  // ---------- [UX] Beginner layer, timeline and related content (built by the pipeline from the record's own facts)
+  var TERM = R.en ? { cve: ["CVE", "A worldwide ID for each known vulnerability."], cvss: ["CVSS", "A 0 to 10 scale of severity; 9+ is critical, 7 to 8.9 high."],
+      kev: ["CISA KEV", "The US agency's list of vulnerabilities attackers are known to exploit."], poc: ["Proof of concept", "Public code or a write-up showing a flaw can be exploited; not proof of an attack."],
+      patch: ["Patch", "A new version that fixes the flaw; it protects you only once installed."] }
+    : { cve: ["CVE", "رقم تعريف عالمي لكل ثغرة معروفة."], cvss: ["CVSS", "مقياس خطورة من 0 إلى 10؛ 9 فأكثر حرجة، و7 إلى 8.9 عالية."],
+      kev: ["قائمة CISA (KEV)", "قائمة الوكالة الأمريكية للثغرات التي ثبت أن المهاجمين استغلوها."], poc: ["إثبات المفهوم (PoC)", "شيفرة أو شرح علني يبيّن أن الثغرة قابلة للاستغلال، وليس دليلاً على هجوم فعلي."],
+      patch: ["التحديث الأمني", "إصدار تصلح فيه الشركة الثغرة، ولا يحميك إلا بعد تثبيته."] };
+  function renderSimple(box, sm) {
+    box.textContent = "";
+    var qa = sm && Array.isArray(sm[R.lang]) ? sm[R.lang] : [];
+    if (!qa.length) { box.appendChild(R.el("p", "d-note", L("لا يتوفر شرح مبسّط لهذه الثغرة بعد. الوصف الأصلي في المستوى التقني.", "No plain explanation for this one yet. The original description is on the technical level."))); return; }
+    var dl = R.el("dl", "d-qa");
+    qa.forEach(function (p) { if (!Array.isArray(p)) return; var w = R.el("div"); w.appendChild(R.el("dt", null, String(p[0]))); w.appendChild(R.el("dd", null, String(p[1]))); dl.appendChild(w); });
+    box.appendChild(dl);
+    var ts = (sm.terms || []).filter(function (t) { return TERM[t]; });
+    if (ts.length) {
+      var ul = R.el("ul", "d-terms");
+      ts.forEach(function (t) { var li = R.el("li"); li.appendChild(R.el("b", null, TERM[t][0] + ": ")); li.appendChild(document.createTextNode(TERM[t][1])); ul.appendChild(li); });
+      box.appendChild(R.el("h4", null, L("مصطلحات", "Terms"))); box.appendChild(ul);
+    }
+    box.appendChild(R.el("p", "d-note", L("مكتوب من حقائق هذا السجل بقواعد ثابتة، وليس من نموذج لغوي.", "Written from this record's facts with fixed rules, not by a language model.")));
+  }
+  function renderTimeline(box, tl) {
+    box.textContent = "";
+    tl = Array.isArray(tl) ? tl : [];
+    if (!tl.length) { box.appendChild(R.el("p", "d-note", L("لا توجد تواريخ مؤكدة لهذه الثغرة في بياناتنا.", "No confirmed dates for this one in our data."))); return; }
+    var ol = R.el("ol", "d-tl"), today = new Date().toISOString().slice(0, 10);
+    tl.forEach(function (e) {
+      if (!Array.isArray(e)) return;
+      var li = R.el("li", e[0] > today ? "future" : null), t = R.el("time", null, R.fmtDate(e[0]) || e[0]); t.dateTime = e[0];
+      li.appendChild(t); li.appendChild(R.el("span", null, String(R.en ? e[2] : e[1]))); ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  function renderRelated(box, rel) {
+    box.textContent = "";
+    rel = Array.isArray(rel) ? rel : [];
+    if (!rel.length) { box.appendChild(R.el("p", "d-note", L("لا يوجد في بياناتنا ما يطابق هذا المنتج أو الرقم بعد.", "Nothing in our data matches this product or CVE yet."))); return; }
+    var ul = R.el("ul", "d-rel");
+    rel.forEach(function (x) {
+      var li = R.el("li");
+      var kind = x.t === "vul" ? L("نفس المنتج", "Same product") : x.t === "upd" ? L("تحديث يصلحها", "Update that fixes it") : L("خبر ذو صلة", "Related news");
+      li.appendChild(R.el("span", "d-rk", kind));
+      if (x.t === "vul") {
+        var a = R.el("a"); a.appendChild(R.el("bdi", null, String(x.id))); a.href = "#v=" + encodeURIComponent(x.id);
+        var target = R.items && R.items.filter(function (i) { return i.id === x.id; })[0];
+        if (target) a.onclick = function (e) { e.preventDefault(); R.openDetail(target); };
+        else a.href = (location.pathname.indexOf("/v/") >= 0 ? "../" : "") + "index.html#v=" + encodeURIComponent(x.id);
+        li.appendChild(a);
+        if (typeof x.score === "number") li.appendChild(R.el("small", null, " CVSS " + x.score.toFixed(1) + (x.kev ? L("، ثبت استغلالها", ", exploited") : "")));
+      } else {
+        var u = R.safeUrl(x.link), b = R.el(u ? "a" : "span", null, String(x.title || "")); if (u) R.link(b, u); b.setAttribute("dir", "auto"); li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
   }
 
   // ---------- [UX] Fix evidence: only what a specific source states (vendor bulletin, or NVD reference tagged Patch/Mitigation)
@@ -760,6 +863,13 @@
     }
     box.appendChild(n);
   };
+
+  // ---------- [UX] Static vulnerability pages: explanation level, recently viewed
+  (function staticVulnPage() {
+    var cve = document.documentElement.getAttribute("data-vuln"); if (!cve) return;
+    R.applyLevel(document);
+    var t = document.querySelector(".v-title"); R.recent.add(cve, cve + " " + (t ? t.textContent : ""));
+  })();
 
   // ---------- [UX] "More" menu in the nav: a <details> element (works without JS); the panel is placed with fixed
   // positioning so the scrollable nav on phones cannot clip it, and it closes on Esc, outside clicks and link clicks.

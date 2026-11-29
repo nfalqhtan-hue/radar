@@ -7,6 +7,7 @@
 """
 import os, re, sys, json, time, sqlite3, hashlib, argparse, html, logging
 import urllib.request, urllib.parse
+import explain   # [UX] beginner layer for vulnerabilities (rule-based, from the record's own facts)
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
@@ -681,8 +682,9 @@ def status_of(r, upd_idx):
     try: refs = json.loads(r["refs"]) if r["refs"] else None
     except ValueError: refs = None
     tagged = lambda tag: [x for x in (refs or []) if tag in (x.get("t") or [])]
-    expl = "confirmed" if r["kev"] else "none" if refs is not None else "unknown"
     pub = bool(tagged("Exploit")) or bool(_PUBLIC_EXPLOIT.search(r["text"] or ""))
+    # confirmed (CISA KEV) > public proof of concept (NVD "Exploit" tag or the CNA says so) > none reported > unknown
+    expl = "confirmed" if r["kev"] else "poc" if pub else "none" if refs is not None else "unknown"
     info = {"checked": r["checked"] or r["created"]}
     b = upd_idx.get(r["uid"])
     if b:
@@ -696,6 +698,45 @@ def status_of(r, upd_idx):
     else:
         fix = "unknown"
     return dict(expl=expl, pub_exploit=pub, fix=fix), {k: v for k, v in info.items() if v}
+
+# ---------------------------------------------------------------- [UX] Vulnerability extras: simple explanation, timeline, related
+# Related content is matched on facts only: the same product (vulnerabilities), the same CVE (vendor updates), or the CVE id
+# or the product's distinctive name in a news title. Nothing is picked at random; an empty list is shown as empty.
+def related_index(con):
+    vul, upd, news = {}, {}, []
+    for r in con.execute("SELECT uid, title, system, score, severity, kev, published FROM items WHERE kind='vuln' AND status='published'"):
+        k = (r["system"] or "").strip().lower()
+        if k and k != "غير محدد": vul.setdefault(k, []).append(dict(r))
+    for r in con.execute("SELECT uid, title, link, system, cves, published FROM items WHERE kind='update' AND status='published' AND COALESCE(cves,'')<>''"):
+        for c in r["cves"].split(","):
+            if c: upd.setdefault(c, []).append(dict(r))
+    for r in con.execute("SELECT uid, title, link, source, published FROM items WHERE kind='news' AND status='published' ORDER BY published DESC LIMIT 600"):
+        news.append(dict(r))
+    return dict(vul=vul, upd=upd, news=news)
+
+def related_for(r, idx):
+    out, uid = [], r["uid"]
+    for u in sorted(idx["upd"].get(uid, []), key=lambda x: x["published"] or "", reverse=True)[:2]:
+        out.append(dict(t="upd", title=u["title"], link=u["link"], src=u["system"]))
+    k = (r["system"] or "").strip().lower()
+    same = [v for v in idx["vul"].get(k, []) if v["uid"] != uid]
+    same.sort(key=lambda v: (-int(bool(v["kev"])), -(v["score"] or 0), v["published"] or ""), reverse=False)
+    for v in same[:4]:
+        out.append(dict(t="vul", id=v["uid"], title=v["title"], score=v["score"], severity=v["severity"], kev=bool(v["kev"])))
+    words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{4,}", r["system"] or "") if w.lower() not in ("enterprise", "server", "plugin", "software", "systems", "series")]
+    n = 0
+    for it in idx["news"]:
+        t = it["title"] or ""
+        if uid in t or (words and words[0].lower() in t.lower()):
+            out.append(dict(t="news", title=t, link=it["link"], src=it["source"])); n += 1
+            if n >= 2: break
+    return out
+
+def vuln_extras(r, st, fi, idx):
+    rr = dict(r)
+    return dict(simple=explain.simple(rr.get("system"), rr.get("cwe"), rr.get("vector"), rr.get("score"), rr.get("severity"),
+                                      st["expl"], st["fix"], fi, rr.get("kev_due") or ""),
+                timeline=explain.timeline(rr, fi), related=related_for(r, idx))
 
 # ---------------------------------------------------------------- [UX] Source health (shown on the site as a small status)
 # For each source group: last attempt, last success, items received, consecutive failures, last error (made safe: no query
@@ -793,7 +834,9 @@ def export(con, out):
         x = risk.get(r["uid"]); return x[k] if x else None
     uidx = update_index(con)
     stat = {r["uid"]: status_of(r, uidx) for r in rows if r["kind"] == "vuln"}   # [UX] recomputed from stored data every cycle
-    pages = export_vuln_pages(con, os.path.dirname(out) or ".", gen)               # [UX] shareable pages (critical / exploited)
+    ridx = related_index(con)
+    extras = {r["uid"]: vuln_extras(r, stat[r["uid"]][0], stat[r["uid"]][1], ridx) for r in rows if r["kind"] == "vuln"}
+    pages = export_vuln_pages(con, os.path.dirname(out) or ".", gen, ridx)        # [UX] shareable pages (critical / exploited)
     data = {"generated_at": gen, "health": source_health(con, gen), "risk_model": dict(weights=RISK_WEIGHTS, levels=[[t, l] for t, l in RISK_LEVELS]), "items": [
         dict(id=r["uid"], type=r["type"], title=r["title"], summary=r["summary"], severity=r["severity"], score=r["score"],
              kev=bool(r["kev"]), system=r["system"], source=r["source"], link=r["link"], date=r["published"],
@@ -811,7 +854,8 @@ def export(con, out):
                                             kev_ransom=r["kev_ransom"], seen=r["created"], nvd_published=r["nvd_published"],
                                             cwe=r["cwe"], nvd_status=r["nvd_status"], refs=json.loads(r["refs"]) if r["refs"] else None,
                                             risk_f=rk(r, "factors"), risk_ev=rk(r, "evidence"),
-                                            fix_info=stat[r["uid"]][1] if r["uid"] in stat else None).items() if v}
+                                            fix_info=stat[r["uid"]][1] if r["uid"] in stat else None,
+                                            **(extras.get(r["uid"]) or {})).items() if v}
            for r in rows}
     with open(os.path.join(os.path.dirname(out) or ".", "details.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": gen, "items": det}, f, ensure_ascii=False, separators=(",", ":"))
@@ -1058,11 +1102,12 @@ VPAGE_HEAD_JS = ('try{var d=document.documentElement,t=localStorage.getItem("rad
                  'var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}')
 SEV_AR = {"critical": "حرجة", "high": "عالية", "medium": "متوسطة", "low": "منخفضة", None: "غير مقيّمة بعد", "unknown": "غير مقيّمة بعد"}
 SEV_EN = {"critical": "Critical", "high": "High", "medium": "Medium", "low": "Low", None: "Not scored yet", "unknown": "Not scored yet"}
-EXPL_TXT = {"confirmed": ("ثبت استغلالها", "Known exploited"), "none": ("لا توجد إفادة موثوقة بالاستغلال", "No reliable report of exploitation"),
+EXPL_TXT = {"confirmed": ("ثبت استغلالها", "Known exploited"), "poc": ("يوجد إثبات مفهوم علني", "Public proof of concept"),
+            "none": ("لا توجد إفادة موثوقة بالاستغلال", "No reliable report of exploitation"),
             "unknown": ("غير معروف", "Exploitation unknown")}
 FIX_TXT = {"fixed": ("صدر تحديث لإصلاح الثغرة", "A fix has been released"), "workaround": ("يتوفر حل مؤقت", "A workaround is available"),
            "no_fix": ("لم يصدر إصلاح بعد", "No fix released yet"), "unknown": ("حالة الإصلاح غير معروفة", "Fix status unknown")}
-TONE = {"confirmed": "crit", "none": "mute", "unknown": "mute", "fixed": "good", "workaround": "warn", "no_fix": "bad"}
+TONE = {"confirmed": "crit", "poc": "bad", "none": "mute", "unknown": "mute", "fixed": "good", "workaround": "warn", "no_fix": "bad"}
 NAV = [("index.html", "الرئيسية", "Home"), ("alerts.html", "الثغرات", "Vulnerabilities"), ("news.html", "الأخبار", "News"),
        ("updates.html", "التحديثات الأمنية", "Security updates"), ("report.html#week=latest", "التقرير الأسبوعي", "Weekly report")]
 NAV_MORE = [("dashboard.html", "الإحصائيات", "Statistics"), ("trends.html", "الاتجاهات", "Trends"), ("map.html", "خريطة التهديدات", "Threat map"),
@@ -1071,7 +1116,7 @@ NAV_MORE = [("dashboard.html", "الإحصائيات", "Statistics"), ("trends.h
 def vpage_wanted(r):
     return r["kind"] == "vuln" and bool(CVE_RE.match(r["uid"] or "")) and (bool(r["kev"]) or r["severity"] == "critical")
 
-def vuln_page(r, risk, st, fi):
+def vuln_page(r, risk, st, fi, ex=None):
     e = lambda s: html.escape(str(s or ""), quote=True)
     cve = r["uid"]; url = f"{SITE_URL}v/{cve}.html"
     title_en = re.sub(r"^CVE-\d{4}-\d+\s*:\s*", "", r["title"] or "")
@@ -1127,8 +1172,28 @@ def vuln_page(r, risk, st, fi):
     acts_html = "".join(f'<li data-en="{e(en)}">{e(ar)}</li>' for ar, en in acts)
     links_html = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener noreferrer" data-en="{e(en)}">{e(ar)}</a> <small dir="ltr">{e(re.sub(r"^https?://", "", u)[:60])}</small></li>' for u, ar, en in links)
     kicker = ("ثغرة أمنية في " + e(prod)) if prod else "ثغرة أمنية"
+    ex = ex or {}
+    sm = ex.get("simple") or {}
+    qa = "".join(f'<div class="v-qa"><dt data-en="{e(q2[0])}">{e(q1[0])}</dt><dd data-en="{e(q2[1])}">{e(q1[1])}</dd></div>'
+                 for q1, q2 in zip(sm.get("ar", []), sm.get("en", [])))
+    terms = "".join(f'<li><b>{e(explain.TERMS[t][0])}</b>: <span data-en="{e(explain.TERMS[t][2])}">{e(explain.TERMS[t][1])}</span></li>'
+                    for t in sm.get("terms", []) if t in explain.TERMS)
+    simple_sec = (f'<section class="v-sec v-simple" data-layer="simple"><h2 data-en="In plain words">بكلام بسيط</h2><dl class="v-qas">{qa}</dl>'
+                  + (f'<h3 data-en="Terms in this page">مصطلحات في هذه الصفحة</h3><ul class="v-terms">{terms}</ul>' if terms else "")
+                  + '<p class="d-note" data-en="Written from this record\'s facts with fixed rules, not by a language model.">مكتوب من حقائق هذا السجل بقواعد ثابتة، وليس من نموذج لغوي.</p></section>') if qa else ""
+    tl = "".join(f'<li><time datetime="{e(d)}" data-en="{e(explain.en_date(d))}">{e(explain.ar_date(d))}</time><span data-en="{e(en_)}">{e(ar_)}</span></li>' for d, ar_, en_ in ex.get("timeline", []))
+    tl_sec = f'<section class="v-sec"><h2 data-en="Timeline">الخط الزمني</h2><ol class="v-tl">{tl}</ol></section>' if tl else ""
+    rel = []
+    for x in ex.get("related", []):
+        if x["t"] == "vul":
+            rel.append(f'<li><span class="v-rk" data-en="Same product">نفس المنتج</span><a href="../index.html#v={e(x["id"])}"><bdi>{e(x["id"])}</bdi></a> <small>CVSS {e(x["score"]) if x.get("score") is not None else "?"}</small></li>')
+        else:
+            lab = ("تحديث أمني يصلحها", "Security update that fixes it") if x["t"] == "upd" else ("خبر ذو صلة", "Related news")
+            rel.append(f'<li><span class="v-rk" data-en="{lab[1]}">{lab[0]}</span><a href="{e(x["link"])}" target="_blank" rel="noopener noreferrer" dir="auto">{e(x["title"])}</a></li>')
+    rel_sec = (f'<section class="v-sec"><h2 data-en="Related">محتوى مرتبط</h2><ul class="v-rel">{"".join(rel)}</ul></section>' if rel else
+               '<section class="v-sec"><h2 data-en="Related">محتوى مرتبط</h2><p class="d-note" data-en="Nothing in our data matches this product or CVE yet.">لا يوجد في بياناتنا ما يطابق هذا المنتج أو الرقم بعد.</p></section>')
     return f'''<!doctype html>
-<html lang="ar" dir="rtl" data-nointro>
+<html lang="ar" dir="rtl" data-nointro data-vuln="{e(cve)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1158,8 +1223,8 @@ def vuln_page(r, risk, st, fi):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/app.css?v=r20">
-<link rel="stylesheet" href="../assets/vpage.css?v=r9">
+<link rel="stylesheet" href="../assets/app.css?v=r21">
+<link rel="stylesheet" href="../assets/vpage.css?v=r21">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
@@ -1190,32 +1255,38 @@ def vuln_page(r, risk, st, fi):
     <div class="v-st"><span class="d-label" data-en="Exploitation">الاستغلال</span>{pill("expl", st["expl"])}</div>
     <div class="v-st"><span class="d-label" data-en="Fix">الإصلاح</span>{pill("fix", st["fix"])}</div>
   </section>
+  <div class="lvl" role="group" aria-label="مستوى الشرح" data-en-aria-label="Explanation level" data-level-toggle>
+    <button type="button" data-level="simple" data-en="Simple">مبسّط</button><button type="button" data-level="tech" data-en="Technical">تقني</button>
+  </div>
+  {simple_sec}
   {sum_sec}
-  <section class="v-sec"><h2 data-en="Original description">الوصف الأصلي</h2><p class="d-en" dir="ltr" lang="en">{e(r["text"] or title_en)}</p></section>
+  <section class="v-sec" data-layer="tech"><h2 data-en="Original description">الوصف الأصلي</h2><p class="d-en" dir="ltr" lang="en">{e(r["text"] or title_en)}</p></section>
   <section class="v-sec"><h2 data-en="Suggested actions">الإجراءات المقترحة</h2><ul class="v-acts">{acts_html}</ul>
     <p class="d-note" data-en="Fixed rules from the facts on this page, not advice tailored to your environment.">قواعد ثابتة مبنية على حقائق هذه الصفحة، وليست نصيحة مخصصة لبيئتك.</p></section>
-  <section class="v-sec"><h2 data-en="Facts">البيانات</h2><dl class="facts">{facts}</dl></section>
+  <section class="v-sec" data-layer="tech"><h2 data-en="Facts">البيانات</h2><dl class="facts">{facts}</dl></section>
+  {tl_sec}
   <section class="v-sec"><h2 data-en="Official sources">المصادر الرسمية</h2><ul class="v-links">{links_html}</ul></section>
+  {rel_sec}
   <p class="v-back"><a class="btn" href="../index.html#v={e(cve)}" data-en="Open in the radar">افتحها في الرادار</a> <a class="btn" href="../alerts.html" data-en="All alerts">كل التنبيهات</a></p>
 </main>
 <div class="wrap"><footer class="foot">
   <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
 </footer></div>
-<script src="../assets/core.js?v=r20"></script>
+<script src="../assets/core.js?v=r21"></script>
 </body>
 </html>
 '''
 
-def export_vuln_pages(con, outdir, gen):
+def export_vuln_pages(con, outdir, gen, ridx=None):
     """Writes site/v/<CVE>.html; returns the set of CVEs that have a page (for the 'page' flag in data.json)."""
     vd = os.path.join(outdir, "v"); os.makedirs(vd, exist_ok=True)
     have = {fn[:-5] for fn in os.listdir(vd) if re.fullmatch(r"CVE-\d{4}-\d{4,}\.html", fn)}
     rows = [r for r in con.execute("SELECT * FROM items WHERE kind='vuln' AND status='published'").fetchall()
             if vpage_wanted(r) or r["uid"] in have]
-    gnow = datetime.fromisoformat(gen); uidx = update_index(con); made = set()
+    gnow = datetime.fromisoformat(gen); uidx = update_index(con); made = set(); ridx = ridx or related_index(con)
     for r in rows:
         st, fi = status_of(r, uidx)
-        page = vuln_page(r, risk_score(dict(r), gnow), st, fi)
+        page = vuln_page(r, risk_score(dict(r), gnow), st, fi, vuln_extras(r, st, fi, ridx))
         fn = os.path.join(vd, r["uid"] + ".html")
         if not os.path.exists(fn) or open(fn, encoding="utf-8").read() != page:
             with open(fn, "w", encoding="utf-8") as f: f.write(page)
