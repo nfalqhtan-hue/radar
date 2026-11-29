@@ -24,7 +24,7 @@ _, css = get("assets/app.css?v=" + re.search(r"app\.css\?v=(r\d+)", idx).group(1
 check("app.css: view transitions and new high/medium colours", "@view-transition" in css and "#995700" in css and "#6B6B00" in css)
 _, d = get("data.json"); d = json.loads(d)
 vul = [i for i in d["items"] if i["type"] == "vul"]
-check("data.json: every vulnerability has expl and fix", all(i.get("expl") in ("confirmed", "none", "unknown") and i.get("fix") in ("fixed", "workaround", "no_fix", "unknown") for i in vul))
+check("data.json: every vulnerability has expl and fix", all(i.get("expl") in ("confirmed", "poc", "none", "unknown") and i.get("fix") in ("fixed", "workaround", "no_fix", "unknown") for i in vul))
 check("data.json: confirmed exploitation only for CISA KEV items", all((i["expl"] == "confirmed") == bool(i["kev"]) for i in vul))
 check("data.json: source health present", isinstance(d.get("health"), dict) and set(d["health"]) >= {"kev", "nvd", "rss"})
 paged = [i["id"] for i in vul if i.get("page")]
