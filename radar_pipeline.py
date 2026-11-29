@@ -420,6 +420,10 @@ def summary_problem(summary, source):
     s = (summary or "").translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
     if not s: return None
     if FOREIGN_RE.search(s): return "الملخص يحتوي حروفاً صينية/يابانية/روسية/عبرية"
+    # Whitelist: any letter outside the Arabic and Latin scripts (e.g. Thai «ร ห» seen in a 2026-11-29 summary) is rejected
+    if any(ch.isalpha() and not ("؀" <= ch <= "ۿ" or "ݐ" <= ch <= "ݿ" or "ﭐ" <= ch <= "﻿" or ch <= "ɏ")
+           for ch in s):
+        return "الملخص يحتوي حروفاً من لغة غير العربية والإنجليزية"
     ar = len(re.findall(r"[؀-ۿ]", s)); la = len(re.findall(r"[A-Za-z]", s))
     if ar / max(1, ar + la) < 0.5: return "الملخص غالبه ليس بالعربية"
     if re.search(r"[؀-ۿ][A-Za-z]|[A-Za-z][؀-ۿ]", s): return "كلمة مشوهة (حروف عربية ولاتينية ملتصقة)"
@@ -506,7 +510,7 @@ CREATE TABLE IF NOT EXISTS vuln_history(uid TEXT PRIMARY KEY, published TEXT, sc
 EXTRA_COLS = ["modified", "vector", "cvss_ver", "kev_added", "kev_action", "kev_due", "kev_ransom", "summary_src", "checked", "nvd_published",
               "refs", "cwe", "nvd_status",   # [CTI] NVD reference tags (JSON), CWE ids, NVD analysis status
               "utype", "cves", "fixed_ver", "affected_ver", "vendor_flag", "product"]   # [CTI] security updates pillar
-QUALITY_VERSION = 10  # [المرحلة 6] رفعه يعيد فحص البيانات المخزنة بقواعد الجودة الحالية مرة واحدة
+QUALITY_VERSION = 11  # [المرحلة 6] رفعه يعيد فحص البيانات المخزنة بقواعد الجودة الحالية مرة واحدة
 ITEM_COLS = ["uid", "kind", "type", "title", "link", "text", "summary", "pending", "source", "published", "severity", "score", "kev",
              "system", "status", "reason", "created"] + EXTRA_COLS
 TEMPLATE_PREFIX = "ثغرة أمنية خطورتها"

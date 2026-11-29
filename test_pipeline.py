@@ -136,6 +136,10 @@ check("max_llm caps summaries (incl. retries); rest pending for next cycle", s8[
 # summary quality guard (real failures seen in round 1)
 src = "Megaspeed would be barred from doing business with U.S. companies"
 check("guard: Chinese text rejected", rp.summary_problem("ميجاسبيد 被列入美国黑名单", src))
+check("guard: Thai letters inside an Arabic word rejected",
+      rp.summary_problem("أكدت اللجنة أنها واجهت تسريب بيانات بعد تغييرات غير مصرح بها لรหمات المستخدمين.", src))
+check("guard: accented Latin letters are not treated as a foreign script",
+      "غير العربية" not in (rp.summary_problem("أعلنت شركة Café عن تحديث جديد للمستخدمين في المنطقة.", "Café update") or ""))
 check("guard: mostly English rejected", rp.summary_problem("Ukraine strikes have caused the sinking of a ship", src))
 check("guard: glued Arabic/Latin word rejected", rp.summary_problem("في الاجتماعETING شكر الموظفين", src))
 check("guard: English word not in source rejected", rp.summary_problem("أزال المزودين exposant بيانات حساسة", src))
