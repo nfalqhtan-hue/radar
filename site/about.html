@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css?v=r8">
-<link rel="stylesheet" href="assets/about.css?v=r6">
+<link rel="stylesheet" href="assets/about.css?v=r8">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the content">انتقل إلى المحتوى</a>
@@ -124,6 +124,26 @@
     </div>
     <p class="ab-note ab-formula" data-en="Score = 100 × (sum of weight × value for the known factors) ÷ (sum of the weights of the known factors). Unknown factors are left out of both sums, so missing data counts neither for nor against a vulnerability. Levels: 90 to 100 critical, 70 to 89 high, 40 to 69 medium, below 40 low. With no CVSS score and no CISA listing we show “Not enough data” instead of a number.">الدرجة = 100 × (مجموع الوزن × القيمة للعوامل المعروفة) ÷ (مجموع أوزان العوامل المعروفة). العوامل غير المعروفة تُستبعد من المجموعين، فلا يُحسب نقص البيانات ضد الثغرة ولا لها. المستويات: من 90 إلى 100 حرج، ومن 70 إلى 89 عالٍ، ومن 40 إلى 69 متوسط، وأقل من 40 منخفض. وإن لم تكن للثغرة درجة CVSS ولا إدراج في قائمة CISA نعرض «بيانات غير كافية» بدل الرقم.</p>
     <p class="ab-note" data-en="Why these weights (checked against our data on 27 November 2026, 1,190 vulnerabilities): we first tried confirmed exploitation (35%) and public exploit (15%) as two separate factors. Then only vulnerabilities in CISA's list could ever reach high risk, so a CVSS 9.8 with a published exploit stayed medium. Merging them into one exploitation factor (50%) where a public exploit counts 0.7 fixes that: such a vulnerability now scores 83 (high), CISA-listed ones stay critical, and a 9.8 with no exploit known stays medium (about 47). Result: 15 critical, 26 high, 190 medium, 865 low, 97 not enough data.">لماذا هذه الأوزان (فحصناها على بياناتنا في 27 نوفمبر 2026، 1,190 ثغرة): جربنا أولاً الاستغلال المؤكد (35%) والاستغلال المنشور (15%) عاملين منفصلين، فلم تصل إلى خطر عالٍ إلا الثغرات المدرجة في قائمة CISA، وبقيت ثغرة درجتها 9.8 واستغلالها منشور في «متوسط». دمجناهما في عامل استغلال واحد (50%) يُحسب فيه الاستغلال المنشور 0.7، فصارت مثل هذه الثغرة 83 (خطر عالٍ)، وبقيت المدرجة في قائمة CISA حرجة، وبقيت ثغرة 9.8 بلا استغلال معروف في «متوسط» (نحو 47). النتيجة: 15 حرجة، و26 عالية، و190 متوسطة، و865 منخفضة، و97 بيانات غير كافية.</p>
+  </section>
+
+  <section id="fix-status" class="ab-risk ab-status" aria-labelledby="h-status">
+    <h2 id="h-status" data-en="Exploitation and fix status">حالة الاستغلال والإصلاح</h2>
+    <p class="ab-note" data-en="Every vulnerability carries two separate statuses. They are independent: a vulnerability can be exploited by attackers and have a fix released at the same time, and the site shows both. Both are recomputed from the stored data in every hourly update, and we never guess them from a vulnerability's date or severity.">لكل ثغرة حالتان منفصلتان لا تُدمجان: قد تكون الثغرة مستغلة من المهاجمين وقد صدر لها إصلاح في الوقت نفسه، فيعرض الموقع الحالتين معاً. تُحسب الحالتان من البيانات المخزنة في كل تحديث كل ساعة، ولا نخمّنهما أبداً من تاريخ الثغرة أو خطورتها.</p>
+    <div class="ab-table-wrap">
+      <table class="ab-table">
+        <thead><tr><th scope="col" data-en="Status">الحالة</th><th scope="col" data-en="When we show it">متى نعرضها</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-en="Known exploited">ثبت استغلالها</th><td data-en="The vulnerability is listed in CISA's Known Exploited Vulnerabilities catalog.">الثغرة مدرجة في قائمة CISA للثغرات التي ثبت استغلالها.</td></tr>
+          <tr><th scope="row" data-en="No reliable report of exploitation">لا توجد إفادة موثوقة بالاستغلال</th><td data-en="Not in CISA's list, and we have read its NVD record. This is not “not exploited”: it only means the sources the radar collects report no exploitation. A public exploit (code or write-up) is flagged apart, as a warning, not as proof.">ليست في قائمة CISA وقرأنا سجلها في NVD. وهذا لا يعني «غير مستغلة»، بل أن المصادر التي يجمعها الرادار لا تذكر استغلالاً. ونعرض وجود استغلال منشور (شيفرة أو شرح علني) تنبيهاً منفصلاً، لا دليلاً على الاستغلال.</td></tr>
+          <tr><th scope="row" data-en="Exploitation unknown">الاستغلال غير معروف</th><td data-en="NVD's reference data for the vulnerability has not reached us yet.">لم تصلنا بيانات المراجع من NVD لهذه الثغرة بعد.</td></tr>
+          <tr><th scope="row" data-en="A fix has been released">صدر تحديث لإصلاح الثغرة</th><td data-en="An official vendor security bulletin we collect (Chrome, Ubuntu, Debian, Cisco, Fortinet, Oracle) lists this CVE among the fixed issues, or NVD tags one of its references “Patch”. The details window then shows the vendor, versions, release date and bulletin link when the source states them.">نشرة أمنية رسمية من الشركة نجمعها (Chrome وUbuntu وDebian وCisco وFortinet وOracle) تذكر رقم الثغرة ضمن ما أصلحته، أو وسمت NVD أحد روابطها بـ«Patch». وتعرض نافذة التفاصيل حينها الشركة والإصدارات وتاريخ التحديث ورابط النشرة متى ذكرها المصدر.</td></tr>
+          <tr><th scope="row" data-en="A workaround is available">يتوفر حل مؤقت</th><td data-en="NVD tags one of its references “Mitigation”, and no fix is known.">وسمت NVD أحد روابطها بـ«Mitigation»، ولا نعرف إصلاحاً لها.</td></tr>
+          <tr><th scope="row" data-en="No fix released yet">لم يصدر إصلاح بعد</th><td data-en="Only when an official source says so. None of the sources we collect states this today, so this status does not appear yet.">فقط حين يصرّح بذلك مصدر رسمي. ولا يذكر ذلك أي مصدر نجمعه حالياً، فلا تظهر هذه الحالة بعد.</td></tr>
+          <tr><th scope="row" data-en="Fix status unknown">حالة الإصلاح غير معروفة</th><td data-en="Anything else. A link to a vendor advisory, or general advice to update, is not proof that a specific fix exists. Most new vulnerabilities are here, because NVD usually tags fix links days after publication: check the vendor's site.">كل ما سوى ذلك. رابط لنشرة الشركة أو نصيحة عامة بالتحديث ليسا إثباتاً لوجود إصلاح محدد. ومعظم الثغرات الجديدة هنا لأن NVD يوسم روابط الإصلاح عادةً بعد أيام من النشر، فراجع موقع الشركة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ab-note" data-en="“I have updated this product” in the details window is a personal mark kept only in your browser. It is not sent anywhere and does not change the status for anyone else.">خيار «تم تحديث المنتج لدي» في نافذة التفاصيل علامة شخصية تُحفظ في متصفحك فقط، لا تُرسل إلى أي جهة ولا تغيّر الحالة لدى غيرك.</p>
   </section>
 
   <section aria-labelledby="h-tech">
