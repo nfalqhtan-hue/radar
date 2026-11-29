@@ -358,7 +358,8 @@
 
   // ---------- [UX] «ما يحتاج انتباهك الآن»: 3-4 cards, exploited first, then risk; one card per CVE
   function attention() {
-    var seen = {}, c = all.filter(R.isCrit).sort(function (a, b) {
+    // scored ones only (a CVSS score from NVD), most urgent first; unscored ones stay in the list below
+    var seen = {}, c = all.filter(function (it) { return R.isCrit(it) && it.score != null; }).sort(function (a, b) {
       return (b.kev - a.kev) || R.riskRank(b) - R.riskRank(a) || (b.score || 0) - (a.score || 0) || b.t - a.t;
     });
     return c.filter(function (it) { var k = R.splitCve(it).id || it.id; if (seen[k]) return false; seen[k] = 1; return true; });
@@ -394,6 +395,14 @@
       h.appendChild(a); body.appendChild(h);
       var pr = el("p", "ncard-prod"); pr.appendChild(el("bdi", null, R.sysName(it.system))); body.appendChild(pr);
       var sts = el("div", "ncard-st"); sts.appendChild(R.statusPill("expl", it, true)); sts.appendChild(R.statusPill("fix", it, true)); sts.appendChild(R.riskBadge(it)); body.appendChild(sts);
+      // how to fix it, from the same facts the details window uses (never a guessed fix)
+      var fx = el("p", "ncard-fix fix-" + it.fix);
+      fx.appendChild(el("b", null, L("الحل: ", "Fix: ")));
+      fx.appendChild(document.createTextNode(it.fix === "fixed" ? L("صدر إصلاح رسمي، حدّث المنتج من رابط الشركة.", "An official fix is out: update from the vendor's link.")
+        : it.fix === "workaround" ? L("طبّق الحل المؤقت إلى أن يصدر الإصلاح.", "Apply the workaround until a fix ships.")
+        : it.kev ? L("طبّق إجراء CISA، وراجع نشرة الشركة للإصدار المصحح.", "Apply CISA's required action and check the vendor bulletin for the fixed version.")
+        : L("راجع نشرة الشركة وحدّث إلى الإصدار المصحح حين يصدر.", "Check the vendor bulletin and update to the fixed version when it ships.")));
+      body.appendChild(fx);
       card.appendChild(body);
       li.appendChild(card); ol.appendChild(li);
     });

@@ -1155,7 +1155,7 @@ def vuln_page(r, risk, st, fi):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/app.css?v=r15">
+<link rel="stylesheet" href="../assets/app.css?v=r19">
 <link rel="stylesheet" href="../assets/vpage.css?v=r9">
 </head>
 <body>
@@ -1198,7 +1198,7 @@ def vuln_page(r, risk, st, fi):
 <div class="wrap"><footer class="foot">
   <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
 </footer></div>
-<script src="../assets/core.js?v=r15"></script>
+<script src="../assets/core.js?v=r19"></script>
 </body>
 </html>
 '''

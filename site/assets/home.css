@@ -329,3 +329,7 @@ body.searching .scope { padding-bottom: 14px; }
 }
 body.searching .top-head .lede { display: none; }
 .ncard-score { align-self: center; min-height: 66px; padding: 6px 4px; }
+
+.ncard-fix { margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: #C9D2E3; }
+.ncard-fix b { color: #5FCB8D; font-weight: 700; }
+.ncard-fix.fix-unknown b { color: #E8C547; }

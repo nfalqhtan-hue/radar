@@ -359,3 +359,8 @@ footer.foot p { margin: 4px 0; max-width: 80ch; }
 .pill[data-sev="unknown"]::before { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
 /* touch screens: every control at least 40-44px */
 @media (pointer: coarse) { .save-btn { width: 44px; height: 44px; } .sugg, .radar-mode button, .r-kind button { min-height: 42px; } }
+
+/* ===== [UX] Details window: sections slide in as they scroll into view ===== */
+.d-box > .rv { opacity: 0; transform: translateY(18px); transition: opacity .45s var(--ease) var(--rv-d, 0ms), transform .45s var(--ease) var(--rv-d, 0ms); }
+.d-box > .rv.in { opacity: 1; transform: none; }
+@media print { .d-box > .rv { opacity: 1 !important; transform: none !important; } }

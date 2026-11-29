@@ -340,7 +340,8 @@
     // الدرجة: رقم كبير + مقياس من 10
     var scoreBox = R.el("section", "d-score");
     var big = R.el("div", "d-num");
-    big.appendChild(R.el("b", "num", it.score != null ? Number(it.score).toFixed(1) : "?"));
+    var bigN = big.appendChild(R.el("b", "num", it.score != null ? Number(it.score).toFixed(1) : "?"));
+    if (it.score != null) { bigN.dataset.count = it.score; bigN.dataset.dec = "1"; }
     big.appendChild(R.el("span", null, it.score != null ? L("من 10 (CVSS)", "out of 10 (CVSS)") : L("لم تُقيَّم بعد في NVD", "Not yet scored by NVD")));
     scoreBox.appendChild(big);
     var meter = R.el("div", "d-meter"); meter.setAttribute("aria-hidden", "true");
@@ -384,7 +385,8 @@
     var riskSec = R.el("section", "d-sec d-risk"); riskSec.style.setProperty("--c", "var(--s-" + (it.riskLevel || "unknown") + ")");
     var rh = R.el("div", "d-risk-head");
     var rn = R.el("div", "d-risk-num");
-    rn.appendChild(R.el("b", "num", it.risk != null ? String(it.risk) : "?"));
+    var rnN = rn.appendChild(R.el("b", "num", it.risk != null ? String(it.risk) : "?"));
+    if (it.risk != null) { rnN.dataset.count = it.risk; rnN.dataset.dec = "0"; }
     rn.appendChild(R.el("span", null, it.risk != null ? L("من 100", "out of 100") : ""));
     rh.appendChild(rn);
     var rt = R.el("div");
@@ -476,6 +478,7 @@
     var p = R.hashParams(); p.set("v", it.id); R.setHash(p);
     if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
     close.focus({ preventScroll: true }); d.scrollTop = 0;
+    animateDetail(d, box);
 
     R.loadDetails().then(function (all) {
       if (dlgItem !== it) return;
@@ -515,6 +518,43 @@
       if (it.fix !== "unknown") fixNote.textContent = L("تعذّر تحميل تفاصيل الإصلاح.", "Could not load the fix details.");
     });
   };
+  // ---------- [UX] Details window motion: numbers count up from 0 and sections appear one by one as they scroll
+  // into view. Content is always in the page (screen readers and print get it at once); with reduced motion nothing moves.
+  function countUp(n) {
+    var to = Number(n.dataset.count), dec = Number(n.dataset.dec) || 0, t0 = null, dur = 900;
+    if (!isFinite(to)) return;
+    if (R.reduced) { n.textContent = to.toFixed(dec); return; }
+    n.textContent = (0).toFixed(dec);
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      n.textContent = (to * e).toFixed(dec);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    setTimeout(function () { n.textContent = to.toFixed(dec); }, dur + 400);
+  }
+  function animateDetail(d, box) {
+    var counted = new WeakSet();
+    function fire(sec) {
+      if (sec.classList.contains("in")) return;
+      sec.classList.add("in");
+      sec.querySelectorAll("[data-count]").forEach(function (n) { if (!counted.has(n)) { counted.add(n); countUp(n); } });
+    }
+    var secs = [].slice.call(box.children).filter(function (c) { return !c.classList.contains("d-head"); });
+    if (R.reduced) { secs.forEach(fire); return; }
+    secs.forEach(function (s, i) { s.classList.add("rv"); s.style.setProperty("--rv-d", Math.min(i, 3) * 70 + "ms"); });
+    // a section is shown once its top comes within the visible part of the window (checked on open and on every scroll)
+    function check() {
+      var bottom = d.getBoundingClientRect().bottom - 40;
+      secs.forEach(function (s) { if (s.getBoundingClientRect().top < bottom) fire(s); });
+    }
+    d.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    setTimeout(check, 30);
+    d.addEventListener("close", function () { d.removeEventListener("scroll", check); window.removeEventListener("resize", check); secs.forEach(fire); }, { once: true });
+  }
+
   // ---------- [UX] Fix evidence: only what a specific source states (vendor bulletin, or NVD reference tagged Patch/Mitigation)
   function renderFix(note, dl, it, fi) {
     fi = fi && typeof fi === "object" ? fi : {};
