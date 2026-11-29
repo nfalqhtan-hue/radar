@@ -50,6 +50,17 @@
   // روابط المصادر تمر على هذا الفحص: http/https فقط (يمنع javascript: وغيرها)
   R.safeUrl = function (u) { try { var x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } };
   R.link = function (a, url) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; };
+  // [UX] Share a link: the system share sheet where there is one (phones), otherwise copy it; the button says what happened
+  R.share = function (url, title, btn) {
+    var orig = btn && btn.textContent;
+    function say(t) { if (!btn) return; btn.textContent = t; setTimeout(function () { btn.textContent = orig; }, 2500); }
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+      return;
+    }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { say(L("نُسخ الرابط", "Link copied")); },
+      function () { say(L("انسخه من شريط العنوان", "Copy it from the address bar")); });
+  };
   R.srcName = function (s) { return R.SOURCES[s] || String(s || "").replace(/^www\./, ""); };
   R.sevOf = function (it) { return it.type === "vul" ? (it.severity || "unknown") : null; };
   R.isCrit = function (it) { return it.type === "vul" && (it.severity === "critical" || it.kev); };
@@ -538,7 +549,7 @@
       seen.textContent = x.seen ? R.fmtDate(x.seen) + L("، الساعة ", ", ") + R.timeF.format(Date.parse(x.seen)) : L("غير مسجّل", "Not recorded");
       renderRisk(rBody, it, x);
       renderFix(fixNote, fixFacts, it, x.fix_info);
-      renderSimple(simpleBody, x.simple); renderTimeline(tlBody, x.timeline); renderRelated(relBody, x.related);
+      renderSimple(simpleBody, x.simple); renderTimeline(tlBody, x.timeline); renderRelated(relBody, x.related, x.simple);
       if (x.vector) { vec.textContent = ""; var vb = R.el("bdi", "d-vec", (x.cvss_ver ? "v" + x.cvss_ver + " " : "") + x.vector); vb.setAttribute("dir", "ltr"); vec.appendChild(vb); vec.parentNode.hidden = false; }
       if (it.kev) {
         if (x.kev_added) expl.textContent = L("ثبت استغلالها: أضافتها CISA إلى قائمتها في ", "Known exploited: CISA added it to its list on ") + R.fmtDate(x.kev_added);
@@ -658,10 +669,29 @@
     });
     box.appendChild(ol);
   }
-  function renderRelated(box, rel) {
+  // [UX] lessons that explain a vulnerability, from the terms of its beginner layer (Radar Learn)
+  function renderLessons(box, sm) {
+    var ts = sm && Array.isArray(sm.terms) ? sm.terms : [];
+    if (!ts.length) return;
+    R.glossary().then(function (gl) {
+      var idx = R.learnIndex || {}, by = {}, seen = [];
+      (idx.lessons || []).forEach(function (l) { by[l.slug] = l; });
+      ts.slice().sort(function (a, b) { return (a === "cve") - (b === "cve"); }).forEach(function (t) { var g = gl[t], sl = g && g.lesson; if (sl && by[sl] && seen.indexOf(sl) < 0) seen.push(sl); });
+      if (!seen.length) return;
+      box.appendChild(R.el("h4", null, L("تعلّم أكثر", "Learn more")));
+      var ul = R.el("ul", "v-learn");
+      seen.slice(0, 3).forEach(function (sl) {
+        var l = by[sl], li = R.el("li"), a = R.el("a"); a.href = "learn/" + sl + ".html";
+        a.appendChild(R.el("b", null, R.en && l.title_en ? l.title_en : l.title)); if (!R.en) a.appendChild(R.el("span", null, l.goal));
+        li.appendChild(a); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }, function () {});
+  }
+  function renderRelated(box, rel, sm) {
     box.textContent = "";
     rel = Array.isArray(rel) ? rel : [];
-    if (!rel.length) { box.appendChild(R.el("p", "d-note", L("لا يوجد في بياناتنا ما يطابق هذا المنتج أو الرقم بعد.", "Nothing in our data matches this product or CVE yet."))); return; }
+    if (!rel.length) { box.appendChild(R.el("p", "d-note", L("لا يوجد في بياناتنا ما يطابق هذا المنتج أو الرقم بعد.", "Nothing in our data matches this product or CVE yet."))); renderLessons(box, sm); return; }
     var ul = R.el("ul", "d-rel");
     rel.forEach(function (x) {
       var li = R.el("li");
@@ -680,6 +710,7 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    renderLessons(box, sm);
   }
 
   // ---------- [UX] Fix evidence: only what a specific source states (vendor bulletin, or NVD reference tagged Patch/Mitigation)
@@ -893,6 +924,18 @@
     var cve = document.documentElement.getAttribute("data-vuln"); if (!cve) return;
     R.applyLevel(document);
     var t = document.querySelector(".v-title"); R.recent.add(cve, cve + " " + (t ? t.textContent : ""));
+  })();
+
+  // ---------- [UX] Save and share buttons on generated pages (vulnerability and weekly report pages)
+  (function pageActions() {
+    document.querySelectorAll("[data-share]").forEach(function (b) {
+      b.addEventListener("click", function () { var c = document.querySelector('link[rel="canonical"]'); R.share(c ? c.href : location.href, document.title, b); });
+    });
+    document.querySelectorAll("[data-save]").forEach(function (b) {
+      var id = b.getAttribute("data-save"); if (!/^CVE-\d{4}-\d{4,}$/.test(id)) { b.hidden = true; return; }
+      function paint() { var on = R.saved.has(id); b.textContent = on ? L("محفوظة ✓ (إزالة)", "Saved ✓ (remove)") : L("احفظها للرجوع إليها", "Save for later"); b.setAttribute("aria-pressed", String(on)); }
+      b.addEventListener("click", function () { R.saved.toggle(id); paint(); }); paint();
+    });
   })();
 
   // ---------- [UX] "More" menu in the nav: a <details> element (works without JS). While open, the panel is moved to

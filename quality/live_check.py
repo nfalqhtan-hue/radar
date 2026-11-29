@@ -49,5 +49,12 @@ check("learn index: lessons and terms for search and term links", len(li["lesson
 s, lp = get("learn/" + li["lessons"][0]["slug"] + ".html"); lp = lp.decode()
 check("lesson page: live, Open Graph tags, related-now box", s == 200 and "og:title" in lp and 'id="related"' in lp)
 check("vuln page: terms link to the dictionary, Learn in the nav", "learn.html#t-" in vp and "learn.html" in vp)
+check("vuln page: lessons, save and share at the end", 'class="v-learn"' in vp and "data-share" in vp and "data-save=" in vp)
+check("weekly report: KEV additions, what stood out and lessons in the data", "kev_new" in wr and "stood_out" in wr and "lessons" in wr)
+s, wp = get("reports/weekly/" + w0 + ".html"); wp = wp.decode()
+check("weekly page: live, own canonical URL and Open Graph tags", s == 200 and ("reports/weekly/" + w0 + ".html") in wp and "og:title" in wp)
+s, fx = get("feed.xml")
+import xml.dom.minidom
+check("feed.xml: valid Atom with entries", s == 200 and len(xml.dom.minidom.parseString(fx).getElementsByTagName("entry")) >= 1)
 print(f"\n{ok} passed, {bad} failed")
 sys.exit(1 if bad else 0)

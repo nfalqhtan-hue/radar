@@ -511,6 +511,24 @@ check("weekly: coverage counted, comparison withheld when a week was not fully c
       WR["coverage_days"] == 3 and WR["previous"]["comparable"] is False and WR["counts"]["kev_added"] == 1 and WR["counts"]["critical"] == 1)
 check("weekly: top vulnerability carries separate exploitation and fix status", WR["top_vulns"][0]["expl"] == "confirmed" and WR["top_vulns"][0]["fix"] == "unknown")
 check("weekly: only weeks the radar ran on are built", rp.make_weekly(cw, "2026-11-29T01:00:00+00:00") == ["2026-11-22"])
+# [UX] phase 4: KEV additions, plain counts of what stood out, lessons, Radar-page links; old versions rebuilt once
+check("weekly: KEV additions listed with their date, and a Radar page flag for exploited / critical items",
+      WR["kev_new"][0]["id"] == "CVE-2026-0009" and WR["kev_new"][0]["kev_added"] == "2026-11-24" and WR["kev_new"][0]["page"] and WR["top_vulns"][0]["page"])
+check("weekly: 'stood out' counts come only from the week's records (no CWE -> no weakness rows)", WR["stood_out"]["cwes"] == [] and WR["stood_out"]["with_cwe"] == 0)
+check("weekly: an exploited flaw this week suggests the exploited-vulnerabilities lesson", [l["slug"] for l in WR["lessons"]] == ["zero-day-and-kev"])
+cw.execute("UPDATE weekly_reports SET body=? WHERE week='2026-11-22'", (json.dumps(dict(WR, v=1)),))
+check("weekly: a report built by an older version is rebuilt once, then left alone",
+      rp.make_weekly(cw, "2026-11-29T02:00:00+00:00") == ["2026-11-22"] and rp.make_weekly(cw, "2026-11-29T03:00:00+00:00") == [])
+WP = rp.weekly_page(WR)
+check("weekly page: own canonical URL, Open Graph title with the period, links to the Radar page and the lesson",
+      'rel="canonical" href="https://nfalqhtan-hue.github.io/radar/reports/weekly/2026-11-22.html"' in WP and "من 22 نوفمبر 2026 إلى 28 نوفمبر 2026" in WP
+      and 'href="../../v/CVE-2026-0009.html"' in WP and 'href="../../learn/zero-day-and-kev.html"' in WP and "Content-Security-Policy" in WP)
+os.makedirs(os.path.join(dw, "v")); open(os.path.join(dw, "v", "CVE-2026-0009.html"), "w").close()
+n_ = rp.export_feed(cw, dw, "2026-11-29T03:00:00+00:00")
+import xml.dom.minidom as _md
+FD = _md.parse(os.path.join(dw, "feed.xml"))
+check("feed: valid Atom with the weekly report and the exploited vulnerability page", n_ == 2 and
+      sorted(e.getElementsByTagName("id")[0].firstChild.data.rsplit("/", 1)[1] for e in FD.getElementsByTagName("entry")) == ["2026-11-22.html", "CVE-2026-0009.html"])
 # [UX] source health: one failing source is reported on its own; errors never carry query strings or tokens
 check("health: errors are made safe (no query string, no long token)",
       rp.safe_error("HTTP 403 for https://api.example.com/v1/x?apikey=SECRET123 token abcdefghijklmnopqrstuvwxyz123456") == "HTTP 403 for https://api.example.com/v1/x token …")

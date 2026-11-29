@@ -11,6 +11,7 @@ import explain   # [UX] beginner layer for vulnerabilities (rule-based, from the
 import learn_content   # [UX] Radar Learn glossary, linked from vulnerability pages
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
@@ -878,6 +879,7 @@ def export(con, out):
     export_reports(con, os.path.dirname(out) or ".")
     make_weekly(con, gen); con.commit()                            # [UX] weekly report(s) for finished weeks
     export_weekly(con, os.path.dirname(out) or ".")
+    export_feed(con, os.path.dirname(out) or ".", gen)             # [UX] Atom feed: weekly reports + exploited / critical pages
 
 RIYADH = timezone(timedelta(hours=3))     # الأيام في الإحصائيات بتوقيت السعودية
 SEVS = ("critical", "high", "medium", "low", "unknown")
@@ -1199,6 +1201,14 @@ def vuln_page(r, risk, st, fi, ex=None):
         else:
             lab = ("تحديث أمني يصلحها", "Security update that fixes it") if x["t"] == "upd" else ("خبر ذو صلة", "Related news")
             rel.append(f'<li><span class="v-rk" data-en="{lab[1]}">{lab[0]}</span><a href="{e(x["link"])}" target="_blank" rel="noopener noreferrer" dir="auto">{e(x["title"])}</a></li>')
+    # [UX] lessons that explain this vulnerability (from its terms), then save / share at the end of the page
+    by_slug = {l["slug"]: l for l in learn_content.LESSONS}; les = []
+    for t in sorted(sm.get("terms", []), key=lambda t: t == "cve"):   # the general CVE lesson last
+        g = learn_content.GLOSSARY.get(t); sl = g[3] if g else ""
+        if sl in by_slug and sl not in les: les.append(sl)
+    les_sec = (f'<section class="v-sec"><h2 data-en="Learn more">تعلّم أكثر</h2><ul class="v-learn">'
+               + "".join(f'<li><a href="../learn/{e(sl)}.html"><b>{e(by_slug[sl]["title"])}</b><span>{e(by_slug[sl]["goal"])}</span></a></li>' for sl in les[:3])
+               + '</ul><p class="d-note" data-en="Lessons are in Arabic.">دروس قصيرة بالعربية من «تعلّم مع رادار».</p></section>') if les else ""
     rel_sec = (f'<section class="v-sec"><h2 data-en="Related">محتوى مرتبط</h2><ul class="v-rel">{"".join(rel)}</ul></section>' if rel else
                '<section class="v-sec"><h2 data-en="Related">محتوى مرتبط</h2><p class="d-note" data-en="Nothing in our data matches this product or CVE yet.">لا يوجد في بياناتنا ما يطابق هذا المنتج أو الرقم بعد.</p></section>')
     return f'''<!doctype html>
@@ -1228,11 +1238,12 @@ def vuln_page(r, risk, st, fi, ex=None):
 <meta name="twitter:description" content="{e(og_d)}">
 <meta name="twitter:image" content="{SITE_URL}assets/og.png">
 <link rel="icon" href="../assets/favicon.svg">
+<link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="../feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/app.css?v=r25">
+<link rel="stylesheet" href="../assets/app.css?v=r26">
 <link rel="stylesheet" href="../assets/vpage.css?v=r21">
 </head>
 <body>
@@ -1276,15 +1287,192 @@ def vuln_page(r, risk, st, fi, ex=None):
   {tl_sec}
   <section class="v-sec"><h2 data-en="Official sources">المصادر الرسمية</h2><ul class="v-links">{links_html}</ul></section>
   {rel_sec}
-  <p class="v-back"><a class="btn" href="../index.html#v={e(cve)}" data-en="Open in the radar">افتحها في الرادار</a> <a class="btn" href="../alerts.html" data-en="All alerts">كل التنبيهات</a></p>
+  {les_sec}
+  <p class="v-back v-share"><button class="btn" type="button" data-share data-en="Share">مشاركة</button> <button class="btn" type="button" data-save="{e(cve)}" data-en="Save for later">احفظها للرجوع إليها</button>
+    <a class="btn" href="../index.html#v={e(cve)}" data-en="Open in the radar">افتحها في الرادار</a> <a class="btn" href="../alerts.html" data-en="All vulnerabilities">كل الثغرات</a></p>
 </main>
 <div class="wrap"><footer class="foot">
   <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
 </footer></div>
-<script src="../assets/core.js?v=r25"></script>
+<script src="../assets/core.js?v=r27"></script>
 </body>
 </html>
 '''
+
+def _shell(depth, title, desc, url, body, css=(), attrs=""):
+    """Static page shell shared by generated pages (same head, CSP, nav and scripts as the vulnerability pages)."""
+    e = lambda s: html.escape(str(s or ""), quote=True); up = "../" * depth
+    nav = ("".join(f'<a href="{up}{h}" data-en="{en}">{ar}</a>' for h, ar, en in NAV)
+           + '<details class="nav-more"><summary data-en="More">المزيد</summary><div class="nav-more-menu">'
+           + "".join(f'<a href="{up}{h}" data-en="{en}">{ar}</a>' for h, ar, en in NAV_MORE) + '</div></details>')
+    links = "".join(f'\n<link rel="stylesheet" href="{up}assets/{c}">' for c in css)
+    return f'''<!doctype html>
+<html lang="ar" dir="rtl" data-nointro{attrs}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)} | رادار التقنية</title>
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#0A1428">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="{VPAGE_CSP}">
+<link rel="canonical" href="{e(url)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="رادار التقنية">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:image" content="{SITE_URL}assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AB1PPI">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{SITE_URL}assets/og.png">
+<link rel="icon" href="{up}assets/favicon.svg">
+<link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{up}feed.xml">
+<script>{VPAGE_HEAD_JS}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{up}assets/app.css?v=r26">{links}
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
+<header class="scope">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="{up}index.html" aria-label="رادار التقنية، الصفحة الرئيسية" data-en-aria-label="Tech Radar, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#2A4170"/><circle cx="16" cy="16" r="9" fill="none" stroke="#2A4170"/><path d="M16 16 L16 1 A15 15 0 0 1 29 8.5 Z" fill="#C9A063" opacity=".5"/><circle cx="22" cy="9" r="2.2" fill="#FF6B66"/></svg>
+        <b data-en="Tech Radar">رادار التقنية</b>
+      </a>
+      <nav class="nav" aria-label="أقسام الموقع" data-en-aria-label="Site sections">{nav}</nav>
+      <div class="top-actions">
+        <button class="icon-btn lang-btn" id="lang" type="button" lang="en" aria-label="Switch to English">EN</button>
+        <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي والفاتح" data-en-aria-label="Toggle dark and light mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+{body}
+<script src="{up}assets/core.js?v=r27"></script>
+</body>
+</html>
+'''
+
+def week_label(week):
+    """('22 نوفمبر 2026 إلى 28 نوفمبر 2026', '22 November 2026 to 28 November 2026') for the Sunday `week`."""
+    a = datetime.fromisoformat(week).date(); b = (a + timedelta(days=6)).isoformat(); a = a.isoformat()
+    return f"من {explain.ar_date(a)} إلى {explain.ar_date(b)}", f"{explain.en_date(a)} to {explain.en_date(b)}"
+
+def weekly_page(r):
+    """Static, shareable page for one weekly report (reports/weekly/<week>.html): the same facts as the interactive view."""
+    e = lambda s: html.escape(str(s or ""), quote=True)
+    wk = r["week"]; c = r.get("counts", {}); ar_l, en_l = week_label(wk)
+    title = f"التقرير الأمني الأسبوعي {ar_l}"
+    desc = (f"{c.get('vulns', 0)} ثغرة جديدة، منها {c.get('critical', 0)} حرجة، و{c.get('kev_added', 0)} أُضيفت لقائمة CISA للثغرات المستغلة، "
+            f"و{c.get('updates', 0)} تحديثاً أمنياً. أيام عمل الرادار: {r.get('coverage_days', 0)} من 7.")
+    url = f"{SITE_URL}reports/weekly/{wk}.html"
+    vlink = lambda v: (f"../../v/{e(v['id'])}.html" if v.get("page") else f"../../index.html#v={e(v['id'])}")
+    def sec(h_ar, h_en, inner, note=("", "")):
+        n = f'<p class="r-note" data-en="{e(note[1])}">{e(note[0])}</p>' if note[0] else ""
+        return f'<section class="r-sec"><h2 data-en="{e(h_en)}">{e(h_ar)}</h2>{n}{inner}</section>'
+    nums = [("vulns", "ثغرات جديدة", "New vulnerabilities"), ("critical", "حرجة (CVSS)", "Critical (CVSS)"), ("risk_high", "خطر عالٍ أو حرج", "High or critical risk"),
+            ("kev_added", "أُضيفت لقائمة CISA", "Added to CISA's list"), ("updates", "تحديثات ونشرات", "Updates"), ("news", "أخبار", "News")]
+    out = [f'<dl class="r-nums">' + "".join(f'<div><dt data-en="{e(en)}">{e(ar)}</dt><dd class="num">{int(c.get(k, 0) or 0)}</dd></div>' for k, ar, en in nums) + "</dl>"]
+    kn = r.get("kev_new") or []
+    if kn:
+        li = "".join(f'<li><a href="{vlink(v)}"><bdi>{e(v["id"])}</bdi></a>' + (f' <span>في <bdi>{e(v["system"])}</bdi></span>' if v.get("system") else "")
+                     + f' <small data-en="Added {e(v["kev_added"])}">أُضيفت {e(explain.ar_date(v["kev_added"]) if v.get("kev_added") else "")}</small>'
+                     + (f'<p lang="ar" dir="rtl">{e(v["summary"])}</p>' if v.get("summary") else "") + "</li>" for v in kn)
+        more = c.get("kev_added", 0) - len(kn)
+        out.append(sec("جديد في قائمة الثغرات المستغلة", "New on the exploited list", f'<ul class="r-list">{li}</ul>'
+                       + (f'<p class="r-note">و{more} أخرى في صفحة الثغرات.</p>' if more > 0 else ""),
+                       ("ثغرات أضافتها وكالة CISA الأمريكية هذا الأسبوع لأنها ثبت استغلالها فعلاً. قد تكون الثغرة نفسها قديمة.",
+                        "Added by the US agency CISA this week because attackers are known to exploit them. The flaw itself may be older.")))
+    tv = r.get("top_vulns") or []
+    if tv:
+        li = "".join(f'<li><a href="{vlink(v)}"><bdi>{e(v["id"])}</bdi></a>' + (f' <span>في <bdi>{e(v["system"])}</bdi></span>' if v.get("system") else "")
+                     + f' <small>CVSS {e(v["score"]) if v.get("score") is not None else "?"}' + (" | ثبت استغلالها" if v.get("kev") else "") + "</small>"
+                     + (f'<p lang="ar" dir="rtl">{e(v["summary"])}</p>' if v.get("summary") else "") + "</li>" for v in tv)
+        out.append(sec("أهم 5 ثغرات حسب أولوية المعالجة", "Top 5 vulnerabilities by priority", f'<ol class="r-list">{li}</ol>',
+                       ("المستغلة أولاً، ثم درجة الخطر، ثم CVSS.", "Exploited first, then risk score, then CVSS.")))
+    so = r.get("stood_out") or {}
+    if so.get("products") or so.get("cwes"):
+        pr = "".join(f'<li><bdi>{e(x["name"])}</bdi>: {x["n"]}' + (f' <small>(منها {x["critical"]} حرجة)</small>' if x.get("critical") else "") + "</li>" for x in so.get("products", []))
+        cw = "".join(f'<li>' + (f'<a href="../../learn.html#t-{e(x["term"])}">{e(x["ar"])}</a>' if x.get("term") else e(x["ar"]))
+                     + f' <small dir="ltr">{e(x["cwe"])}</small>: {x["n"]}</li>' for x in so.get("cwes", []))
+        inner = ((f'<h3 data-en="Products with the most new vulnerabilities">أكثر المنتجات في الثغرات الجديدة</h3><ul class="r-list r-tight">{pr}</ul>' if pr else "")
+                 + (f'<h3 data-en="Most common weakness types">أكثر أنواع الضعف تكراراً</h3><ul class="r-list r-tight">{cw}</ul>' if cw else ""))
+        out.append(sec("ما برز هذا الأسبوع", "What stood out this week", inner,
+                       (f"أعداد من ثغرات هذا الأسبوع فقط، وليست تفسيراً لأسبابها. نوع الضعف معروف لـ{so.get('with_cwe', 0)} ثغرة من {c.get('vulns', 0)}.",
+                        f"Counts from this week's vulnerabilities only, not an explanation of why. The weakness type is known for {so.get('with_cwe', 0)} of {c.get('vulns', 0)}.")))
+    up = r.get("updates") or []
+    if up:
+        li = "".join(f'<li><b>{e(u["vendor"])}:</b> <a href="{e(u["link"])}" target="_blank" rel="noopener noreferrer" dir="auto">{e(u["title"])}</a>'
+                     + (' <span class="r-flag" data-en="Fixes an exploited flaw">يصلح ثغرة مستغلة</span>' if u.get("action") else "") + "</li>" for u in up)
+        out.append(sec("أهم التحديثات الأمنية", "Important security updates", f'<ul class="r-list">{li}</ul>'))
+    nw = (r.get("news_sec_top") or []) + (r.get("news_tech") or [])
+    if nw:
+        li = "".join(f'<li><a href="{e(n["link"])}" target="_blank" rel="noopener noreferrer" dir="auto">{e(n["title"])}</a> <small dir="ltr">{e(n["source"])}</small>'
+                     + (f'<p lang="ar" dir="rtl">{e(n["summary"])}</p>' if n.get("summary") else "") + "</li>" for n in nw)
+        out.append(sec("أبرز الأخبار", "Top news", f'<ul class="r-list">{li}</ul>', ("منقولة عن مصادرها، والملخصات آلية وقد تخطئ.", "From their sources; summaries are machine-written and can be wrong.")))
+    ls = r.get("lessons") or []
+    if ls:
+        li = "".join(f'<li><a href="../../learn/{e(l["slug"])}.html"><b>{e(l["title"])}</b><span>{e(l["goal"])}</span></a></li>' for l in ls)
+        out.append(sec("تعلّم من هذا الأسبوع", "Learn from this week", f'<ul class="v-learn">{li}</ul>', ("دروس تشرح ما تكرر في تقرير هذا الأسبوع.", "Lessons that explain what came up in this week's report.")))
+    g = r.get("generated_at", "")
+    try: gtxt = explain.ar_date(datetime.fromisoformat(g).astimezone(RIYADH).date().isoformat())
+    except ValueError: gtxt = ""
+    body = f'''    <div class="page-head">
+      <p class="v-kicker" data-en="Weekly security report">التقرير الأمني الأسبوعي</p>
+      <h1 data-en="{e(en_l)}">{e(ar_l)}</h1>
+      <p data-en="Riyadh time, Sunday to Saturday. Published {e(explain.en_date(g[:10]) if g else '')}. Days the radar ran: {r.get('coverage_days', 0)} of 7.">بتوقيت الرياض، من الأحد إلى السبت. نُشر في {e(gtxt)}. أيام عمل الرادار: {r.get('coverage_days', 0)} من 7.</p>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap r-static" tabindex="-1">
+  {"".join(out)}
+  <p class="v-back v-share"><button class="btn" type="button" data-share data-en="Share">مشاركة</button>
+    <a class="btn" href="../../report.html#week={e(wk)}" data-en="Interactive version">النسخة التفاعلية</a>
+    <a class="btn" href="../../feed.xml" data-en="Follow by RSS">تابع عبر RSS</a></p>
+</main>
+<div class="wrap"><footer class="foot">
+  <p data-en="Every number comes from the radar's records for this week. Exploitation from CISA's list, scores from NVD.">كل رقم هنا من سجلات الرادار لهذا الأسبوع. الاستغلال من قائمة CISA، والدرجات من NVD.</p>
+</footer></div>'''
+    return _shell(2, title, desc, url, body, css=("report.css?v=r28", "vpage.css?v=r21"), attrs=f' data-week="{e(wk)}"')
+
+def export_feed(con, outdir, gen):
+    """site/feed.xml (Atom): weekly reports and the shareable pages of exploited / critical vulnerabilities, newest first.
+    A static feed lets people follow Radar in any feed reader, or turn it into an email digest later, with no server."""
+    x = lambda s: html.escape(str(s or ""), quote=True)
+    entries = []
+    con.execute("CREATE TABLE IF NOT EXISTS weekly_reports(week TEXT PRIMARY KEY, generated_at TEXT, body TEXT)")
+    for wk, g, body in con.execute("SELECT week, generated_at, body FROM weekly_reports ORDER BY week DESC LIMIT 8"):
+        r = json.loads(body); c = r.get("counts", {})
+        entries.append((g, f"{SITE_URL}reports/weekly/{wk}.html", f"التقرير الأمني الأسبوعي {week_label(wk)[0]}",
+                        f"{c.get('vulns', 0)} ثغرة جديدة، {c.get('critical', 0)} حرجة، {c.get('kev_added', 0)} أُضيفت لقائمة الثغرات المستغلة، {c.get('updates', 0)} تحديثاً أمنياً."))
+    vd = os.path.join(outdir, "v"); have = {fn[:-5] for fn in os.listdir(vd)} if os.path.isdir(vd) else set()
+    rows = [r for r in con.execute("SELECT * FROM items WHERE kind='vuln' AND status='published' ORDER BY created DESC LIMIT 400") if vpage_wanted(r) and r["uid"] in have]
+    for r in rows[:30]:
+        prod = r["system"] if r["system"] and r["system"] != "غير محدد" else ""
+        t = r["uid"] + (f" في {prod}" if prod else "") + (" | ثبت استغلالها" if r["kev"] else f" | حرجة {r['score']:.1f}" if r["score"] is not None else "")
+        summ = r["summary"] if r["summary_src"] == "llm" and r["summary"] else (r["title"] or "")
+        entries.append((r["created"], f"{SITE_URL}v/{r['uid']}.html", t, summ))
+    entries.sort(key=lambda e_: e_[0] or "", reverse=True); entries = entries[:40]
+    upd = entries[0][0] if entries else gen
+    xml = ['<?xml version="1.0" encoding="utf-8"?>', '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ar">',
+           '<title>رادار التقنية</title>', '<subtitle>التقارير الأسبوعية والثغرات المستغلة والحرجة، بالعربي</subtitle>',
+           f'<link rel="alternate" type="text/html" href="{SITE_URL}"/>', f'<link rel="self" type="application/atom+xml" href="{SITE_URL}feed.xml"/>',
+           f'<id>{SITE_URL}feed.xml</id>', f'<updated>{x(to_iso(upd) or gen)}</updated>', '<author><name>رادار التقنية</name></author>']
+    for d, link, title, summ in entries:
+        xml.append(f'<entry><title>{x(title)}</title><link rel="alternate" type="text/html" href="{x(link)}"/><id>{x(link)}</id>'
+                   f'<updated>{x(to_iso(d) or gen)}</updated><summary>{x(summ)}</summary></entry>')
+    xml.append("</feed>")
+    data = "\n".join(xml) + "\n"; fn = os.path.join(outdir, "feed.xml")
+    if not os.path.exists(fn) or open(fn, encoding="utf-8").read() != data:
+        with open(fn, "w", encoding="utf-8") as f: f.write(data)
+    return len(entries)
 
 def export_vuln_pages(con, outdir, gen, ridx=None):
     """Writes site/v/<CVE>.html; returns the set of CVEs that have a page (for the 'page' flag in data.json)."""
@@ -1308,6 +1496,7 @@ def export_vuln_pages(con, outdir, gen, ridx=None):
 # The comparison with the previous week is marked comparable only when the radar ran on all 7 days of both weeks.
 WEEKLY_CATCHUP = 4
 WEEKLY_KEEP = 26
+WEEKLY_VERSION = 2     # [UX] weeks built by an older version are rebuilt from the stored records (items are never deleted)
 NEWS_TYPES_ROTATION = ("ai", "gen", "os", "dev", "fix")   # AI, tech companies/general, operating systems, devices, fixed issues
 
 def week_start(d):
@@ -1356,7 +1545,7 @@ def build_weekly(con, start, gen):
         stv, fi = status_of(v, uidx)
         return dict(id=v["uid"], title=v["title"], score=v["score"], severity=v["severity"], risk=x["score"] if x else None,
                     risk_level=x["level"] if x else "unknown", system=v["system"], kev=bool(v["kev"]), link=v["link"],
-                    summary=v["summary"] if v["summary_src"] == "llm" else "", fix_url=fi.get("url", ""), **stv)
+                    summary=v["summary"] if v["summary_src"] == "llm" else "", fix_url=fi.get("url", ""), page=vpage_wanted(v), **stv)
     # priority: known exploited first, then risk score, then CVSS; one row per CVE
     pool, seen = [], set()
     for v in kev + vul:
@@ -1376,8 +1565,26 @@ def build_weekly(con, start, gen):
     plo, phi, _ = _bounds(p_start, 7)
     prev_counts = week_counts(con, plo, phi, gnow, uidx, p_start, start)[0]
     cov, pcov = coverage_days(con, start), coverage_days(con, p_start)
+    # [UX] what stood out this week: plain counts over this week's new vulnerabilities (no claims about causes)
+    known = lambda x: x and x != "غير محدد"
+    prods = Counter(v["system"] for v in vul if known(v["system"]))
+    crit = Counter(v["system"] for v in vul if known(v["system"]) and v["severity"] == "critical")
+    cwes = Counter(c for c in (explain.first_cwe(v.get("cwe")) for v in vul) if c)
+    def cwe_row(c, n):
+        ar, _, en, _, key = explain.CWE[c]
+        g = learn_content.GLOSSARY.get(key) if key else None
+        return dict(cwe=c, n=n, ar=ar, en=en, term=key if g else "", lesson=g[3] if g else "")
+    top_cwe = [cwe_row(c, n) for c, n in cwes.most_common(5)]
+    kev_rows = sorted(kev, key=lambda v: (v["kev_added"] or "", v["uid"]), reverse=True)
+    # lessons that explain this week: the weakness types that came up most, then exploited flaws and updates
+    want = [w["lesson"] for w in top_cwe if w["lesson"]] + (["zero-day-and-kev"] if kev else []) + (["security-updates"] if counts["updates_action"] else [])
+    by_slug = {l["slug"]: l for l in learn_content.LESSONS}
+    lessons = []
+    for sl in want:
+        if sl in by_slug and sl not in [x["slug"] for x in lessons] and len(lessons) < 3:
+            lessons.append(dict(slug=sl, title=by_slug[sl]["title"], title_en=by_slug[sl]["title_en"], goal=by_slug[sl]["goal"]))
     return dict(
-        week=start, generated_at=gen, period=dict(start=d0.isoformat(), end=(d0 + timedelta(days=7)).isoformat()),
+        v=WEEKLY_VERSION, week=start, generated_at=gen, period=dict(start=d0.isoformat(), end=(d0 + timedelta(days=7)).isoformat()),
         coverage_days=cov, counts=counts,
         previous=dict(week=p_start, coverage_days=pcov, counts=prev_counts, comparable=cov == 7 and pcov == 7),
         top_vulns=[vrow(v) for v in pool[:5]],
@@ -1386,7 +1593,13 @@ def build_weekly(con, start, gen):
         updates=[dict(title=u["title"], vendor=u["system"], product=u["product"], utype=u["utype"], fixed=u["fixed_ver"], link=u["link"],
                       affected=u["affected_ver"], date=u["published"], cves=[c for c in (u["cves"] or "").split(",") if c][:6],
                       cve_n=len([c for c in (u["cves"] or "").split(",") if c]), action=bool(u["kev"]) or u["vendor_flag"] == "exploited",
-                      kev=bool(u["kev"]), vendor_exploited=u["vendor_flag"] == "exploited") for u in upd[:8]])
+                      kev=bool(u["kev"]), vendor_exploited=u["vendor_flag"] == "exploited") for u in upd[:8]],
+        kev_new=[dict(id=v["uid"], system=v["system"] if known(v["system"]) else "", title=v["title"], kev_added=v["kev_added"], kev_due=v["kev_due"],
+                      score=v["score"], severity=v["severity"], summary=v["summary"] if v["summary_src"] == "llm" else "", page=vpage_wanted(v))
+                 for v in kev_rows[:12]],
+        stood_out=dict(products=[dict(name=k, n=n, critical=crit.get(k, 0)) for k, n in prods.most_common(6)], cwes=top_cwe,
+                       with_cwe=sum(cwes.values())),
+        lessons=lessons)
 
 def make_weekly(con, gen):
     con.execute("CREATE TABLE IF NOT EXISTS weekly_reports(week TEXT PRIMARY KEY, generated_at TEXT, body TEXT)")
@@ -1394,10 +1607,11 @@ def make_weekly(con, gen):
     made = []
     for i in range(WEEKLY_CATCHUP, 0, -1):
         start = (this - timedelta(days=7 * i)).isoformat()
-        if con.execute("SELECT 1 FROM weekly_reports WHERE week=?", (start,)).fetchone(): continue
+        old = con.execute("SELECT body FROM weekly_reports WHERE week=?", (start,)).fetchone()
+        if old and json.loads(old[0]).get("v", 1) >= WEEKLY_VERSION: continue
         if not coverage_days(con, start): continue          # the radar did not run at all that week
         r = build_weekly(con, start, gen)
-        con.execute("INSERT INTO weekly_reports VALUES(?,?,?)", (start, gen, json.dumps(r, ensure_ascii=False, separators=(",", ":"))))
+        con.execute("INSERT OR REPLACE INTO weekly_reports VALUES(?,?,?)", (start, gen, json.dumps(r, ensure_ascii=False, separators=(",", ":"))))
         made.append(start)
     con.execute("DELETE FROM weekly_reports WHERE week < ?", ((this - timedelta(days=7 * WEEKLY_KEEP)).isoformat(),))
     return made
@@ -1412,13 +1626,16 @@ def export_weekly(con, outdir):
         fn = os.path.join(wd, wk + ".json"); keep.add(wk + ".json")
         if not os.path.exists(fn) or open(fn, encoding="utf-8").read() != body:
             with open(fn, "w", encoding="utf-8") as f: f.write(body)
+        page = weekly_page(json.loads(body)); fh = os.path.join(wd, wk + ".html"); keep.add(wk + ".html")   # [UX] shareable page
+        if not os.path.exists(fh) or open(fh, encoding="utf-8").read() != page:
+            with open(fh, "w", encoding="utf-8") as f: f.write(page)
     idx = []
     for wk, g, b in rows:
         x = json.loads(b); idx.append(dict(week=wk, generated_at=g, coverage_days=x["coverage_days"], counts=x["counts"]))
     with open(os.path.join(wd, "index.json"), "w", encoding="utf-8") as f:
         json.dump(dict(reports=idx), f, ensure_ascii=False, separators=(",", ":"))
     for fn in os.listdir(wd):
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", fn) and fn not in keep: os.remove(os.path.join(wd, fn))
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.(json|html)", fn) and fn not in keep: os.remove(os.path.join(wd, fn))
 
 # ---------------------------------------------------------------- [CTI] Threat map (geo facts from news text)
 # A country is placed on the map ONLY when the article states its role in plain words, in a sentence about an attack:

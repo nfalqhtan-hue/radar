@@ -409,3 +409,10 @@ footer.foot p { margin: 4px 0; max-width: 80ch; }
 .topbar { position: relative; z-index: 30; }
 /* the open "More" panel lives in <body>, outside the header, so it carries its own text colours and sits above page content */
 .nav-more-menu--out { z-index: 60; color: var(--ink-text); font-family: inherit; }
+/* [UX] lesson suggestions (vulnerability dialog and pages, weekly report) */
+.v-learn { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.v-learn a { height: 100%; display: grid; gap: 4px; align-content: start; padding: 10px 12px; border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: 10px; background: var(--surface); text-decoration: none; color: var(--text); }
+.v-learn a:hover, .v-learn a:focus-visible { border-color: var(--accent); }
+.v-learn b { font-weight: 700; line-height: 1.5; }
+.v-learn span { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.v-share { display: flex; flex-wrap: wrap; gap: 8px; }

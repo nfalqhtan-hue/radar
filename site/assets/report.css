@@ -80,3 +80,27 @@
 .r-ubits { display: block; color: var(--muted); }
 .r-links a + a { margin-inline-start: 8px; }
 @media print { .r-kind { display: none; } .st { border: 1px solid currentColor; } }
+/* [UX] weekly: what stood out (bars are a visual aid; the number beside each bar is the value) */
+.r-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
+.r-bars { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.r-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name num" "bar bar" "note note"; gap: 2px 10px; align-items: baseline; }
+.r-bars li > :first-child { grid-area: name; overflow-wrap: anywhere; }
+.r-bars .r-bar { grid-area: bar; display: block; height: 6px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; }
+.r-bars .r-bar::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--w, 0%); background: var(--accent); border-radius: 3px; }
+.r-bars b { grid-area: num; font-variant-numeric: tabular-nums; }
+.r-bars small { grid-area: note; color: var(--muted); font-size: 12.5px; }
+.r-bars a { color: var(--accent); font-weight: 600; }
+.r-share { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+/* static shareable weekly page */
+.r-static { max-width: 900px; padding-top: 18px; padding-bottom: 30px; }
+.r-static .r-sec h2 { font-family: var(--f-display); font-weight: 800; font-size: 19px; margin: 0 0 6px; }
+.r-static .r-sec h3 { font-size: 15px; color: var(--muted); font-weight: 600; margin: 12px 0 6px; }
+.r-static .r-tight { gap: 4px; }
+.r-static .r-nums { margin-top: 14px; }
+@media (max-width: 700px) { .r-two { grid-template-columns: minmax(0, 1fr); } }
+@media print { .r-share { display: none; } }
+.r-bars li > * { justify-self: start; }
+.r-bars li > .r-bar { justify-self: stretch; }
+.r-bars li > b { justify-self: end; }
+.r-pick { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.r-pick select { max-width: 100%; min-width: 0; }

@@ -23,7 +23,7 @@
   }
   function cveCell(v) {
     var c = el("td", "r-id"), cv = R.splitCve({ title: str(v.title, 300), source: "NVD" });
-    var a = el("a", null, null); a.appendChild(el("bdi", null, str(v.id, 40))); a.href = "./#v=" + encodeURIComponent(str(v.id, 40)); c.appendChild(a);
+    var a = el("a", null, null); a.appendChild(el("bdi", null, str(v.id, 40))); a.href = v.page === true ? "v/" + encodeURIComponent(str(v.id, 40)) + ".html" : "./#v=" + encodeURIComponent(str(v.id, 40)); c.appendChild(a);
     var t = el("span", null, R.en || !v.summary ? (cv.rest || "") : str(v.summary, 400)); t.setAttribute("dir", "auto"); c.appendChild(t);
     return c;
   }
@@ -270,6 +270,57 @@
       t.appendChild(tb); tw.appendChild(t); s2.appendChild(tw);
     }
 
+    // [UX] new on CISA's exploited list this week (the flaw itself may be older)
+    var kn = Array.isArray(r.kev_new) ? r.kev_new : [];
+    if (kn.length) {
+      var sk = sec(doc, L("جديد في قائمة الثغرات المستغلة", "New on the exploited list"), L("أضافتها وكالة CISA الأمريكية هذا الأسبوع لأنه ثبت استغلالها فعلاً. قد تكون الثغرة نفسها قديمة.", "Added by the US agency CISA this week because attackers are known to exploit them. The flaw itself may be older."));
+      var ulk = el("ul", "r-list");
+      kn.forEach(function (v) {
+        var li = el("li"), a = el("a"); a.appendChild(el("bdi", null, str(v.id, 40)));
+        a.href = v.page === true ? "v/" + encodeURIComponent(str(v.id, 40)) + ".html" : "./#v=" + encodeURIComponent(str(v.id, 40)); li.appendChild(a);
+        if (v.system) { li.appendChild(document.createTextNode(L(" في ", " in "))); li.appendChild(el("bdi", null, R.sysName(str(v.system, 120)))); }
+        if (v.kev_added) li.appendChild(el("small", null, L(" أُضيفت ", " added ") + R.fmtDate(v.kev_added)));
+        if (!R.en && v.summary) { var pp = el("p", null, str(v.summary, 400)); pp.setAttribute("dir", "auto"); li.appendChild(pp); }
+        ulk.appendChild(li);
+      });
+      sk.appendChild(ulk);
+      var more = num(c.kev_added) - kn.length;
+      if (more > 0) sk.appendChild(el("p", "r-note", L("و", "And ") + nf.format(more) + L(" أخرى في صفحة الثغرات.", " more on the vulnerabilities page.")));
+    }
+
+    // [UX] what stood out: plain counts from this week's new vulnerabilities, not an explanation of causes
+    var so = r.stood_out || {}, prods = Array.isArray(so.products) ? so.products : [], cws = Array.isArray(so.cwes) ? so.cwes : [];
+    if (prods.length || cws.length) {
+      var ss = sec(doc, L("ما برز هذا الأسبوع", "What stood out this week"), L("أعداد من ثغرات هذا الأسبوع فقط، وليست تفسيراً لأسبابها. نوع الضعف معروف لـ", "Counts from this week's vulnerabilities only, not an explanation of why. The weakness type is known for ")
+        + nf.format(num(so.with_cwe)) + L(" ثغرة من ", " of ") + nf.format(num(c.vulns)) + ".");
+      var grid = el("div", "r-two");
+      if (prods.length) {
+        var bp = el("div"); bp.appendChild(el("h4", null, L("أكثر المنتجات في الثغرات الجديدة", "Products with the most new vulnerabilities")));
+        var max = Math.max.apply(null, prods.map(function (x) { return num(x.n); })) || 1, ulp = el("ul", "r-bars");
+        prods.forEach(function (x) {
+          var li = el("li"), nm = el("bdi", null, R.sysName(str(x.name, 80))); li.appendChild(nm);
+          var bar = el("span", "r-bar"); bar.style.setProperty("--w", Math.max(4, Math.round(num(x.n) / max * 100)) + "%"); li.appendChild(bar);
+          li.appendChild(el("b", "num", nf.format(num(x.n))));
+          if (num(x.critical)) li.appendChild(el("small", null, L("منها ", "") + nf.format(num(x.critical)) + L(" حرجة", " critical")));
+          ulp.appendChild(li);
+        });
+        bp.appendChild(ulp); grid.appendChild(bp);
+      }
+      if (cws.length) {
+        var bc = el("div"); bc.appendChild(el("h4", null, L("أكثر أنواع الضعف تكراراً", "Most common weakness types")));
+        var maxc = Math.max.apply(null, cws.map(function (x) { return num(x.n); })) || 1, ulc = el("ul", "r-bars");
+        cws.forEach(function (x) {
+          var li = el("li"), nm;
+          if (x.term && /^[a-z0-9-]+$/.test(x.term)) { nm = el("a", null, R.en ? str(x.en, 80) : str(x.ar, 80)); nm.href = "learn.html#t-" + x.term; } else nm = el("span", null, R.en ? str(x.en, 80) : str(x.ar, 80));
+          li.appendChild(nm);
+          var bar = el("span", "r-bar"); bar.style.setProperty("--w", Math.max(4, Math.round(num(x.n) / maxc * 100)) + "%"); li.appendChild(bar);
+          li.appendChild(el("b", "num", nf.format(num(x.n)))); ulc.appendChild(li);
+        });
+        bc.appendChild(ulc); grid.appendChild(bc);
+      }
+      ss.appendChild(grid);
+    }
+
     var s3 = sec(doc, L("أهم الأخبار التقنية", "Top tech news"), L("الأحدث من كل مجال بالتناوب (الذكاء الاصطناعي، والشركات، وأنظمة التشغيل، والأجهزة، والبرمجيات). منقولة عن مصادرها كما نُشرت، والملخصات آلية وقد تخطئ.", "The newest of each field in turn (AI, companies, operating systems, devices, software). As published by their sources; summaries are machine-written and can be wrong."));
     if (!(r.news_tech || []).length) s3.appendChild(el("p", "r-empty", L("لا أخبار تقنية ملخّصة هذا الأسبوع.", "No summarized tech news this week.")));
     else {
@@ -306,6 +357,30 @@
     var ol = el("ol", "r-recs");
     weekRecs(r).forEach(function (x) { var li = el("li"); li.appendChild(el("span", null, x[0])); if (x[1]) li.appendChild(el("small", null, x[1])); ol.appendChild(li); });
     s5.appendChild(ol);
+
+    var ls = Array.isArray(r.lessons) ? r.lessons : [];
+    if (ls.length) {
+      var s6 = sec(doc, L("تعلّم من هذا الأسبوع", "Learn from this week"), L("دروس قصيرة بالعربية تشرح ما تكرر في تقرير هذا الأسبوع.", "Short lessons (in Arabic) explaining what came up in this week's report."));
+      var ull = el("ul", "v-learn");
+      ls.forEach(function (l) {
+        if (!/^[a-z0-9-]+$/.test(l.slug || "")) return;
+        var li = el("li"), a = el("a"); a.href = "learn/" + l.slug + ".html";
+        a.appendChild(el("b", null, str(R.en && l.title_en ? l.title_en : l.title, 120))); if (!R.en) a.appendChild(el("span", null, str(l.goal, 200)));
+        li.appendChild(a); ull.appendChild(li);
+      });
+      s6.appendChild(ull);
+    }
+    // share this week: its own page (with a preview card for X and messaging apps), copy link, follow by RSS
+    var sh = el("div", "r-share");
+    var pg = el("a", "btn", L("صفحة التقرير للمشاركة", "Shareable report page")); pg.href = "reports/weekly/" + encodeURIComponent(r.week) + ".html"; sh.appendChild(pg);
+    var cp = el("button", "btn", L("نسخ الرابط", "Copy link")); cp.type = "button";
+    cp.onclick = function () {
+      var u = new URL("reports/weekly/" + encodeURIComponent(r.week) + ".html", location.href).href;
+      R.share(u, document.title, cp);
+    };
+    sh.appendChild(cp);
+    var rs = el("a", "btn", L("تابع عبر RSS", "Follow by RSS")); rs.href = "feed.xml"; sh.appendChild(rs);
+    doc.appendChild(sh);
     document.querySelectorAll("#archive a").forEach(function (a) { a.setAttribute("aria-current", String(a.dataset.day === r.week)); });
   }
 
