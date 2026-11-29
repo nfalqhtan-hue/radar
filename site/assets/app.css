@@ -74,6 +74,7 @@ button { font: inherit; color: inherit; }
 .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5FCB8D; margin-inline-end: 6px; box-shadow: 0 0 0 3px rgba(95,203,141,.18); }
 .status.loading .status-dot { background: var(--ink-muted); box-shadow: none; animation: blink 1.2s ease-in-out infinite; }
 .status.stale .status-dot { background: #FF9F4D; box-shadow: 0 0 0 3px rgba(255,159,77,.2); }
+.status.warn .status-dot { background: #E8C547; box-shadow: 0 0 0 3px rgba(232,197,71,.2); }
 .status.down .status-dot { background: #FF6B66; box-shadow: 0 0 0 3px rgba(255,107,102,.2); }
 @keyframes blink { 50% { opacity: .3; } }
 .icon-btn { background: transparent; border: 1px solid #2A4170; border-radius: 999px; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; color: #D7DEEA; transition: border-color .15s; }

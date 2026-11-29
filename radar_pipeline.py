@@ -509,7 +509,8 @@ CREATE TABLE IF NOT EXISTS vuln_history(uid TEXT PRIMARY KEY, published TEXT, sc
 # [المرحلة 3] أعمدة أُضيفت بعد إنشاء القاعدة: تُضاف تلقائياً للقواعد القديمة (لا نفقد شيئاً من البيانات المخزنة)
 EXTRA_COLS = ["modified", "vector", "cvss_ver", "kev_added", "kev_action", "kev_due", "kev_ransom", "summary_src", "checked", "nvd_published",
               "refs", "cwe", "nvd_status",   # [CTI] NVD reference tags (JSON), CWE ids, NVD analysis status
-              "utype", "cves", "fixed_ver", "affected_ver", "vendor_flag", "product"]   # [CTI] security updates pillar
+              "utype", "cves", "fixed_ver", "affected_ver", "vendor_flag", "product",   # [CTI] security updates pillar
+              "link_state", "link_checked"]   # [UX] periodic check of source links (ok / broken / unknown)
 QUALITY_VERSION = 11  # [المرحلة 6] رفعه يعيد فحص البيانات المخزنة بقواعد الجودة الحالية مرة واحدة
 ITEM_COLS = ["uid", "kind", "type", "title", "link", "text", "summary", "pending", "source", "published", "severity", "score", "kev",
              "system", "status", "reason", "created"] + EXTRA_COLS
@@ -696,6 +697,86 @@ def status_of(r, upd_idx):
         fix = "unknown"
     return dict(expl=expl, pub_exploit=pub, fix=fix), {k: v for k, v in info.items() if v}
 
+# ---------------------------------------------------------------- [UX] Source health (shown on the site as a small status)
+# For each source group: last attempt, last success, items received, consecutive failures, last error (made safe: no query
+# strings, no long tokens). One failing source is reported as a temporary source problem, never as the site being down.
+SOURCE_NAMES = ("kev", "nvd", "rss", "upd")
+_SECRETISH = re.compile(r"[A-Za-z0-9_\-]{24,}")
+
+def safe_error(e):
+    m = re.sub(r"(https?://[^\s?#]+)[?#]\S*", r"\1", str(e))      # drop query strings (they could carry keys)
+    return _SECRETISH.sub("…", m)[:160]
+
+def source_health(con, gen=None):
+    out = {}
+    day_ago = ((datetime.fromisoformat(gen) if gen else datetime.now(timezone.utc)) - timedelta(hours=24)).isoformat(timespec="seconds")
+    for name in SOURCE_NAMES:
+        rows = con.execute("SELECT ts, detail FROM events WHERE kind='fetch' AND detail LIKE ? ORDER BY ts DESC LIMIT 50", (name + ":%",)).fetchall()
+        if not rows: continue
+        last_try = rows[0][0]
+        ok = next((r for r in rows if r[1].startswith(name + ":ok")), None)
+        streak = 0
+        for r in rows:
+            if r[1].startswith(name + ":fail"): streak += 1
+            else: break
+        fail = next((r for r in rows if r[1].startswith(name + ":fail")), None)
+        part = con.execute("SELECT ts, detail FROM events WHERE kind='fetch_part' AND detail LIKE ? AND ts >= ? ORDER BY ts DESC LIMIT 3",
+                           (name + ":%", ok[0] if ok else "")).fetchall()
+        items = None
+        if ok:
+            bits = ok[1].split(":")
+            items = int(bits[2]) if len(bits) > 2 and bits[2].isdigit() else None
+        state = "fail" if streak else ("partial" if part else "ok")
+        out[name] = dict(state=state, last_try=last_try, last_ok=ok[0] if ok else None, items=items, fails_in_a_row=streak,
+                         last_fail=fail[0] if fail else None, error=safe_error(fail[1].split(":", 2)[2]) if fail and streak else None,
+                         partial=[safe_error(d.split(":", 1)[1]) for _, d in part] or None,
+                         fails_24h=con.execute("SELECT COUNT(*) FROM events WHERE kind='fetch' AND detail LIKE ? AND ts >= ?", (name + ":fail%", day_ago)).fetchone()[0])
+    return out
+
+# ---------------------------------------------------------------- [UX] Periodic check of source links
+# Once a day, at most LINK_BATCH links of news and vendor bulletins (newest first, each re-checked after 7 days), one request
+# per second, HEAD then a 1-byte GET if HEAD is refused. Only a definite answer counts as broken (404 / 410, or the host no
+# longer exists); 401/403/405/429 and timeouts mean "unknown" (many sites refuse scripts), so a working link is never hidden.
+LINK_BATCH = 25
+LINK_RECHECK_DAYS = 7
+
+def link_verdict(code=None, exc=None):
+    if exc is not None:
+        msg = str(exc).lower()
+        return "broken" if ("name or service not known" in msg or "getaddrinfo failed" in msg or "nodename nor servname" in msg) else "unknown"
+    if code in (404, 410): return "broken"
+    if code is not None and 200 <= code < 400: return "ok"
+    return "unknown"
+
+def probe_link(url):
+    for method, hdr in (("HEAD", {}), ("GET", {"Range": "bytes=0-0"})):
+        req = urllib.request.Request(url, method=method, headers=dict({"User-Agent": "radar-altaqniya/0.6 (link check)"}, **hdr))
+        try:
+            with urllib.request.urlopen(req, timeout=12) as r: return link_verdict(r.status)
+        except urllib.error.HTTPError as e:
+            v = link_verdict(e.code)
+            if v == "broken" or method == "GET" or e.code not in (403, 405, 501): return v
+        except Exception as e:
+            return link_verdict(exc=e)
+    return "unknown"
+
+def check_links(con, prober=probe_link, now=None, pause=1.0):
+    now = now or datetime.now(timezone.utc)
+    con.execute("CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v)")
+    last = con.execute("SELECT v FROM meta WHERE k='last_link_check'").fetchone()
+    if last and last[0] > (now - timedelta(hours=23)).isoformat(): return {}
+    cut = (now - timedelta(days=LINK_RECHECK_DAYS)).isoformat()
+    rows = con.execute("SELECT uid, link FROM items WHERE status='published' AND kind IN ('news','update') AND link LIKE 'http%' "
+                       "AND (link_checked IS NULL OR link_checked < ?) ORDER BY (link_checked IS NULL) DESC, published DESC LIMIT ?", (cut, LINK_BATCH)).fetchall()
+    out = {}
+    for i, r in enumerate(rows):
+        if i and pause: time.sleep(pause)
+        v = prober(r["link"]); out[r["uid"]] = v
+        con.execute("UPDATE items SET link_state=?, link_checked=? WHERE uid=?", (v, now.isoformat(timespec="seconds"), r["uid"]))
+    con.execute("INSERT OR REPLACE INTO meta VALUES('last_link_check', ?)", (now.isoformat(timespec="seconds"),))
+    if out: event(con, "links", "", "checked:%d broken:%d" % (len(out), sum(v == "broken" for v in out.values())))
+    return out
+
 def export(con, out):
     # [أسبوع 7] حصة لكل نوع: NVD تنشر مئات الثغرات يومياً فكانت تدفع الأخبار خارج آخر 200 عنصر
     q = "SELECT * FROM items WHERE status='published' AND kind=? ORDER BY published DESC LIMIT ?"
@@ -713,11 +794,12 @@ def export(con, out):
     uidx = update_index(con)
     stat = {r["uid"]: status_of(r, uidx) for r in rows if r["kind"] == "vuln"}   # [UX] recomputed from stored data every cycle
     pages = export_vuln_pages(con, os.path.dirname(out) or ".", gen)               # [UX] shareable pages (critical / exploited)
-    data = {"generated_at": gen, "risk_model": dict(weights=RISK_WEIGHTS, levels=[[t, l] for t, l in RISK_LEVELS]), "items": [
+    data = {"generated_at": gen, "health": source_health(con, gen), "risk_model": dict(weights=RISK_WEIGHTS, levels=[[t, l] for t, l in RISK_LEVELS]), "items": [
         dict(id=r["uid"], type=r["type"], title=r["title"], summary=r["summary"], severity=r["severity"], score=r["score"],
              kev=bool(r["kev"]), system=r["system"], source=r["source"], link=r["link"], date=r["published"],
              sum_src=r["summary_src"] or ("pending" if r["pending"] else ""),
              advice=ADVICE if r["kind"] == "vuln" else None,
+             **({"link_bad": True} if r["link_state"] == "broken" else {}),
              **({"risk": rk(r, "score"), "risk_level": rk(r, "level") or "unknown", **stat[r["uid"]][0], **({"page": True} if r["uid"] in pages else {})} if r["kind"] == "vuln" else {}),
              **(update_fields(r) if r["kind"] == "update" else {})) for r in rows]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
@@ -734,19 +816,15 @@ def export(con, out):
     with open(os.path.join(os.path.dirname(out) or ".", "details.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": gen, "items": det}, f, ensure_ascii=False, separators=(",", ":"))
     # [المرحلة 3] سجل الأحداث: آخر 400 حدث، وآخر نجاح/فشل لكل مصدر بيانات
-    evs = con.execute("SELECT ts, uid, kind, detail FROM events WHERE kind<>'fetch' ORDER BY ts DESC LIMIT 400").fetchall()
-    sources = {}
-    for name in ("kev", "nvd", "rss", "upd"):
-        ok = con.execute("SELECT MAX(ts) FROM events WHERE kind='fetch' AND detail=?", (name + ":ok",)).fetchone()[0]
-        bad = con.execute("SELECT ts, detail FROM events WHERE kind='fetch' AND detail LIKE ? ORDER BY ts DESC LIMIT 1", (name + ":fail%",)).fetchone()
-        sources[name] = dict(last_ok=ok, last_fail=bad[0] if bad else None, error=(bad[1].split(":", 2)[2][:160] if bad else None))
+    evs = con.execute("SELECT ts, uid, kind, detail FROM events WHERE kind NOT IN ('fetch','fetch_part') ORDER BY ts DESC LIMIT 400").fetchall()
+    sources = source_health(con)
     since = con.execute("SELECT MIN(ts) FROM events").fetchone()[0]
     logged = con.execute("SELECT MIN(ts) FROM events WHERE kind='fetch'").fetchone()[0]   # بداية تسجيل الأحداث الحية (التنبيهات، التغييرات)
     with open(os.path.join(os.path.dirname(out) or ".", "events.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": gen, "since": since, "logged_since": logged, "sources": sources,
                    "events": [dict(ts=e[0], id=e[1], kind=e[2], detail=e[3]) for e in evs]}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(os.path.dirname(out) or ".", "stats.json"), "w", encoding="utf-8") as f:
-        json.dump(stats(con, gen), f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(dict(stats(con, gen), health=source_health(con, gen)), f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(os.path.dirname(out) or ".", "trends.json"), "w", encoding="utf-8") as f:   # [CTI] trends page
         json.dump(trends(con, gen), f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(os.path.dirname(out) or ".", "map.json"), "w", encoding="utf-8") as f:     # [CTI] threat map
@@ -1077,7 +1155,7 @@ def vuln_page(r, risk, st, fi):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/app.css?v=r11">
+<link rel="stylesheet" href="../assets/app.css?v=r12">
 <link rel="stylesheet" href="../assets/vpage.css?v=r9">
 </head>
 <body>
@@ -1120,7 +1198,7 @@ def vuln_page(r, risk, st, fi):
 <div class="wrap"><footer class="foot">
   <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
 </footer></div>
-<script src="../assets/core.js?v=r11"></script>
+<script src="../assets/core.js?v=r13"></script>
 </body>
 </html>
 '''
@@ -1467,12 +1545,17 @@ def run(a, fetchers=None, summarizer=None, notifier=None):
     kev_ids, raw = set(), []
     try:
         kev_ids, kev_items = (fetchers or {}).get("kev", lambda: parse_kev(json.loads(http(KEV_URL))))(); raw += kev_items
-        event(con, "fetch", "", "kev:ok")
+        event(con, "fetch", "", f"kev:ok:{len(kev_items)}")
     except Exception as e: ERR.append(("kev", str(e))); event(con, "fetch", "", f"kev:fail:{e}")
     for name, fn in [("nvd", (fetchers or {}).get("nvd", lambda: fetch_nvd(nvd_window(con, a.hours)))), ("rss", (fetchers or {}).get("rss", fetch_rss)),
                      ("upd", (fetchers or {}).get("upd", fetch_updates if not fetchers else (lambda: [])))]:
-        try: raw += fn(); event(con, "fetch", "", f"{name}:ok")
-        except Exception as e: ERR.append((name, str(e))); event(con, "fetch", "", f"{name}:fail:{e}")
+        n_err = len(ERR)
+        try:
+            got = fn(); raw += got; event(con, "fetch", "", f"{name}:ok:{len(got)}")
+            # [UX] one feed of a group failing is a partial problem, logged on its own (the group still succeeded)
+            for src, msg in ERR[n_err:]:
+                if src == name: event(con, "fetch_part", "", f"{name}:{safe_error(msg)}")
+        except Exception as e: ERR.append((name, str(e))); event(con, "fetch", "", f"{name}:fail:{safe_error(e)}")
     kinfo = getattr(kev_ids, "info", {})
     if kinfo:   # [CTI] KEV additions per day from the full CISA catalog (real dates, so the KEV trend has history from day one)
         per_day = {}
@@ -1628,6 +1711,9 @@ def run(a, fetchers=None, summarizer=None, notifier=None):
                     alerts += 1
                     for i in ids: event(con, "alert", i, "telegram")
             except Exception as e: ERR.append(("telegram", str(e)))
+    if not fetchers and not getattr(a, "no_links", False):   # [UX] daily, polite link check (skipped in tests)
+        try: check_links(con)
+        except Exception as e: ERR.append(("links", safe_error(e)))
     con.commit(); export(con, a.out)
     con.close()
     st.update(critical=critical, alert_messages=[m for m, _ in msgs], alerts_sent=alerts, errors=[f"{s}: {m}" for s, m in ERR])

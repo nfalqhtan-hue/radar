@@ -511,4 +511,29 @@ check("weekly: coverage counted, comparison withheld when a week was not fully c
       WR["coverage_days"] == 3 and WR["previous"]["comparable"] is False and WR["counts"]["kev_added"] == 1 and WR["counts"]["critical"] == 1)
 check("weekly: top vulnerability carries separate exploitation and fix status", WR["top_vulns"][0]["expl"] == "confirmed" and WR["top_vulns"][0]["fix"] == "unknown")
 check("weekly: only weeks the radar ran on are built", rp.make_weekly(cw, "2026-11-29T01:00:00+00:00") == ["2026-11-22"])
+# [UX] source health: one failing source is reported on its own; errors never carry query strings or tokens
+check("health: errors are made safe (no query string, no long token)",
+      rp.safe_error("HTTP 403 for https://api.example.com/v1/x?apikey=SECRET123 token abcdefghijklmnopqrstuvwxyz123456") == "HTTP 403 for https://api.example.com/v1/x token …")
+dh = tempfile.mkdtemp(); ch = sqlite3.connect(os.path.join(dh, "h.db")); ch.row_factory = sqlite3.Row; ch.executescript(rp.SCHEMA); rp.migrate(ch)
+for ts, d in [("2026-11-29T01:00:00+00:00", "nvd:ok:40"), ("2026-11-29T02:00:00+00:00", "nvd:fail:timed out"), ("2026-11-29T03:00:00+00:00", "nvd:fail:timed out"),
+              ("2026-11-29T03:00:00+00:00", "kev:ok:1500"), ("2026-11-29T03:00:00+00:00", "rss:ok:120")]:
+    ch.execute("INSERT INTO events VALUES(?,?,?,?)", (ts, "", "fetch", d))
+ch.execute("INSERT INTO events VALUES(?,?,?,?)", ("2026-11-29T03:00:00+00:00", "", "fetch_part", "rss:https://feeds.example.com/x: HTTP 500"))
+H = rp.source_health(ch, "2026-11-29T03:05:00+00:00")
+check("health: failing source counted with its streak, others stay ok, a failed feed inside a group is 'partial'",
+      H["nvd"]["state"] == "fail" and H["nvd"]["fails_in_a_row"] == 2 and H["nvd"]["items"] == 40 and H["kev"]["state"] == "ok"
+      and H["kev"]["items"] == 1500 and H["rss"]["state"] == "partial" and "upd" not in H)
+# [UX] link check: only a definite answer marks a link broken; it runs at most once a day
+check("links: 404/410 or a vanished host = broken; 403/405/429/timeouts = unknown; 2xx/3xx = ok",
+      rp.link_verdict(404) == "broken" and rp.link_verdict(410) == "broken" and rp.link_verdict(403) == "unknown" and rp.link_verdict(429) == "unknown"
+      and rp.link_verdict(200) == "ok" and rp.link_verdict(301) == "ok" and rp.link_verdict(exc=OSError("[Errno 11001] getaddrinfo failed")) == "broken"
+      and rp.link_verdict(exc=TimeoutError("timed out")) == "unknown")
+dl = tempfile.mkdtemp(); cl = sqlite3.connect(os.path.join(dl, "l.db")); cl.row_factory = sqlite3.Row; cl.executescript(rp.SCHEMA); rp.migrate(cl)
+for u_, l_ in [("n1", "https://a.example/gone"), ("n2", "https://b.example/fine")]:
+    cl.execute("INSERT INTO items(uid,kind,type,title,text,link,source,status,published) VALUES(?,?,?,?,?,?,?,?,?)", (u_, "news", "gen", "t", "", l_, "x", "published", "2026-11-28T00:00:00+00:00"))
+from datetime import datetime as _dt2, timezone as _tz2
+L1 = rp.check_links(cl, prober=lambda u: "broken" if "gone" in u else "ok", now=_dt2(2026, 11, 29, 3, tzinfo=_tz2.utc), pause=0)
+L2 = rp.check_links(cl, prober=lambda u: "broken", now=_dt2(2026, 11, 29, 9, tzinfo=_tz2.utc), pause=0)
+check("links: results stored per item, and a second run the same day does nothing",
+      L1 == {"n1": "broken", "n2": "ok"} and L2 == {} and cl.execute("SELECT link_state FROM items WHERE uid='n1'").fetchone()[0] == "broken")
 print(f"\n{ok} checks passed")

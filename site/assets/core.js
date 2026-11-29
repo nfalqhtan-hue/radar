@@ -184,14 +184,32 @@
   };
 
   // ---------- حالة التحديث في الرأس
-  R.status = function (state, genAt) {
+  // [UX] source health from the pipeline: one failing source is "a temporary source problem", never "the site is down"
+  R.SRC_NAMES = { kev: L("قائمة CISA", "CISA list"), nvd: "NVD", rss: L("خلاصات الأخبار", "News feeds"), upd: L("نشرات الشركات", "Vendor bulletins") };
+  R.healthIssues = function (health) {
+    var out = [];
+    Object.keys(R.SRC_NAMES).forEach(function (k) {
+      var h = health && health[k]; if (!h || typeof h !== "object") return;
+      if (h.state === "fail") out.push({ k: k, level: "fail", text: R.SRC_NAMES[k] + L(": تعذّر الجلب في آخر ", ": fetch failed in the last ") + (R.en ? (h.fails_in_a_row | 0) + " attempt(s)" : R.count(h.fails_in_a_row | 0, "محاولة", "محاولتين", "محاولات", "محاولة"))
+        + (h.last_ok ? L("، وآخر نجاح ", ", last success ") + R.ago(Date.parse(h.last_ok)) : "") });
+      else if (h.state === "partial") out.push({ k: k, level: "partial", text: R.SRC_NAMES[k] + L(": تعذّر جلب بعض الخلاصات في آخر دورة", ": some feeds failed in the last cycle") });
+    });
+    return out;
+  };
+  R.status = function (state, genAt, health) {
     var s = R.$("status"), t = R.$("status-text"); if (!s) return;
-    s.classList.remove("loading", "stale", "down");
+    s.classList.remove("loading", "stale", "down", "warn");
     if (state === "loading") { s.classList.add("loading"); t.textContent = L("جارٍ التحميل", "Loading"); s.title = ""; return; }
     if (state === "error") { s.classList.add("down"); t.textContent = L("تعذّر التحميل", "Could not load"); s.title = L("لم نتمكن من قراءة ملف البيانات.", "The data file could not be read."); return; }
     var h = (Date.now() - genAt) / 36e5;
     t.textContent = L("آخر تحديث ", "Updated ") + R.ago(genAt);
     s.title = L("يتحدث كل ساعة. آخر تحديث الساعة ", "Updates every hour. Last update at ") + R.timeF.format(genAt);
+    var iss = R.healthIssues(health), fails = iss.filter(function (x) { return x.level === "fail"; });
+    s.classList.remove("warn");
+    if (fails.length && h <= 2) {
+      s.classList.add("warn"); t.textContent += L("، مشكلة مؤقتة في أحد المصادر", ", a source has a temporary problem");
+    }
+    if (iss.length) s.title += "\n" + iss.map(function (x) { return x.text; }).join("\n") + L("\nبقية المصادر تعمل، والبيانات الظاهرة من آخر جلب ناجح.", "\nThe other sources work; what you see comes from the last successful fetch.");
     if (h > 2) {
       s.classList.add("stale"); t.textContent += L(" (متأخر عن موعده)", " (overdue)");
       s.title = L("يتحدث عادةً كل ساعة، وآخر تحديث وصل ", "Usually updates every hour; the last update arrived ") + R.at(genAt)
@@ -207,7 +225,7 @@
     var o = {
       id: str(it.id, 64), type: R.TYPES[it.type] ? it.type : "gen", title: str(it.title, 300), summary: str(it.summary, 1200),
       system: str(it.system, 200), source: str(it.source, 120), link: str(it.link, 600), date: str(it.date, 40),
-      advice: str(it.advice, 400), kev: it.kev === true,
+      advice: str(it.advice, 400), kev: it.kev === true, linkBad: it.link_bad === true,
       sumSrc: ({ llm: 1, template: 1, failed: 1, pending: 1 })[it.sum_src] ? it.sum_src : ""
     };
     // ملفات قديمة: الملخص القالبي يُعرف من بدايته
@@ -244,7 +262,7 @@
         if (!d || !Array.isArray(d.items)) throw new Error("bad-format");
         var genAt = Date.parse(d.generated_at) || Date.now(), seen = {}, items = [];
         d.items.forEach(function (raw) { var it = clean(raw, genAt); if (it && !seen[it.id]) { seen[it.id] = 1; items.push(it); } });
-        R.status("ok", genAt);
+        R.status("ok", genAt, d.health);
         return { genAt: genAt, items: items, raw: d };
       })
       .catch(function (err) { R.status("error"); throw err; });
@@ -685,6 +703,7 @@
 
   // ---------- رسالة خطأ موحدة مع زر إعادة المحاولة
   R.errorNotice = function (box, err, retry) {
+    try { console.warn("radar:", err); } catch (e) {}
     box.textContent = "";
     var n = R.el("div", "notice error"); n.setAttribute("role", "alert");
     n.appendChild(R.el("b", null, L("تعذّر تحميل البيانات", "Could not load the data")));

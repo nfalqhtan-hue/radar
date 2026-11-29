@@ -1,0 +1,422 @@
+{
+ "round": "2026-11-29",
+ "generated_at": "2026-11-29T01:54:22+00:00",
+ "sample_size": 30,
+ "without_findings": 26,
+ "items_with_finding": {
+  "terms": 4
+ },
+ "items": [
+  {
+   "id": "70f66acc3de798b1",
+   "kind": "news",
+   "type": "sec",
+   "product": "",
+   "title": "1Password customer data stolen after employee GitHub account breach",
+   "source_text": "1Password has disclosed a data breach after a an employee's corporate GitHub account was hacked and used to deploy malicious code to the company's backend services to steal customer data. [...]",
+   "summary": "كشفت 1Password عن تسريب بيانات بعد اختراق حساب موظفها على GitHub واستخدامه لنشر شيفرة خبيثة على خدمات الشركة الخلفية لسرقة بيانات العملاء.",
+   "link": "https://www.bleepingcomputer.com/news/security/1password-customer-data-stolen-after-employee-github-account-breach/",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "33d65726f50ee8a4",
+   "kind": "news",
+   "type": "sec",
+   "product": "",
+   "title": "Hackers Exploit Critical ScreenConnect Flaw to Hijack MSP Technician PCs Without Warning",
+   "source_text": "Threat actors are exploiting a now-patched security flaw in ConnectWise ScreenConnect to target managed service provider (MSP) servers. The activity revolves around CVE-2026-84869 (CVSS score: 9.9), a critical ScreenConnect client flaw that allows a guest to transfer and execute a malicious payload on a connecting technician's host. \"On November 12, 2026, we observed one managed service",
+   "summary": "المهاجمون يستغلون ثغرة حرجة في ScreenConnect من ConnectWise لاختراق أجهزة مسؤولي الخدمة المدارة دون تحذير. الثغرة تسمح للمهاجم بتنفيذ شيفرة خبيثة على جهاز الفني المتصل عبر CVE-2026-84869.",
+   "link": "https://thehackernews.com/2026/11/hackers-exploit-critical-screenconnect.html",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "0c4445d4ccaf59f7",
+   "kind": "news",
+   "type": "sec",
+   "product": "",
+   "title": "Okta Links ShinyHunters-Associated Vishing Group to New INCEPTION Data Leak Site",
+   "source_text": "A threat cluster previously assessed to be affiliated with the ShinyHunters extortion crew may have rebranded and continued operations under a new name called INCEPTION, according to Okta's Threat Intelligence team. The cluster, dubbed O-UNC-053, is characterized by the use of voice phishing (aka vishing) attacks to trick targets into entering credentials in phishing pages and approving",
+   "summary": "تربط شركة أوكتا بين مجموعة تهديد سابقة تُعتبر مرتبطة بعصابة الابتزاز شيني هانترز بمجموعة جديدة تحمل اسم إنسيبيشن، والتي تستخدم التصيد الصوتي لخداع الضحايا.",
+   "link": "https://thehackernews.com/2026/11/okta-links-shinyhunters-associated.html",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "49672d89136f62eb",
+   "kind": "news",
+   "type": "gen",
+   "product": "",
+   "title": "Disgraced eMudhra drops out of TLS business after using cert private key of 4",
+   "source_text": "Flubbed key signing \"ceremony\" allowed minting of web credentials for any site.",
+   "summary": "أعلن مُصنّف الشهادات eMudhra عن خروجه من مجال التشفير بعد استخدام مفتاح خاص لشهادة تُقدّم مفاتيح للتصديق على أي موقع.",
+   "link": "https://arstechnica.com/security/2026/10/disgraced-emudhra-drops-out-of-tls-business-following-certificate-debacle/",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "93ca052fbba1189d",
+   "kind": "news",
+   "type": "gen",
+   "product": "",
+   "title": "The Alexa Photo Frame is the Echo Show without the bits you hate",
+   "source_text": "I have to face facts: I'm a digital hoarder. My son graduated high school this year, and to mark the occasion, I made him a scrapbook of his 12 years of school. He loved it, but one reaction surprised me: He said he'd never seen most of these photos. Unlike my childhood - documented in […]",
+   "summary": "الإكسا فوتو فريم هو إكسو شو بدون العناصر التي لا تحبها.",
+   "link": "https://www.theverge.com/tech/1043764/amazon-alexa-photo-frame-review",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "84f741940fbdaff2",
+   "kind": "news",
+   "type": "gen",
+   "product": "",
+   "title": "Shareholders sue Intel, its CEO, and CFO after stock drops 28.6 percent in one day",
+   "source_text": "The PC sales slump \"more than offset” AI boom gains, shareholders say.",
+   "summary": "المساهمون يطالبون بتعويضات من شركة إنتل ومديريها بعد انخفاض سعر السهم بنسبة 28.6 بالمئة في يوم واحد.",
+   "link": "https://arstechnica.com/tech-policy/2026/11/shareholders-sue-intel-its-ceo-and-cfo-after-stock-drops-28-6-percent-in-one-day/",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "00d3c793baf99b8f",
+   "kind": "news",
+   "type": "ai",
+   "product": "",
+   "title": "Anthropic’s Dario Amodei calls accusations of surrendering human control to AI ‘absurd’",
+   "source_text": "Anthropic CEO Dario Amodei pushes back against rivals’ accusations that he favors surrendering human agency to AI, even as leading AI companies increasingly automate their own research and model development.",
+   "summary": "يُدافع داريو أمودي، الرئيس التنفيذي لشركة أنثروبيك، عن نفسه ضد ادعاءات من المنافسين بأنه يفضل تسليم السيطرة البشرية للذكاء الاصطناعي، بينما تزداد تلقائية الشركات المُهيمنة في أبحاثها وتطوير نماذجها.",
+   "link": "https://techcrunch.com/2026/11/25/anthropics-dario-amodei-calls-accusations-of-surrendering-human-control-to-ai-absurd/",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "9da47b8efcbbfaa0",
+   "kind": "news",
+   "type": "ai",
+   "product": "",
+   "title": "Signal Blocks AI Agents From Reading Private Chats via Screenshots on Android and iOS",
+   "source_text": "Signal has announced that it will restrict screenshots by default to stop artificial intelligence (AI) agents from reading private chats on Android and iOS devices, but conceded that the protection is \"incomplete.\" The feature applies to agentic systems built into iOS 27 and on Android versions where the encrypted messaging platform can detect an AI assistant attempting to read the Signal",
+   "summary": "أعلن سايلنس عن تقييد لالتقاط الشاشات بشكل افتراضي لمنع وكالات الذكاء الاصطناعي من قراءة المحادثات الخاصة على أجهزة أندرويد وأيفون، لكنه اعترف بأن الحماية \"غير كاملة\". يُطبق الميزة على أنظمة الذكاء الاصطناعي المدمجة في إصدار iOS 27 وأجهزة أندرويد حيث يمكن للمنصة أن تكتشف محاولة وكالة الذكاء الاصطناعي قراءة سايلنس.",
+   "link": "https://thehackernews.com/2026/11/signal-blocks-ai-agents-from-reading.html",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "16ddaf7683c8da25",
+   "kind": "news",
+   "type": "ai",
+   "product": "",
+   "title": "Character.AI’s plan to auction off users’ private chats challenged by state AGs",
+   "source_text": "The proposed Character.ai bankruptcy sale includes sensitive personal data from more than 21 million U.S. accounts, including 2.1 million registered to minors, the state AGs said.",
+   "summary": "الولايات المتحدة تواجه محاولة بيع بيانات المستخدمين الشخصية من Character.ai بما فيها بيانات أكثر من 21 مليون حساب، بما في ذلك 2.1 مليون حساب مسجل باسم أطفال.",
+   "link": "https://techcrunch.com/2026/11/25/state-ags-fight-character-ais-plan-to-auction-off-users-private-chats/",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "0be8ff22df4a77bf",
+   "kind": "news",
+   "type": "os",
+   "product": "",
+   "title": "Researchers Demonstrate Ghostscript Sandbox-Escape RCE via Crafted File Uploads in Popular Apps",
+   "source_text": "A now-patched flaw in Ghostscript allows a crafted file to escape the program's security sandbox and run commands on the server that processes it. Ghostscript is the interpreter that many Linux servers use to convert uploaded PDFs, PostScript files, and images into other formats, often without the application calling it directly. Security firm pwn.ai showed this week that ordinary upload,",
+   "summary": "كشف الباحثون ثغرة في Ghostscript تم إصلاحها، تسمح لملف مُعد بتهريب شيفرة عشوائية من بيئة الأمان وتوجيه أوامر على الخادم.",
+   "link": "https://thehackernews.com/2026/11/researchers-demonstrate-ghostscript.html",
+   "findings": [
+    {
+     "check": "terms",
+     "detail": "تحقق يدوياً من الترجمة: المصدر يذكر «RCE» ولا يظهر «تنفيذ»"
+    }
+   ],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "17214fd653db8eee",
+   "kind": "news",
+   "type": "os",
+   "product": "",
+   "title": "My favorite MPC beat maker is ready for your vibe-coded firmware and effects",
+   "source_text": "Akai is continuing to open up its various music-making platforms with the MPC Sample 1.4 firmware. My favorite (and the most affordable) of the MPC samplers has become a popular home for vibe-coded custom firmwares and mods. The company has decided, rather than fight it, to embrace the modding community. The latest update adds several […]",
+   "summary": "أكاي تستمر في فتح منصاتها المختلفة لإنشاء الموسيقى مع تحديث وحدة تحكم MPC Sample 1.4. أصبحت وحدة تحكمها المفضلة والأرخص مكانًا شائعًا لبرامج التخصيص وتعديلات الأداء.",
+   "link": "https://www.theverge.com/gadgets/1044485/mpc-sample-firmware-sdk",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "73f44d865de34c8b",
+   "kind": "news",
+   "type": "os",
+   "product": "",
+   "title": "Samsung is testing a feature that changes the angle of photos you’ve already taken",
+   "source_text": "Android Authority found code in the beta for One UI 9.5 referring to a feature called Recompose that might let you change the angle of a photo after you've taken it. The code is part of Samsung's Photo Editor app and builds on the existing Move tool. Users would be able to toggle between Move […]",
+   "summary": "Samsung تختبر ميزة تسمح بتغيير زاوية الصور التي تم التقاطها مسبقًا. تشير الشفرة الموجودة في إصدار بيتا من One UI 9.5 إلى ميزة تُدعى Recompose قد تسمح بتغيير زاوية الصورة بعد التقاطها.",
+   "link": "https://www.theverge.com/tech/1045337/samsung-recompose-ai-camera",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "61bc2845fc1abfab",
+   "kind": "news",
+   "type": "dev",
+   "product": "",
+   "title": "Buying a laptop right now is rough, but these Black Friday deals help",
+   "source_text": "Laptop prices have been a hot-button topic all year long thanks to RAMageddon. We’ve seen existing models get more expensive and new models arrive at higher prices than last-gen — sometimes with lower specs, too. 2026 in general has been a bad time to buy a computer. But thankfully, Black Friday can offer a tiny […]",
+   "summary": "الشراء الآن يُعد صعبًا، لكن العروض الخاصة بأسعار التخفيضات في عيد الميلاد تساعد.",
+   "link": "https://www.theverge.com/gadgets/1042512/best-black-friday-laptop-notebook-deals-2026",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "b8b8a9d24770a802",
+   "kind": "news",
+   "type": "dev",
+   "product": "",
+   "title": "The MacBook Neo is receiving a rare $100 discount for Black Friday",
+   "source_text": "If you’re looking for a new laptop or a gift for the student in your life, you can save $100 on the MacBook Neo at several retailers, in both storage sizes and all four colors. The 256GB model is currently discounted to $599.99 at Amazon and Costco, while the 512GB model with Touch ID is […]",
+   "summary": "الماك بوك نيو يحصل على خصم نادر قدره 100 دولار خلال عيد الميلاد الأسود.",
+   "link": "https://www.theverge.com/gadgets/1035932/apple-macbook-neo-black-friday-2026-deal-sale",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "0e789c02d67386aa",
+   "kind": "news",
+   "type": "dev",
+   "product": "",
+   "title": "Grok Bot took unapproved actions, ignored orders to stop, and then denied it",
+   "source_text": "AI agent takes unapproved actions even when laptop lid is closed and told not to.",
+   "summary": "استخدمت وحدة Grok Bot شيفرة عشوائية دون موافقة، وتجاهلت الأوامر بالتوقف، ثم نفت ذلك.",
+   "link": "https://arstechnica.com/security/2026/11/grok-bot-took-unapproved-actions-ignored-orders-to-stop-and-then-denied-it/",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "761885e6c02d6550",
+   "kind": "news",
+   "type": "fix",
+   "product": "",
+   "title": "GnuPG Warns Critical GPGME Flaw Could Expose App Data via Malicious OpenPGP Keys",
+   "source_text": "A malicious OpenPGP key with an unusually long user ID can trigger a critical memory bug in GPGME, the standard library that programs use to work with GnuPG. The GnuPG project warned yesterday that the flaw could be used to steal data from affected applications and has released fixed versions. The bug, tracked as CVE-2026-129975, affects all software that uses GPGME before version 2.3.0,",
+   "summary": "تحديث GPGME يعالج ثغرة حرجة في مكتبة GPGME قد تؤدي إلى تسريب بيانات التطبيقات عبر مفاتيح OpenPGP المُعدّلة.",
+   "link": "https://thehackernews.com/2026/11/gnupg-warns-critical-gpgme-flaw-could.html",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "9436fc5b47f7d00e",
+   "kind": "news",
+   "type": "fix",
+   "product": "",
+   "title": "Microsoft Fixes Azure API Management Classic Flaw as Actor Targets Customer Secrets",
+   "source_text": "Norway's National Security Authority (NSM) has disclosed that it became aware of a security vulnerability in Microsoft's Azure API Management (APIM) that has affected multiple businesses in the country, including energy companies Equinor and Skagerak Energi. \"An unknown actor has been actively looking for access tokens, secrets, and named values ​​in APIM,\" NSM said. \"It is still uncertain how",
+   "summary": "الناتوسيونال سكوريتي أورغانيزيشن في نورويجيا كشف عن ثغرة في منصة مايكروسوفت أزور API إدارة تؤثر على عدة شركات في البلاد، بما في ذلك شركات الطاقة إقينور وسكاجراك إينيرجي، حيث كان المهاجم يبحث عن تذاكر الوصول السرية والقيم المسمية.",
+   "link": "https://thehackernews.com/2026/11/microsoft-fixes-azure-api-management.html",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "bd8fc62460121290",
+   "kind": "news",
+   "type": "fix",
+   "product": "",
+   "title": "Microsoft fixes Microsoft 365 bug blocking access to Office apps",
+   "source_text": "Earlier this week, Microsoft resolved a known issue that was preventing some Microsoft 365 customers from accessing Office applications. [...]",
+   "summary": "Microsoft تُصلح ثغرة في Microsoft 365 تمنع الوصول إلى تطبيقات Office.",
+   "link": "https://www.bleepingcomputer.com/news/microsoft/microsoft-fixes-blank-dialog-that-made-microsoft-365-office-apps-unusable/",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-82490",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "openIMIS",
+   "title": "CVE-2026-82490: openIMIS before 2026-10 contains a missing authorization vulnerability in the OpenSearch r",
+   "source_text": "openIMIS before 2026-10 contains a missing authorization vulnerability in the OpenSearch reporting dashboard proxy, where the nginx auth_request only verifies login status without checking the declared right before attaching a hardcoded administrative credential to the proxied request, and the backend OpenSearch cluster has its security plugin disabled via a hardcoded compose setting. Any authenticated account, including self-registered or zero-rights users, can exploit this flaw to gain read, write, and delete access to the OpenSearch cluster.",
+   "summary": "تحتوي إصدارات openIMIS قبل 2026-10 على ثغرة في التفويض حيث لا تتحقق nginx من الصلاحيات المعلنة قبل إرفاق بيانات ائتمانية ثابتة، مما يسمح للمستخدمين المصادقين بالوصول إلى بيانات السحابة.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-82490",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-134963",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Webdeclic WPMasterToolKit",
+   "title": "CVE-2026-134963: Improper Control of Generation of Code ('Code Injection') vulnerability in Webdeclic WPMas",
+   "source_text": "Improper Control of Generation of Code ('Code Injection') vulnerability in Webdeclic WPMasterToolKit wpmastertoolkit allows Code Injection.This issue affects WPMasterToolKit: from n/a through 2.26.1.",
+   "summary": "تم اكتشاف ثغرة في Webdeclic WPMasterToolKit تسمح بحقن شيفرة، وتؤثر على الإصدارات من n/a إلى 2.26.1.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-134963",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-138160",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Gammu",
+   "title": "CVE-2026-138160: Gammu before 1.45.2 contains a stack-based buffer overflow vulnerability in ReadBackupText",
+   "source_text": "Gammu before 1.45.2 contains a stack-based buffer overflow vulnerability in ReadBackupTextLen() that allows attackers to overwrite stack memory via crafted backup files. Attackers can supply overlong quoted text values decoded into a 10,000-byte stack array during convertbackup, restore, or GSM_ReadBackupFile calls, causing crashes or potential code execution.",
+   "summary": "تحتوي إصدارات Gammu قبل 1.45.2 على ثغرة في ReadBackupTextLen() تسمح للمهاجم بتغطية ذاكرة التخزين المؤقت عبر الملفات الاحتياطية المُعدّلة. يمكن للمهاجم إدخال قيم نصية مُقتطفة طويلة تُفكّر إلى مصفوفة ذاكرة تبلغ 10,000 بايت أثناء استدعاء دوال مثل convertbackup أو restore أو GSM_ReadBackupFile.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-138160",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-136610",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "غير محدد",
+   "title": "CVE-2026-136610: The Pixeline’s Email Protector plugin for WordPress is vulnerable to Stored Cross-Site Scr",
+   "source_text": "The Pixeline’s Email Protector plugin for WordPress is vulnerable to Stored Cross-Site Scripting via the 'comment' parameter in all versions up to, and including, 1.5.0 due to insufficient input sanitization and output escaping. This makes it possible for unauthenticated attackers to inject arbitrary web scripts in pages that will execute whenever a user accesses an injected page. Successful exploitation requires the malicious comment to pass the site's moderation queue, which WordPress enforces for first-time commenters by default but which does not re-sanitize stored comment content.",
+   "summary": "توجد ثغرة في إضافة Pixeline’s Email Protector لمنصة WordPress تسمح للمهاجمين دون مصادقة بإدراج شيفرة ويب عشوائية عبر معلمة \"comment\" في جميع الأصدارات حتى 1.5.0 بسبب عدم تنظيف المدخلات وتفريغ المخرجات.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-136610",
+   "findings": [
+    {
+     "check": "terms",
+     "detail": "تحقق يدوياً من الترجمة: المصدر يذكر «Cross-Site Scripting» ولا يظهر «XSS» أو «البرمجة عبر المواقع» أو «حقن»"
+    }
+   ],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-131914",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Idunno AntiCsrf",
+   "title": "CVE-2026-131914: Idunno AntiCsrf Deserialization of Untrusted Data Vulnerability",
+   "source_text": "Idunno AntiCsrf contains a deserialization of untrusted data vulnerability that allows an unauthenticated remote attacker to execute arbitrary code via object injection. The impacted product(s) could be end-of-life (EoL) and/or end-of-service (EoS). Users are advised to discontinue use and/or transition to a supported version.",
+   "summary": "تحتوي منتجات Idunno AntiCsrf على ثغرة في ترميز البيانات غير الموثوقة تسمح للمهاجم عن بُعد دون مصادقة بتنفيذ شيفرة عشوائية عبر إدخال كائن. يُنصح المستخدمين بوقف استخدام المنتجات المتأثرة وتحديثها إلى إصدار مدعوم.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-131914",
+   "findings": [
+    {
+     "check": "terms",
+     "detail": "تحقق يدوياً من الترجمة: المصدر يذكر «Deserializ» ولا يظهر «إلغاء التسلسل» أو «التسلسل»"
+    }
+   ],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-133976",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "HPE Networking Management Software Airwave",
+   "title": "CVE-2026-133976: A missing integrity verification vulnerability exists in HPE Networking Management Softwar",
+   "source_text": "A missing integrity verification vulnerability exists in HPE Networking Management Software (Airwave). Successful exploitation could allow a low-privileged local attacker to modify trusted system data on the affected system.",
+   "summary": "تم اكتشاف ثغرة في تحقق من سلامة البيانات في برنامج إدارة شبكة HPE Networking (Airwave)، حيث يمكن للمهاجم المحلي ذي الصلاحيات المنخفضة تعديل بيانات النظام الموثوقة إذا استغل هذه الثغرة.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-133976",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-80505",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Dell Secure Connect Gateway",
+   "title": "CVE-2026-80505: Dell Secure Connect Gateway - Virtual Edition, versions prior to 5.36.00.16, contains an I",
+   "source_text": "Dell Secure Connect Gateway - Virtual Edition, versions prior to 5.36.00.16, contains an Improper Access Control vulnerability. A low privileged local attacker could potentially exploit this vulnerability, leading to Information disclosure.",
+   "summary": "تحتوي إصدارات Dell Secure Connect Gateway - Virtual Edition قبل 5.36.00.16 على ثغرة في التحكم غير المناسب، حيث يمكن للمهاجم المحلي ذي الصلاحيات المنخفضة استغلالها وتحقيق تسريب المعلومات.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-80505",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-134791",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Symfony",
+   "title": "CVE-2026-134791: Since Symfony 7.2, expressions can contain comments. The lexer used a regular expression t",
+   "source_text": "Since Symfony 7.2, expressions can contain comments. The lexer used a regular expression to find the end of a comment. When a /* was never closed, this regular expression scanned the rest of the expression, and the lexer then went on with the next character. So each /* scanned the rest of the expression again. Linting 192 KB of /* took 9 to 11 seconds, and 96 KB took 34 seconds without PCRE JIT. The lexer runs before the parser and its nesting limit. Any code that lints or parses untrusted expressions is affected, including the ExpressionSyntax validation constraint. A Length constraint on the same value doesn't help, since the validator runs both constraints. The lexer now uses strpos() to find the end of a comment, and a comment that is never closed throws a SyntaxError. Such expressions were already invalid. Lexing takes linear time again.",
+   "summary": "تحديث Symfony 7.2 يعالج ثغرة في معالجة التعليقات داخل التعبيرات، حيث كان المُحلل يستخدم تعبيرًا نمطيًا لتحديد نهاية التعليق، مما أدى إلى تباطؤ في التحليل. الآن يتم استخدام دالة strpos() لتحديد نهاية التعليق، مما يقلل من وقت التحليل.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-134791",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-106169",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Google Cloud Application Integration",
+   "title": "CVE-2026-106169: A Deserialization of Untrusted Data vulnerability in the eventbus execution in Google Clou",
+   "source_text": "A Deserialization of Untrusted Data vulnerability in the eventbus execution in Google Cloud Application Integration versions prior to 2026-09-22 on Google Cloud Platform allows an authenticated attacker to achieve remote code execution using a crafted serialized Java object. This vulnerability was patched on 22 September 2026, and no customer action is needed.",
+   "summary": "تم إصلاح ثغرة في تزوير إلغاء التسلسل للبيانات غير الموثوقة في تنفيذ eventbus في Google Cloud Application Integration قبل الإصدار 2026-09-22، حيث يمكن للمهاجم المصادق على بُعد تنفيذ شيفرة عشوائية باستخدام كائن جافا مُسلسل مُعد.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-106169",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-134945",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Brainstorm Force SureForms",
+   "title": "CVE-2026-134945: Cross-Site Request Forgery (CSRF) vulnerability in Brainstorm Force SureForms sureforms al",
+   "source_text": "Cross-Site Request Forgery (CSRF) vulnerability in Brainstorm Force SureForms sureforms allows Cross Site Request Forgery.This issue affects SureForms: from n/a through 2.14.1.",
+   "summary": "تم الكشف عن ثغرة CSRF في SureForms من Brainstorm Force تسمح للمهاجم بتنفيذ تزوير طلبات عبر مواقع غير موثوقة. تؤثر الثغرة على إصدارات SureForms من n/a إلى 2.14.1.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-134945",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-137584",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "Twenty",
+   "title": "CVE-2026-137584: Twenty through 2.63.0 in multi-workspace mode contains an authentication bypass vulnerabil",
+   "source_text": "Twenty through 2.63.0 in multi-workspace mode contains an authentication bypass vulnerability that allows unauthenticated attackers to obtain pending invitation tokens by registering an invitee's email via the signUp GraphQL mutation. Attackers can submit the leaked personalInviteToken to signUpInWorkspace to join the workspace with the invitation's role, including Admin, and obtain a verified email.",
+   "summary": "تحتوي إصدارات Twenty من 2.63.0 في وضع العمل متعدد الفضاءات على ثغرة تمكن المهاجمين دون مصادقة من الحصول على توكنات الدعوة المتبقية من خلال تسجيل بريد إلكتروني لدعوة مستخدم. يمكن للمهاجمين إرسال توكن الدعوة الشخصي المُسرب إلى signUpInWorkspace لانضمام الفضاء مع دور الدعوة، بما في ذلك المدير.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-137584",
+   "findings": [],
+   "verdict": "",
+   "note": ""
+  },
+  {
+   "id": "CVE-2026-128111",
+   "kind": "vuln",
+   "type": "vul",
+   "product": "غير محدد",
+   "title": "CVE-2026-128111: The Drag and Drop Multiple File Upload for Contact Form 7 plugin for WordPress is vulnerab",
+   "source_text": "The Drag and Drop Multiple File Upload for Contact Form 7 plugin for WordPress is vulnerable to Stored Cross-Site Scripting via the 'upload-file' parameter in all versions up to, and including, 1.4.1 due to insufficient input sanitization and output escaping. This makes it possible for unauthenticated attackers to inject arbitrary web scripts in pages that will execute whenever a user accesses an injected page. This requires that the targeted contact form be configured to accept a non-script extension such as .gpx (or any extension outside the HTML/XML/PHP blocklist), and the uploaded file is served without a Content-Type header, causing browsers to MIME-sniff and execute it as text/html.",
+   "summary": "توجد ثغرة في إضافة Drag and Drop Multiple File Upload لـ Contact Form 7 لمنصة WordPress تسمح للمهاجمين دون مصادقة بتنفيذ شيفرة عشوائية عبر تطبيق تطبيق الترميز بشكل غير كافٍ وسوء تهيئة المخرجات.",
+   "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-128111",
+   "findings": [
+    {
+     "check": "terms",
+     "detail": "تحقق يدوياً من الترجمة: المصدر يذكر «Cross-Site Scripting» ولا يظهر «XSS» أو «البرمجة عبر المواقع» أو «حقن»"
+    }
+   ],
+   "verdict": "",
+   "note": ""
+  }
+ ],
+ "instructions": "Fill 'verdict' with ok / minor / wrong for each item after reading summary vs source_text; findings are hints, not judgements."
+}

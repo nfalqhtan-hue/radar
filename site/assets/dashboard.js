@@ -175,6 +175,26 @@
     one("sum-v", (S.summaries || {}).vuln); one("sum-n", (S.summaries || {}).news);
   }
 
+  // [UX] source health table (from stats.json "health"); errors were made safe by the pipeline
+  function renderSources() {
+    var H = S.health, body = $("src-rows"); if (!H || typeof H !== "object" || !Object.keys(H).length) return;
+    body.textContent = "";
+    var ST = { ok: [L("يعمل", "Working"), "good"], partial: [L("يعمل جزئياً", "Partly working"), "warn"], fail: [L("مشكلة مؤقتة", "Temporary problem"), "bad"] };
+    Object.keys(R.SRC_NAMES).forEach(function (k) {
+      var h = H[k]; if (!h) return;
+      var tr = el("tr"); tr.appendChild(el("th", null, R.SRC_NAMES[k])).scope = "row";
+      var s = ST[h.state] || ST.ok, td = el("td"); td.appendChild(el("span", "st st-" + s[1], s[0]));
+      var why = h.state === "fail" ? h.error : h.state === "partial" && Array.isArray(h.partial) ? h.partial.join(" | ") : "";
+      if (why) { var sm = el("small", "src-err", String(why).slice(0, 160)); sm.setAttribute("dir", "ltr"); td.appendChild(sm); }
+      tr.appendChild(td);
+      function when(x) { var t = Date.parse(x); return t ? R.ago(t) : "—"; }
+      tr.appendChild(el("td", null, when(h.last_ok))); tr.appendChild(el("td", null, when(h.last_try)));
+      tr.appendChild(el("td", "num", typeof h.items === "number" ? nf.format(h.items) : "—"));
+      tr.appendChild(el("td", "num", nf.format(h.fails_24h | 0)));
+      body.appendChild(tr);
+    });
+    $("src-card").hidden = !body.children.length;
+  }
   document.querySelectorAll(".seg button").forEach(function (b) { b.onclick = function () { range = b.dataset.range; renderTime(); }; });
   var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { $("tip").classList.remove("show"); }, 100); });
 
@@ -183,9 +203,9 @@
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (d) {
       if (!d || !d.vulns || !Array.isArray(d.hourly)) throw new Error("bad-format");
-      S = d; R.status("ok", Date.parse(d.generated_at) || Date.now());
+      S = d; R.status("ok", Date.parse(d.generated_at) || Date.now(), d.health);
       $("dash").hidden = false;
-      renderKpis(); renderSev(); renderTime(); renderSystems(); renderNews(); renderSums(); renderUpdates();
+      renderKpis(); renderSev(); renderTime(); renderSystems(); renderNews(); renderSums(); renderUpdates(); renderSources();
     })
     .catch(function (err) { R.status("error"); R.errorNotice($("state"), err, function () { location.reload(); }); });
 })();

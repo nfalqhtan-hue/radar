@@ -182,6 +182,7 @@
     var acts = el("span", "item-links");
     if (it.type === "vul") { var dl = el("a", null, L("التفاصيل وحالة الإصلاح", "Details and fix status")); dl.href = "#v=" + encodeURIComponent(it.id); dl.onclick = function (e) { e.preventDefault(); R.openDetail(it); }; acts.appendChild(dl); }
     if (url) acts.appendChild(R.link(el("a", null, it.type === "vul" ? L("المصدر الرسمي (NVD)", "Official source (NVD)") : it.type === "upd" ? L("نشرة الشركة", "Vendor bulletin") : L("اقرأ الخبر من مصدره", "Read it at the source")), url));
+    if (it.linkBad && url) { var lb = el("span", "link-bad", L("الرابط الأصلي لا يعمل حالياً", "The original link is not working now")); lb.title = L("آخر فحص يومي للرابط أعاد «غير موجود» (404/410)", "The last daily link check got “not found” (404/410)"); acts.appendChild(lb); }
     foot.appendChild(acts);
     art.appendChild(foot);
     return art;
