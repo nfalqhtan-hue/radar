@@ -132,9 +132,11 @@ def fit(head, body, tail):
     if weight(full(body)) <= LIMIT: return full(body)
     room = LIMIT - weight(full("")) - 1
     cut = body[:max(0, room)]
-    for sep in (".", "،", " "):
+    # cut at a sentence end first (". " so a version like "9.5" is never split), then a comma, then a word
+    for sep in (". ", "، ", " "):
         k = cut.rfind(sep)
-        if k > room * 0.6: cut = cut[:k]; break
+        if k > room * 0.4:
+            return full(cut[:k + 1]) if sep == ". " else full(cut[:k].rstrip(" ،.") + "…")
     return full(cut.rstrip(" ،.") + "…")
 
 def cve_of(v): return v["title"].split(":")[0].strip()
@@ -181,7 +183,7 @@ def build_card(kind, it, day, path):
     else:
         s = it["summary"]; s = s if len(s) <= 230 else s[:230].rsplit(" ", 1)[0] + "…"
         title = html.escape(s)
-        meta = "ملخص آلي بالعربية، والخبر الأصلي من " + L(SRC.get(it.get("source"), it.get("source") or ""))
+        meta = ("صياغة رادار التقنية" if it.get("by_hand") else "ملخص آلي بالعربية") + "، والخبر الأصلي من " + L(SRC.get(it.get("source"), it.get("source") or ""))
         k, color = ("خبر أمني", "#FF9F4D") if kind == "sec" else ("خبر تقني", "#D7AE6E")
         size, foot = (40 if len(s) < 140 else 34), "الثغرات والتحديثات وأخبار التقنية بالعربي"
     page = (CARD.replace("{day}", html.escape(day)).replace("{kind}", k).replace("{color}", color).replace("{size}", str(size))
@@ -204,13 +206,20 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--check", action="store_true"); g.add_argument("--draft", action="store_true"); g.add_argument("--post", action="store_true")
     ap.add_argument("--kind", choices=KINDS, help="draft a specific kind (for testing)")
+    ap.add_argument("--id", help="post or draft this item (a manual pick; skips the once-a-day check, e.g. to replace a deleted post)")
+    ap.add_argument("--body", help="with --id: the summary text to use instead of the stored one")
     a = ap.parse_args()
     if a.check: check(); return
     os.makedirs(OUT, exist_ok=True)
     now = datetime.now(RIYADH); today = now.date()
-    if a.post and posted_today(today):
+    if a.post and not a.id and posted_today(today):
         print("already posted today"); return
-    if a.kind and a.draft:
+    if a.id:
+        items, _ = load_data(); it = next((i for i in items if i["id"] == a.id), None)
+        if not it: print("no such item:", a.id); sys.exit(1)
+        kind = "vul" if it["type"] == "vul" else "sec" if it["type"] == "sec" else "tech"
+        if a.body: it = dict(it, summary=a.body, sum_src="llm", by_hand=True)   # hand-written wording for a manual pick (must stay faithful to the source)
+    elif a.kind and a.draft:
         items, gen = load_data(); c = candidates(a.kind, items, gen, posted_ids())
         kind, it = a.kind, (c[0] if c else None)
     else:
