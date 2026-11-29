@@ -367,3 +367,6 @@ body.searching .today, body.searching .explore { display: none; }
 .learn-hits a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; }
 .learn-hits a:hover { border-color: var(--accent); color: var(--accent); }
 .learn-hits .lh-lesson { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+/* [QA] source links under each card: at least 24px tall (WCAG 2.2 target size), 36px on touch screens */
+.item-links a { display: inline-flex; align-items: center; min-height: 28px; }
+@media (pointer: coarse) { .item-links a { min-height: 36px; } }

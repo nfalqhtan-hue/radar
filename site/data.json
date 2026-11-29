@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T21:08:41+00:00",
+ "generated_at": "2026-11-29T21:09:09+00:00",
  "health": {
   "kev": {
    "state": "ok",
@@ -5516,7 +5516,7 @@
    "id": "CVE-2026-137952",
    "type": "vul",
    "title": "CVE-2026-137952: svglib before 2.5.0 contains a denial of service vulnerability in SvgRenderer.renderNode()",
-   "summary": "تحتوي svglib قبل الإصدار 2.5.0 على ثغرة تؤدي إلى انقطاع الخدمة في SvgRenderer.renderNode() حيث تقوم بتجنيد الروابط الداخلية دون حدود توسيع أو اكتشاف الحلقات. يمكن للمهاجم تقديم سوشي جرافيك مُعدّل إلى svg2rlg() مع مجموعات متشابكة تشير إلى بعضها مرتين أو صور تشير إلى نفسها لاستهلاك الموارد بشكل أساسي أو تسبب أخطاء تكرار.",
+   "summary": "",
    "severity": "high",
    "score": 7.5,
    "kev": false,
@@ -5524,7 +5524,7 @@
    "source": "NVD",
    "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-137952",
    "date": "2026-11-27T16:18:07+00:00",
-   "sum_src": "llm",
+   "sum_src": "pending",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
    "risk_level": "low",

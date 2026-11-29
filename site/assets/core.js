@@ -50,6 +50,10 @@
   // روابط المصادر تمر على هذا الفحص: http/https فقط (يمنع javascript: وغيرها)
   R.safeUrl = function (u) { try { var x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } };
   R.link = function (a, url) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; };
+  // [QA] The browser's own page-change animation (@view-transition) rejects its promises when another navigation
+  // interrupts it; nothing needs handling, so the rejections are absorbed instead of logged as uncaught errors.
+  function quietVT(e) { var t = e && e.viewTransition; if (t) [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); }
+  window.addEventListener("pagereveal", quietVT); window.addEventListener("pageswap", quietVT);
   // [UX] Share a link: the system share sheet where there is one (phones), otherwise copy it; the button says what happened
   R.share = function (url, title, btn) {
     var orig = btn && btn.textContent;

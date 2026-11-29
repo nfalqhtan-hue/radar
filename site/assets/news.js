@@ -70,7 +70,7 @@
     }
     var lastDay = null, frag = document.createDocumentFragment();
     list.slice(0, st.shown).forEach(function (it) {
-      var d = R.dayLabel(it.t); if (d !== lastDay) { frag.appendChild(el("h3", "day", d)); lastDay = d; }
+      var d = R.dayLabel(it.t); if (d !== lastDay) { frag.appendChild(el("h2", "day", d)); lastDay = d; }
       frag.appendChild(card(it));
     });
     feed.appendChild(frag);

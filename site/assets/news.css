@@ -33,3 +33,6 @@
 .more { display: block; margin: 22px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 9px 22px; cursor: pointer; min-height: 44px; }
 .skel-row { padding: 16px 0; display: grid; gap: 8px; }
 @media (max-width: 520px) { .n-top time { margin-inline-start: 0; } .n-card { padding: 12px; } }
+/* [QA] tap targets */
+.n-foot a { display: inline-flex; align-items: center; min-height: 28px; }
+@media (pointer: coarse) { .n-foot a { min-height: 36px; } }
