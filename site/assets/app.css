@@ -215,6 +215,30 @@ p.d-en { background: color-mix(in srgb, var(--text) 4%, transparent); border-rad
 .save-btn[aria-pressed="true"] svg path { fill: currentColor; }
 @media (max-width: 600px) { .d-st-grid { grid-template-columns: minmax(0, 1fr); } }
 
+/* ===== [UX] Floating sections button (draggable) ===== */
+.fab-wrap { position: fixed; z-index: 20; width: 52px; height: 52px; }
+.fab { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; border: 1px solid #2A4170; background: var(--navy); color: var(--brass);
+  box-shadow: 0 8px 22px rgba(6, 12, 26, .35); cursor: grab; touch-action: none; transition: transform .15s var(--ease), border-color .15s; }
+.fab svg rect { fill: currentColor; }
+.fab:hover { border-color: var(--brass); }
+.fab-wrap.open .fab { transform: rotate(45deg); }
+.fab-wrap.dragging .fab { cursor: grabbing; transform: scale(1.06); }
+.fab-menu { position: absolute; bottom: 62px; inset-inline-start: 0; width: 230px; max-height: min(70vh, 460px); overflow: auto; padding: 6px; border-radius: 12px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: 0 14px 36px rgba(6, 12, 26, .3); animation: fab-in .16s var(--ease); }
+.fab-wrap:not(.up) .fab-menu { bottom: auto; top: 62px; }
+.fab-wrap.left .fab-menu { inset-inline-start: auto; inset-inline-end: 0; }
+:root[dir="ltr"] .fab-wrap.left .fab-menu { inset-inline-start: auto; inset-inline-end: 0; }
+.fab-wrap:not(.left) .fab-menu { left: 0; right: auto; }
+.fab-wrap.left .fab-menu { right: 0; left: auto; }
+.fab-h { margin: 4px 10px 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.fab-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 42px; padding: 6px 10px; border-radius: 8px; text-decoration: none; font-size: 15px; }
+.fab-item:hover, .fab-item:focus-visible { background: var(--hover); }
+.fab-item[aria-current="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
+.fab-item .n { color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+@keyframes fab-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@media print { .fab-wrap { display: none !important; } }
+.r-intro-on .fab-wrap { display: none; }
+
 /* ===== [UX] Intro (once per session) ===== */
 .r-intro-on body { overflow: hidden; }
 .r-intro { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 16px;

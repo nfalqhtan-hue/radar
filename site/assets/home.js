@@ -17,7 +17,16 @@
   function pick(list, k) { return list.filter(function (x) { return x[0] === k; })[0]; }
 
   var all = [], byId = {}, det = null, genAt = null, lastVisit = null, topIds = {};
-  var st = { type: "", sev: "", risk: "", stat: "", my: "", q: "", since: "", sort: "new", newOnly: false, shown: PAGE };
+  var st = { type: "", sev: "", risk: "", stat: "", my: "", q: "", since: "", sort: "new", newOnly: false, all: false, shown: PAGE };
+  // [UX] Focused view (default): a vulnerability is listed when it is known exploited, or scored with a known fix, or
+  // scored critical / high. Unscored ones and medium / low ones with no known fix are hidden from the list (not deleted:
+  // one click shows them, a CVE search always finds them, and the key figures still count everything).
+  function worth(it) {
+    if (it.type !== "vul" || it.kev) return true;
+    if (it.severity === "unknown" || it.score == null) return false;
+    return it.fix !== "unknown" || it.severity === "critical" || it.severity === "high";
+  }
+  function cveSearch() { return /^\s*cve-\d{4}-\d{3,}/i.test(st.q); }
   var FIRST_VISIT_H = 6;   // في أول زيارة لا يوجد «منذ آخر زيارة»، فيُعد جديداً ما وصل في آخر 6 ساعات
   function baseline() { return lastVisit || (genAt - FIRST_VISIT_H * 36e5); }
   function isNew(it) { return it.t > baseline(); }
@@ -51,6 +60,7 @@
     st.since = RANGES.some(function (r) { return r[0] && r[0] === p.get("d"); }) ? p.get("d") : "";
     st.sort = SORTS[p.get("sort")] ? p.get("sort") : "new";
     st.newOnly = p.get("new") === "1";
+    st.all = p.get("all") === "1";
     $("q").value = st.q;
   }
   function writeHash() {
@@ -64,6 +74,7 @@
     if (st.since) p.set("d", st.since);
     if (st.sort !== "new") p.set("sort", st.sort);
     if (st.newOnly) p.set("new", "1");
+    if (st.all) p.set("all", "1");
     var v = R.hashParams().get("v"); if (v) p.set("v", v);   // نافذة تفاصيل مفتوحة تبقى في الرابط
     R.setHash(p);
   }
@@ -107,6 +118,7 @@
 
   // ---------- التصفية والترتيب
   function match(it, skip, tq) {
+    if (skip !== "focus" && !st.all && !cveSearch() && !worth(it)) return false;
     if (skip !== "new" && st.newOnly && !isNew(it)) return false;
     if (skip !== "type" && st.type && it.type !== st.type) return false;
     if (skip !== "sev" && st.sev && sevOf(it) !== st.sev) return false;
@@ -195,13 +207,10 @@
     b.onclick = onclick; box.appendChild(b);
   }
   function renderSide() {
-    var box = $("types"); box.textContent = "";
-    var base = filtered("type"), cnt = {};
+    // type counts for the floating sections menu (same filters as the list, except the type itself)
+    var base = filtered("type"), cnt = { "": base.length };
     base.forEach(function (it) { cnt[it.type] = (cnt[it.type] || 0) + 1; });
-    chip(box, !st.type, L("الكل", "All"), base.length, function () { st.type = ""; update(); });
-    R.TYPE_ORDER.filter(function (t) { return cnt[t] || st.type === t; }).forEach(function (t) {
-      chip(box, st.type === t, TYPES[t], cnt[t] || 0, function () { st.type = t; if (t !== "vul") { st.sev = ""; st.risk = ""; st.stat = ""; } update(); });
-    });
+    R.typeCounts = cnt; R.currentType = st.type;
 
     var db = $("dates"); db.textContent = "";
     var dbase = filtered("date");
@@ -254,7 +263,7 @@
     });
     $("risk-box").hidden = !rv.length && !st.risk;
     $("clear-wrap").hidden = !filtering();
-    var n = (st.type ? 1 : 0) + (st.sev ? 1 : 0) + (st.risk ? 1 : 0) + (st.stat ? 1 : 0) + (st.my ? 1 : 0) + (st.since ? 1 : 0) + (st.newOnly ? 1 : 0);
+    var n = (st.sev ? 1 : 0) + (st.risk ? 1 : 0) + (st.stat ? 1 : 0) + (st.my ? 1 : 0) + (st.since ? 1 : 0) + (st.newOnly ? 1 : 0);
     $("filters-on").textContent = n ? (R.en ? n + " active" : n === 1 ? "تصفية واحدة فعّالة" : n === 2 ? "تصفيتان فعّالتان" : nf.format(n) + " تصفيات فعّالة") : "";
   }
 
@@ -285,6 +294,19 @@
       feed.appendChild(e);
     }
     renderNewSwitch();
+    var fl = $("focus-line"), hid = all.filter(function (it) { return !worth(it) && match(it, "focus"); }).length;
+    fl.textContent = "";
+    if (cveSearch()) fl.hidden = true;
+    else if (!st.all && hid) {
+      fl.hidden = false;
+      fl.appendChild(document.createTextNode(R.en ? hid + " low-value vulnerabilities are hidden (not scored yet, or medium / low with no known fix). "
+        : "أخفينا " + R.count(hid, "ثغرة واحدة", "ثغرتين", "ثغرات", "ثغرة") + " قليلة الفائدة الآن (غير مقيّمة، أو متوسطة ومنخفضة بلا إصلاح معروف). "));
+      var sb = el("button", "link-btn", L("اعرضها", "Show them")); sb.type = "button"; sb.onclick = function () { st.all = true; update(); }; fl.appendChild(sb);
+    } else if (st.all) {
+      fl.hidden = false;
+      fl.appendChild(document.createTextNode(L("تعرض كل الثغرات، ومنها غير المقيّمة. ", "Showing every vulnerability, unscored ones included. ")));
+      var hb = el("button", "link-btn", L("ارجع للعرض المركّز", "Back to the focused view")); hb.type = "button"; hb.onclick = function () { st.all = false; update(); }; fl.appendChild(hb);
+    } else fl.hidden = true;
     var lastDay = null, frag = document.createDocumentFragment();
     list.slice(0, st.shown).forEach(function (it) {
       if (st.sort !== "imp" && st.sort !== "risk") { var d = R.dayLabel(it.t); if (d !== lastDay) { frag.appendChild(el("h3", "day", d)); lastDay = d; } }
@@ -315,11 +337,16 @@
     renderSide(); renderFeed(); writeHash();
   }
   function clearAll() { st.type = ""; st.sev = ""; st.risk = ""; st.stat = ""; st.my = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; update(); }
+  // [UX] the floating sections button calls this on the home page (elsewhere it links to index.html#type=...)
+  R.onPickType = function (t) {
+    st.type = TYPES[t] ? t : ""; if (st.type !== "vul") { st.sev = ""; st.risk = ""; st.stat = ""; }
+    st.q = ""; $("q").value = ""; update(); scrollTo($("main"));
+  };
 
   // ---------- الانتقال إلى عنصر (من الرادار)
   function focusItem(id) {
     var it = byId[id]; if (!it) return;
-    if (!match(it)) { st.type = ""; st.sev = ""; st.risk = ""; st.stat = ""; st.my = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; }
+    if (!match(it)) { st.all = true; st.type = ""; st.sev = ""; st.risk = ""; st.stat = ""; st.my = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; }
     var idx = sorted(filtered()).indexOf(it);
     if (idx >= st.shown) st.shown = Math.ceil((idx + 1) / PAGE) * PAGE;
     update(true);
@@ -637,7 +664,7 @@
     if (R.en || st.q) loadDet();
     // إذا فُتحت الصفحة برابط عنصر (#i-...) ننتقل إليه
     if (location.hash.indexOf("#i-") === 0) focusItem(decodeURIComponent(location.hash.slice(3)));
-    else R.openFromHash(byId);   // رابط مشارَك لثغرة (#v=CVE-...)
+    else if (!R.openFromHash(byId) && R.hashParams().get("type")) setTimeout(function () { $("main").scrollIntoView({ block: "start" }); }, 0);   // arrived from the sections button
   }).catch(function (err) {
     $("now").textContent = ""; $("lede").textContent = L("تعذّر تحميل آخر البيانات.", "Could not load the latest data.");
     $("updated").textContent = L("تعذّر قراءة وقت آخر تحديث.", "Could not read the last update time.");

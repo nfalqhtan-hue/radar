@@ -741,6 +741,85 @@
     window.addEventListener("pageshow", function () { document.documentElement.classList.remove("r-leaving"); });
   })();
 
+  // ---------- [UX] Floating "sections" button, on every page. Drag it anywhere (the spot is remembered in this browser);
+  // a tap opens a small menu of the content types. Picking one shows that type on the home page and closes the menu;
+  // the button stays. On the home page the list is filtered in place, elsewhere it goes to index.html#type=...
+  (function sectionsFab() {
+    if (document.documentElement.hasAttribute("data-nofab")) return;
+    var home = (document.querySelector(".brand") || {}).href || "index.html";
+    home = home.replace(/[#?].*$/, "");
+    var wrap = R.el("div", "fab-wrap");
+    var btn = R.el("button", "fab"); btn.type = "button";
+    btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", L("الأقسام: اختر نوع المحتوى (يمكن سحب الزر)", "Sections: pick a content type (you can drag this button)"));
+    var ic = btn.appendChild(R.svg("svg", { width: 22, height: 22, viewBox: "0 0 24 24", "aria-hidden": "true" }));
+    [["4", "4"], ["14", "4"], ["4", "14"], ["14", "14"]].forEach(function (p) { ic.appendChild(R.svg("rect", { x: p[0], y: p[1], width: 6, height: 6, rx: 1.6 })); });
+    var menu = R.el("div", "fab-menu"); menu.hidden = true; menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", L("الأقسام", "Sections"));
+    wrap.appendChild(menu); wrap.appendChild(btn);
+    function items() {
+      menu.textContent = "";
+      menu.appendChild(R.el("p", "fab-h", L("اعرض", "Show")));
+      [""].concat(R.TYPE_ORDER).forEach(function (t) {
+        var n = R.typeCounts ? R.typeCounts[t] || 0 : null;
+        if (R.typeCounts && t && !n) return;            // on the home page, hide types with nothing to show now
+        var a = R.el("a", "fab-item"); a.setAttribute("role", "menuitem");
+        a.href = home + (t ? "#type=" + t : "#main");
+        if (R.currentType != null && R.currentType === t) a.setAttribute("aria-current", "true");
+        a.appendChild(R.el("span", null, t ? R.TYPES[t] : L("الكل", "Everything")));
+        if (n != null) a.appendChild(R.el("span", "n", R.nf.format(n)));
+        a.onclick = function (e) {
+          close(false);
+          if (R.onPickType) { e.preventDefault(); R.onPickType(t); }
+        };
+        menu.appendChild(a);
+      });
+    }
+    function open() { items(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); wrap.classList.add("open"); place(); var f = menu.querySelector("a"); if (f) f.focus({ preventScroll: true }); }
+    function close(focus) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); wrap.classList.remove("open"); if (focus) btn.focus({ preventScroll: true }); }
+    // position: saved as fractions of the viewport so it survives resizing; default bottom corner on the reading-start side
+    var pos = null;
+    try { pos = JSON.parse(R.store("radar-fab") || "null"); } catch (e) {}
+    function place() {
+      var w = innerWidth, h = innerHeight, s = 52, m = 10;
+      var x = pos ? pos.x * w : (R.en ? m + 8 : w - s - m - 8), y = pos ? pos.y * h : h - s - 90;
+      x = Math.min(Math.max(x, m), w - s - m); y = Math.min(Math.max(y, m), h - s - m);
+      wrap.style.left = x + "px"; wrap.style.top = y + "px";
+      // open the menu toward the roomier side
+      wrap.classList.toggle("up", y > h / 2); wrap.classList.toggle("left", x > w / 2);
+    }
+    var drag = null;
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: wrap.offsetLeft, oy: wrap.offsetTop, moved: false };
+      btn.setPointerCapture(e.pointerId);
+    });
+    btn.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+      if (!drag.moved) { drag.moved = true; close(false); wrap.classList.add("dragging"); }
+      pos = { x: (drag.ox + dx) / innerWidth, y: (drag.oy + dy) / innerHeight }; place();
+    });
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var moved = drag.moved; drag = null; wrap.classList.remove("dragging");
+      if (moved) { R.store("radar-fab", JSON.stringify(pos)); btn.dataset.justDragged = "1"; setTimeout(function () { delete btn.dataset.justDragged; }, 0); }
+    }
+    btn.addEventListener("pointerup", endDrag); btn.addEventListener("pointercancel", endDrag);
+    btn.addEventListener("click", function () { if (btn.dataset.justDragged) return; if (menu.hidden) open(); else close(true); });
+    // keyboard: arrows move the button (Shift for bigger steps), Esc closes the menu
+    btn.addEventListener("keydown", function (e) {
+      var k = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (!k) return;
+      e.preventDefault(); var st = e.shiftKey ? 60 : 16;
+      pos = { x: (wrap.offsetLeft + k[0] * st) / innerWidth, y: (wrap.offsetTop + k[1] * st) / innerHeight }; place(); R.store("radar-fab", JSON.stringify(pos));
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) close(true); });
+    document.addEventListener("pointerdown", function (e) { if (!menu.hidden && !wrap.contains(e.target)) close(false); });
+    window.addEventListener("resize", place);
+    document.body.appendChild(wrap); place();
+  })();
+
   // ---------- [UX] Intro: radar rings, one sweep, a few blips, the name and the motto. About 2 seconds, once per browser
   // session, never with reduced motion or on a shared link to a vulnerability. Pure SVG + CSS; data keeps loading underneath.
   (function intro() {
