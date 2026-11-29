@@ -312,7 +312,7 @@
     close.onclick = closeDlg;
     var h = R.el("h2", "d-id"); h.id = "d-title"; h.appendChild(R.el("bdi", null, id)); head.appendChild(h);
     var tags = R.el("div", "d-tags");
-    tags.appendChild(R.el("span", "pill", L("الخطورة: ", "Severity: ") + R.SEV[sv]));
+    var sevP = tags.appendChild(R.el("span", "pill", L("الخطورة: ", "Severity: ") + R.SEV[sv])); sevP.dataset.sev = sv;
     tags.appendChild(R.statusPill("expl", it, true));
     tags.appendChild(R.statusPill("fix", it, true));
     head.appendChild(tags); head.appendChild(close);

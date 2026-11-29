@@ -84,3 +84,4 @@
   .a-table td.c-fix { order: 2; }
   .a-fix { align-items: flex-start; flex-direction: column; }
 }
+.a-table .c-sys { min-width: 150px; }

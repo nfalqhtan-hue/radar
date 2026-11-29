@@ -133,7 +133,7 @@
   // ---------- بطاقة عنصر في الخلاصة: الأساسيات فقط، والتفاصيل في النافذة أو المصدر
   function sevPill(it) {
     var sv = sevOf(it), p = el("span", "pill", SEV[sv] + (it.score != null ? " " + Number(it.score).toFixed(1) : ""));
-    p.style.setProperty("--c", "var(--s-" + sv + ")"); p.title = L("خطورة CVSS من NVD", "CVSS severity from NVD");
+    p.style.setProperty("--c", "var(--s-" + sv + ")"); p.dataset.sev = sv; p.title = L("خطورة CVSS من NVD", "CVSS severity from NVD");
     return p;
   }
   function item(it) {

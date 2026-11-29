@@ -93,7 +93,7 @@
     }
     cell("c-sys", L("المنتج", "Product"), el("bdi", it.system && it.system !== R.UNSPEC ? null : "muted", R.sysName(it.system)));
     var scw = el("span", "c-sc"); scw.appendChild(el("b", null, it.score != null ? Number(it.score).toFixed(1) : "—"));
-    var sp = el("span", "pill", R.SEV[sv]); sp.style.setProperty("--c", "var(--s-" + sv + ")"); scw.appendChild(sp);
+    var sp = el("span", "pill", R.SEV[sv]); sp.style.setProperty("--c", "var(--s-" + sv + ")"); sp.dataset.sev = sv; scw.appendChild(sp);
     cell("c-score", L("CVSS والخطورة", "CVSS and severity"), scw);
     cell("c-risk", L("درجة الخطر", "Risk"), R.riskBadge(it));
     cell("c-kev", L("الاستغلال", "Exploitation"), R.statusPill("expl", it, true));
