@@ -369,28 +369,32 @@
     var kev = c.filter(function (it) { return it.kev; }).length;
     var lede = $("lede"); lede.textContent = "";
     if (c.length) {
-      lede.appendChild(document.createTextNode(L("ابدأ من هنا: ", "Start here: ")));
+      lede.appendChild(document.createTextNode(L("مرتبة: ", "Ordered: ")));
       lede.appendChild(el("strong", null, kev ? L("ما ثبت استغلاله أولاً", "known exploited first") : L("الأعلى خطراً أولاً", "highest risk first")));
-      lede.appendChild(document.createTextNode(L("، ثم الأعلى في درجة الخطر. الاستغلال والإصلاح ظاهران على كل بطاقة.", ", then by risk score. Exploitation and fix status are on every card.")));
+      lede.appendChild(document.createTextNode(L("، ثم درجة الخطر. اضغط أي بطاقة للتفاصيل والحل.", ", then risk score. Open any card for details and the fix.")));
     } else lede.textContent = L("لا شيء عاجل الآن: لا ثغرات حرجة ولا مستغلة في بيانات الرادار. آخر الأخبار في الأسفل.", "Nothing urgent right now: no critical or exploited vulnerabilities in the radar's data. The latest news is below.");
     var ol = $("now"); ol.textContent = ""; topIds = {};
     if (!c.length) { var q = el("li", "now-empty"); q.appendChild(el("b", null, L("الوضع هادئ", "All quiet"))); q.appendChild(el("span", null, L("سنعرض هنا أي ثغرة حرجة أو مستغلة فور رصدها.", "Any critical or exploited vulnerability will show here as soon as it is detected."))); ol.appendChild(q); }
     c.slice(0, NOW_N).forEach(function (it) {
       topIds[it.id] = true;
       var sv = sevOf(it), cv = R.splitCve(it);
-      var li = el("li"), card = el("article", "ncard"); card.style.setProperty("--c", "var(--s-" + sv + ")");
+      var li = el("li"), card = el("article", "ncard" + (it.kev ? " is-kev" : "")); card.style.setProperty("--c", "var(--s-" + sv + ")");
+      var sc = el("div", "ncard-score");
+      // no CVSS yet: an exploited one says so instead of a bare question mark
+      sc.appendChild(el("b", "num", it.score != null ? Number(it.score).toFixed(1) : it.kev ? "!" : "—"));
+      sc.appendChild(el("span", null, it.score != null ? "CVSS" : it.kev ? L("مستغلة", "Exploited") : L("غير مقيّمة", "Not scored")));
+      card.appendChild(sc);
+      var body = el("div", "ncard-body");
       var hd = el("div", "ncard-top");
       hd.appendChild(el("bdi", "cve", cv.id || it.id));
       var tm = el("time", null, R.fmtDate(it.date) || R.ago(it.t)); tm.dateTime = new Date(it.t).toISOString(); tm.title = R.dateLabel(it); hd.appendChild(tm);
-      card.appendChild(hd);
+      body.appendChild(hd);
       var h = el("h3"), a = el("a", null, cv.rest || it.title); a.href = "#v=" + encodeURIComponent(it.id); a.setAttribute("dir", "auto");
       a.onclick = function (e) { e.preventDefault(); R.openDetail(it); };
-      h.appendChild(a); card.appendChild(h);
-      var pr = el("p", "ncard-prod"); pr.appendChild(document.createTextNode(L("المنتج: ", "Product: "))); pr.appendChild(el("bdi", null, R.sysName(it.system))); card.appendChild(pr);
-      var nums = el("div", "ncard-nums");
-      nums.appendChild(sevPill(it)); nums.appendChild(R.riskBadge(it));
-      card.appendChild(nums);
-      var sts = el("div", "ncard-st"); sts.appendChild(R.statusPill("expl", it, true)); sts.appendChild(R.statusPill("fix", it, true)); card.appendChild(sts);
+      h.appendChild(a); body.appendChild(h);
+      var pr = el("p", "ncard-prod"); pr.appendChild(el("bdi", null, R.sysName(it.system))); body.appendChild(pr);
+      var sts = el("div", "ncard-st"); sts.appendChild(R.statusPill("expl", it, true)); sts.appendChild(R.statusPill("fix", it, true)); sts.appendChild(R.riskBadge(it)); body.appendChild(sts);
+      card.appendChild(body);
       li.appendChild(card); ol.appendChild(li);
     });
     var more = $("now-more");

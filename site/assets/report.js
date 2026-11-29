@@ -338,7 +338,9 @@
       .then(function (d) {
         if (kind !== k) return;
         idx = (d && Array.isArray(d.reports) ? d.reports : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x[K.key]); });
-        R.status("ok", idx.length ? Date.parse(idx[0].generated_at) || Date.now() : Date.now());
+        // the header shows how fresh the radar's data is (stats.json, small), not when the last report was built
+        fetch("stats.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (x) { R.status("ok", Date.parse(x && x.generated_at) || Date.now(), x && x.health); }).catch(function () {});
         if (!idx.length) { $("state").appendChild(el("div", "empty", K.empty)); return; }
         idx.forEach(function (x) {
           var key = x[K.key];

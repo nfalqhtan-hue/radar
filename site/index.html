@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css?v=r15">
-<link rel="stylesheet" href="assets/home.css?v=r15">
+<link rel="stylesheet" href="assets/home.css?v=r18">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the feed">انتقل إلى الخلاصة</a>
@@ -52,6 +52,11 @@
       </div>
     </div>
 
+    <div class="top-head">
+      <h1 data-en="What needs your attention now">ما يحتاج انتباهك الآن</h1>
+      <p class="lede" data-en="Watching the threats hour by hour, and putting the fix in your power.">نرصدُ الخطرَ ساعةً بساعة، ونوصلُ لك الحلَّ بوضوحٍ وسرعة.</p>
+    </div>
+
     <search class="qbar" role="search" aria-label="البحث في الرادار" data-en-aria-label="Search the radar">
       <div class="q-field">
         <label class="sr" for="q" data-en="Search">بحث</label>
@@ -69,14 +74,6 @@
     <ul class="kpis" id="kpis" aria-label="مؤشرات مختصرة من بيانات الرادار" data-en-aria-label="Key figures from the radar's data"></ul>
 
     <div class="hero">
-      <div class="hero-head">
-        <h1 data-en="What needs your attention now">ما يحتاج انتباهك الآن</h1>
-        <p class="lede" id="lede" data-en="We track security vulnerabilities and tech news every hour, ranked by severity.">نرصد الثغرات الأمنية وأخبار التقنية كل ساعة، ونرتبها حسب الخطورة.</p>
-      </div>
-      <div class="hero-list">
-        <ol class="now-list" id="now"><li class="now-skel" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span></li></ol>
-        <a class="now-more" id="now-more" href="alerts.html" data-en="View all alerts">عرض جميع التنبيهات</a>
-      </div>
       <figure class="radar" id="radar">
         <svg viewBox="-112 -112 224 224" role="img" aria-labelledby="radar-cap">
           <defs>
@@ -104,6 +101,14 @@
         </figcaption>
         <div class="radar-tip" id="tip" role="presentation"></div>
       </figure>
+      <section class="now-panel" aria-labelledby="now-h">
+        <div class="now-panel-head">
+          <h2 id="now-h"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4m0 3v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-en="Most dangerous and exploited">الأخطر والمستغلة الآن</span></h2>
+          <a class="now-more" id="now-more" href="alerts.html" data-en="View all alerts">عرض جميع التنبيهات</a>
+        </div>
+        <p class="now-note" id="lede"></p>
+        <ol class="now-list" id="now"><li class="now-skel" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span></li></ol>
+      </section>
     </div>
   </div>
 </header>
@@ -179,6 +184,6 @@
 
 <button class="to-top" id="to-top" type="button" aria-label="العودة إلى البحث أعلى الصفحة" data-en-aria-label="Back to the search at the top" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <script src="assets/core.js?v=r15"></script>
-<script src="assets/home.js?v=r16"></script>
+<script src="assets/home.js?v=r18"></script>
 </body>
 </html>
