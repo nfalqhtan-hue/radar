@@ -430,56 +430,130 @@
     g.appendChild(svg("line", { x1: -100, y1: 0, x2: 100, y2: 0, "class": "axis" }));
     g.appendChild(svg("line", { x1: 0, y1: -100, x2: 0, y2: 100, "class": "axis" }));
   }
+  // [UX] What the radar shows (visual only: the counts always describe the real data).
+  //   key = critical/high vulnerabilities and anything known exploited (default, calm); vul = every vulnerability; all = everything.
+  var RMODES = { key: function (it) { return it.type === "vul" && (it.kev || it.severity === "critical" || it.severity === "high"); },
+    vul: function (it) { return it.type === "vul"; }, all: function () { return true; } };
+  var rmode = "key";
+  try { var sm = sessionStorage.getItem("radar-mode"); if (RMODES[sm]) rmode = sm; } catch (e) {}
+  var GROUP_R = 7.5;   // points closer than this (in radar units, the screen is 200 across) are drawn as one group
+  function radarMode(m) {
+    rmode = m; try { sessionStorage.setItem("radar-mode", m); } catch (e) {}
+    document.querySelectorAll("#radar-mode button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === m)); });
+    closePop(); renderRadar();
+  }
+  function closePop() { var p = $("radar-pop"); if (!p.hidden) { p.hidden = true; p.textContent = ""; } }
+  function openPop(members, x, y) {
+    var pop = $("radar-pop"), box = $("radar"); pop.textContent = "";
+    var hd = el("div", "rp-head");
+    var h = el("b", null, R.en ? members.length + " items close together" : R.count(members.length, "عنصر واحد", "عنصران", "عناصر", "عنصراً") + " متقاربة");
+    h.id = "radar-pop-h"; hd.appendChild(h);
+    var x0 = el("button", "rp-close"); x0.type = "button"; x0.setAttribute("aria-label", L("إغلاق", "Close")); x0.textContent = "×"; x0.onclick = closePop; hd.appendChild(x0);
+    pop.appendChild(hd);
+    var ul = el("ul");
+    members.slice().sort(function (a, b) { return rank(b) - rank(a) || b.t - a.t; }).forEach(function (it) {
+      var sv = sevOf(it), li = el("li"), b = el("button", "rp-item"); b.type = "button";
+      b.style.setProperty("--c", sv ? "var(--s-" + sv + ")" : "var(--s-news)");
+      var t = el("span", "rp-t", R.splitCve(it).rest || it.title); t.setAttribute("dir", "auto"); b.appendChild(t);
+      b.appendChild(el("span", "rp-m", (sv ? SEV[sv] + (it.score != null ? " " + Number(it.score).toFixed(1) : "") : TYPES[it.type])
+        + (it.kev ? R.comma + L("ثبت استغلالها", "known exploited") : "") + R.comma + R.timeF.format(it.t) + " (" + R.ago(it.t) + ")"));
+      b.onclick = function () { closePop(); if (it.type === "vul") R.openDetail(it); else focusItem(it.id); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    pop.appendChild(ul);
+    pop.hidden = false;
+    var bb = box.getBoundingClientRect();
+    pop.style.left = Math.min(Math.max(x - 150, 0), Math.max(bb.width - 300, 0)) + "px";
+    pop.style.top = Math.min(Math.max(y + 12, 0), Math.max(bb.width - 60, 0)) + "px";
+    x0.focus({ preventScroll: true });
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(); });
+  document.addEventListener("click", function (e) { var p = $("radar-pop"); if (!p.hidden && !p.contains(e.target) && !e.target.closest(".blip")) closePop(); });
+  document.querySelectorAll("#radar-mode button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === rmode)); b.onclick = function () { radarMode(b.dataset.m); }; });
+
   function renderRadar() {
     var bl = $("blips"); bl.textContent = "";
     var ld = $("radar-load"); if (ld) ld.remove();
-    var pts = all.filter(function (it) { var a = ageH(it); return a >= -0.5 && a <= WINDOW_H; });
-    pts.sort(function (a, b) { return rank(a) - rank(b); });   // الأخطر يُرسم أخيراً فيظهر فوق غيره
+    var inWin = all.filter(function (it) { var a = ageH(it); return a >= -0.5 && a <= WINDOW_H; });
+    var pts = inWin.filter(RMODES[rmode]);
     var tip = $("tip"), box = $("radar");
-    // نربط توهج كل نقطة بلحظة مرور الشعاع عليها: نقرأ موضع دوران الشعاع الحالي ونؤخر حركة كل نقطة حسب زاويتها
-    var sw = document.querySelector(".radar .sweep"), now = 0;
-    try { var an = sw.getAnimations && sw.getAnimations()[0]; if (an && an.currentTime != null) now = an.currentTime % SWEEP_MS; } catch (e) {}
-    pts.forEach(function (it) {
-      // عناصر الدورة الواحدة تصل بالوقت نفسه فتتراص على قوس واحد، لذا نزيح كل نقطة قليلاً (ثابتاً لكل عنصر) عن نصف قطرها
-      var sv = sevOf(it), ang = hash(it.id) * Math.PI * 2;
+    // position of every item: angle from its id (stable), distance from its age (newest at the centre)
+    var placed = pts.map(function (it) {
+      var ang = hash(it.id) * Math.PI * 2;
       var r = 100 * Math.sqrt(Math.min(Math.max(ageH(it), 0.05), WINDOW_H) / WINDOW_H) + (hash(it.id + "#r") - 0.5) * 9;
       r = Math.min(Math.max(r, 7), 100);
-      var x = r * Math.sin(ang), y = -r * Math.cos(ang);
-      var col = sv ? R.RADAR_SEV[sv] : "#D7AE6E";
-      var size = !sv ? 1.7 : sv === "critical" ? 3.6 : sv === "high" ? 2.7 : 2.1;
-      var grp = svg("g", { "class": "blip", transform: "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")" });
-      if (topIds[it.id]) grp.appendChild(svg("circle", { r: size, fill: col, "class": "pulse" }));   // النبض فقط لما في قائمة «الآن»
-      var core = svg("circle", { r: size, fill: col, "class": "core" + (sv === "critical" ? "" : " fade") });
-      if (sv !== "critical") {
-        var phase = ang / (Math.PI * 2) * SWEEP_MS;
-        core.style.animationDelay = (((phase - now) % SWEEP_MS + SWEEP_MS) % SWEEP_MS - SWEEP_MS) + "ms";
-      }
-      grp.appendChild(core);
-      if (it.kev) grp.appendChild(svg("circle", { r: size + 2, stroke: col, "class": "kev-ring" }));
-      grp.appendChild(svg("circle", { r: Math.max(size + 3, 6), fill: "transparent" }));   // مساحة لمس أكبر للجوال
-      function show() {
-        tip.textContent = "";
-        var b = el("b", null, it.title); b.setAttribute("dir", "auto"); tip.appendChild(b);
-        tip.appendChild(document.createTextNode((sv ? SEV[sv] + (it.score != null ? " " + Number(it.score).toFixed(1) : "") : TYPES[it.type])
-          + (it.kev ? R.comma + L("ثبت استغلالها", "known exploited") : "") + R.comma + R.ago(it.t)));
-        var bb = box.getBoundingClientRect(), pb = grp.getBoundingClientRect();
-        var cx = pb.left - bb.left + pb.width / 2, cy = pb.top - bb.top;
-        tip.style.left = Math.min(Math.max(cx - 130, 0), Math.max(bb.width - 260, 0)) + "px";
-        tip.classList.add("show"); grp.classList.add("on");
-        tip.style.top = Math.max(cy - tip.offsetHeight - 10, 0) + "px";
-      }
+      return { it: it, x: r * Math.sin(ang), y: -r * Math.cos(ang) };
+    });
+    // group overlapping points: the most serious item anchors a group, so it is never hidden under a lesser one
+    placed.sort(function (a, b) { return rank(b.it) - rank(a.it) || b.it.t - a.it.t; });
+    var groups = [];
+    placed.forEach(function (p) {
+      var g = null;
+      for (var i = 0; i < groups.length; i++) { var dx = groups[i].x - p.x, dy = groups[i].y - p.y; if (dx * dx + dy * dy < GROUP_R * GROUP_R) { g = groups[i]; break; } }
+      if (g) g.m.push(p.it); else groups.push({ x: p.x, y: p.y, m: [p.it] });
+    });
+    groups.reverse();   // the most serious are drawn last, on top
+    function showTip(grp, html) {
+      tip.textContent = ""; html(tip);
+      var bb = box.getBoundingClientRect(), pb = grp.getBoundingClientRect();
+      var cx = pb.left - bb.left + pb.width / 2, cy = pb.top - bb.top;
+      tip.style.left = Math.min(Math.max(cx - 130, 0), Math.max(bb.width - 260, 0)) + "px";
+      tip.classList.add("show"); grp.classList.add("on");
+      tip.style.top = Math.max(cy - tip.offsetHeight - 10, 0) + "px";
+    }
+    groups.forEach(function (g) {
+      var lead = g.m[0], sv = sevOf(lead), col = sv ? R.RADAR_SEV[sv] : "#D7AE6E";
+      var kev = g.m.some(function (it) { return it.kev; });
+      var grp = svg("g", { "class": "blip", transform: "translate(" + g.x.toFixed(2) + " " + g.y.toFixed(2) + ")", tabindex: "0", role: "button" });
       function hide() { tip.classList.remove("show"); grp.classList.remove("on"); }
+      if (g.m.length === 1) {
+        var it = lead, size = !sv ? 1.7 : sv === "critical" ? 3.6 : sv === "high" ? 2.7 : 2.1;
+        grp.setAttribute("aria-label", it.title);
+        if (topIds[it.id]) grp.appendChild(svg("circle", { r: size, fill: col, "class": "pulse" }));
+        grp.appendChild(svg("circle", { r: size, fill: col, "class": "core" }));
+        if (it.kev) grp.appendChild(svg("circle", { r: size + 2, stroke: col, "class": "kev-ring" }));
+        grp.appendChild(svg("circle", { r: Math.max(size + 3, 6), fill: "transparent" }));
+        var show = function () {
+          showTip(grp, function (t) {
+            var b = el("b", null, it.title); b.setAttribute("dir", "auto"); t.appendChild(b);
+            t.appendChild(document.createTextNode((sv ? SEV[sv] + (it.score != null ? " " + Number(it.score).toFixed(1) : "") : TYPES[it.type])
+              + (it.kev ? R.comma + L("ثبت استغلالها", "known exploited") : "") + R.comma + R.timeF.format(it.t) + " (" + R.ago(it.t) + ")"));
+          });
+        };
+        var act = function () { hide(); if (it.type === "vul") R.openDetail(it); else focusItem(it.id); };
+      } else {
+        var n = g.m.length, rr = Math.min(4.6 + Math.sqrt(n) * 1.2, 9);
+        grp.setAttribute("aria-label", R.en ? n + " items close together" : R.count(n, "عنصر واحد", "عنصران", "عناصر", "عنصراً") + " متقاربة");
+        grp.appendChild(svg("circle", { r: rr, fill: col, "class": "grp-bg" }));
+        grp.appendChild(svg("circle", { r: rr, stroke: col, "class": "grp-ring" }));
+        if (kev) grp.appendChild(svg("circle", { r: rr + 2, stroke: "#FF6B66", "class": "kev-ring" }));
+        var tx = svg("text", { "class": "grp-n", y: "0.35" }); tx.textContent = n > 99 ? "99+" : String(n); grp.appendChild(tx);
+        var show = function () {
+          var crit = g.m.filter(function (it) { return sevOf(it) === "critical"; }).length, k = g.m.filter(function (it) { return it.kev; }).length;
+          showTip(grp, function (t) {
+            t.appendChild(el("b", null, R.en ? n + " items close together" : R.count(n, "عنصر واحد", "عنصران", "عناصر", "عنصراً") + " متقاربة"));
+            t.appendChild(document.createTextNode((crit ? (R.en ? crit + " critical" : "منها " + nf.format(crit) + " حرجة") + R.comma : "")
+              + (k ? (R.en ? k + " known exploited" : nf.format(k) + " ثبت استغلالها") + R.comma : "") + L("اضغط لعرضها", "click to list them")));
+          });
+        };
+        var act = function () { hide(); var bb = box.getBoundingClientRect(), pb = grp.getBoundingClientRect(); openPop(g.m, pb.left - bb.left + pb.width / 2, pb.top - bb.top + pb.height / 2); };
+      }
       grp.addEventListener("mouseenter", show); grp.addEventListener("mouseleave", hide);
-      grp.addEventListener("click", function () { hide(); if (it.type === "vul") R.openDetail(it); else focusItem(it.id); });
+      grp.addEventListener("focus", show); grp.addEventListener("blur", hide);
+      grp.addEventListener("click", function (e) { e.stopPropagation(); act(); });
+      grp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
       bl.appendChild(grp);
     });
-    var crit = pts.filter(function (it) { return sevOf(it) === "critical"; }).length;
-    $("radar-count").textContent = R.en
-      ? pts.length + " items in the last 24 hours" + (crit ? ", " + crit + " critical" : "")
-      : nf.format(pts.length) + " عنصراً في آخر 24 ساعة" + (crit ? "، منها " + nf.format(crit) + " حرجة" : "");
+    // counts always describe the real data in the window, then what is drawn
+    var crit = inWin.filter(function (it) { return sevOf(it) === "critical"; }).length;
+    var head = R.en ? inWin.length + " items in the last 24 hours" + (crit ? ", " + crit + " critical" : "")
+      : nf.format(inWin.length) + " عنصراً في آخر 24 ساعة" + (crit ? "، منها " + nf.format(crit) + " حرجة" : "");
+    var shown = pts.length === inWin.length ? "" : (R.en ? ". Showing " + pts.length + (rmode === "key" ? " (critical, high or exploited)" : " (vulnerabilities)")
+      : ". يظهر منها " + nf.format(pts.length) + (rmode === "key" ? " (الحرجة والعالية والمستغلة)" : " (الثغرات)"));
+    $("radar-count").textContent = head + shown + (groups.length < pts.length ? (R.en ? ", drawn as " + groups.length + " marks" : "، مرسومة في " + nf.format(groups.length) + " علامة") : "");
     $("radar-cap").textContent = R.en
-      ? "Radar map with " + pts.length + " items from the last 24 hours, newest at the center. The cards beside it show the most serious."
-      : "خريطة رادار فيها " + nf.format(pts.length) + " عنصراً من آخر 24 ساعة، الأحدث في المركز. البطاقات المجاورة تعرض الأخطر منها.";
+      ? "Radar map of the last 24 hours, newest at the center: " + head + ". Overlapping items are grouped with their count; activate a group to list them."
+      : "خريطة رادار لآخر 24 ساعة، الأحدث في المركز: " + head + ". العناصر المتداخلة مجمّعة وعددها داخلها، واضغط المجموعة لعرضها.";
   }
 
   // ---------- الأحداث

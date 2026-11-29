@@ -251,3 +251,28 @@ body.searching .scope { padding-bottom: 14px; }
 .now-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1140px) { .now-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .now-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== [UX] Calmer radar: the sweep turns three times then rests; groups instead of piles of dots ===== */
+.radar .sweep { animation: sweep 9s linear 3; }
+.radar .pulse { animation-iteration-count: 4; }
+.radar .blip { outline: none; }
+.radar .blip:focus-visible circle.core, .radar .blip:focus-visible .grp-ring { stroke: #fff; stroke-width: 1; }
+.radar .grp-bg { opacity: .28; }
+.radar .grp-ring { fill: none; stroke-width: 1.1; }
+.radar .blip:hover .grp-bg, .radar .blip.on .grp-bg { opacity: .45; }
+.radar .grp-n { fill: #fff; font-size: 6px; font-weight: 700; font-family: var(--f-body); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.radar-key .k.grp::before { width: 12px; height: 12px; background: rgba(201,160,99,.3); box-shadow: inset 0 0 0 1.5px #C9A063; }
+.radar-mode { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
+.radar-mode button { min-height: 36px; padding: 2px 12px; border: 1px solid #2A4170; border-radius: 999px; background: none; color: #A3AFC6; cursor: pointer; font-size: 13.5px; }
+.radar-mode button:hover { color: #fff; border-color: #3A5385; }
+.radar-mode button[aria-pressed="true"] { background: rgba(201,160,99,.16); border-color: var(--brass); color: #fff; font-weight: 600; }
+.radar-pop { position: absolute; z-index: 3; width: 300px; max-width: 100%; max-height: 320px; overflow: auto; background: var(--ink-2); border: 1px solid #2A4170; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.45); color: #C9D2E3; }
+.rp-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px 6px 12px; background: var(--ink-2); border-bottom: 1px solid #1F3358; }
+.rp-head b { color: #fff; font-weight: 600; font-size: 14px; }
+.rp-close { width: 32px; height: 32px; border: 0; border-radius: 6px; background: none; color: #A3AFC6; font-size: 20px; line-height: 1; cursor: pointer; }
+.rp-close:hover { color: #fff; background: rgba(255,255,255,.07); }
+.radar-pop ul { list-style: none; margin: 0; padding: 4px; }
+.rp-item { width: 100%; display: grid; gap: 1px; text-align: start; padding: 7px 8px 7px 10px; border: 0; border-inline-start: 3px solid var(--c); border-radius: 6px; background: none; cursor: pointer; }
+.rp-item:hover, .rp-item:focus-visible { background: rgba(255,255,255,.05); }
+.rp-t { color: #E6EAF2; font-size: 13.5px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rp-m { color: #93A0B8; font-size: 12.5px; }

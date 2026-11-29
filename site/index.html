@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css?v=r9">
-<link rel="stylesheet" href="assets/home.css?v=r8">
+<link rel="stylesheet" href="assets/home.css?v=r9">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the feed">انتقل إلى الخلاصة</a>
@@ -83,9 +83,15 @@
           <circle r="2.2" fill="#C9A063"/>
           <text class="radar-load" id="radar-load" y="22" data-en="Scanning…">جارٍ المسح…</text>
         </svg>
+        <div class="radar-mode" id="radar-mode" role="group" aria-label="ما يظهر على الرادار" data-en-aria-label="What the radar shows">
+          <button type="button" data-m="key" aria-pressed="true" data-en="Important">المهم فقط</button>
+          <button type="button" data-m="vul" aria-pressed="false" data-en="All vulnerabilities">كل الثغرات</button>
+          <button type="button" data-m="all" aria-pressed="false" data-en="Everything">كل العناصر</button>
+        </div>
+        <div class="radar-pop" id="radar-pop" role="dialog" aria-labelledby="radar-pop-h" hidden></div>
         <figcaption class="radar-key"><span class="sr" id="radar-cap">خريطة رادار لعناصر آخر 24 ساعة</span>
           <span class="radar-count" id="radar-count"></span>
-          <span class="k" style="--c:#FF6B66" data-en="Critical">حرجة</span><span class="k" style="--c:#FF9F4D" data-en="High">عالية</span><span class="k" style="--c:#E8C547" data-en="Medium">متوسطة</span><span class="k" style="--c:#D7AE6E" data-en="News">خبر</span><span class="k ring" data-en="Known exploited">ثبت استغلالها</span><span data-en="Newest at the center">الأحدث في المركز</span>
+          <span class="k" style="--c:#FF6B66" data-en="Critical">حرجة</span><span class="k" style="--c:#FF9F4D" data-en="High">عالية</span><span class="k" style="--c:#E8C547" data-en="Medium">متوسطة</span><span class="k" style="--c:#D7AE6E" data-en="News">خبر</span><span class="k ring" data-en="Known exploited">ثبت استغلالها</span><span class="k grp" data-en="Group (count inside)">مجموعة (العدد داخلها)</span><span data-en="Newest at the center">الأحدث في المركز</span>
         </figcaption>
         <div class="radar-tip" id="tip" role="presentation"></div>
       </figure>
@@ -178,6 +184,6 @@
 </div>
 
 <script src="assets/core.js?v=r9"></script>
-<script src="assets/home.js?v=r8"></script>
+<script src="assets/home.js?v=r9"></script>
 </body>
 </html>
