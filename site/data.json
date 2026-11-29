@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-11-29T19:28:29+00:00",
+ "generated_at": "2026-11-29T20:09:11+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-11-29T19:22:21+00:00",
-   "last_ok": "2026-11-29T19:22:21+00:00",
+   "last_try": "2026-11-29T20:05:05+00:00",
+   "last_ok": "2026-11-29T20:05:05+00:00",
    "items": 18,
    "fails_in_a_row": 0,
    "last_fail": "2026-11-27T19:54:09+00:00",
@@ -14,9 +14,9 @@
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-11-29T19:22:22+00:00",
-   "last_ok": "2026-11-29T19:22:22+00:00",
-   "items": 102,
+   "last_try": "2026-11-29T20:05:07+00:00",
+   "last_ok": "2026-11-29T20:05:07+00:00",
+   "items": 106,
    "fails_in_a_row": 0,
    "last_fail": "2026-11-27T19:54:09+00:00",
    "error": null,
@@ -25,8 +25,8 @@
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-11-29T19:22:26+00:00",
-   "last_ok": "2026-11-29T19:22:26+00:00",
+   "last_try": "2026-11-29T20:05:10+00:00",
+   "last_ok": "2026-11-29T20:05:10+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-11-29T19:22:37+00:00",
-   "last_ok": "2026-11-29T19:22:37+00:00",
+   "last_try": "2026-11-29T20:05:18+00:00",
+   "last_ok": "2026-11-29T20:05:18+00:00",
    "items": 123,
    "fails_in_a_row": 0,
    "last_fail": "2026-11-27T19:54:09+00:00",
@@ -73,6 +73,36 @@
   ]
  },
  "items": [
+  {
+   "id": "a77f363508fa8baa",
+   "type": "sec",
+   "title": "RuneScape breached, dev says change your password ASAP",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "www.theverge.com",
+   "link": "https://www.theverge.com/tech/1045947/runescape-breach",
+   "date": "2026-11-29T20:02:26+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
+  {
+   "id": "f2b641fe5b36ef08",
+   "type": "gen",
+   "title": "Qobuz is my streaming service of choice and it’s on sale during Cyber Monday",
+   "summary": "Qobuz هو خدمة البث الموسيقي المفضلة لدي، وتوفر خصومات تصل إلى 20% على بطاقات الهدايا وخصومات تصل إلى 60% على تنزيلات الألبومات خلال عيد التسوق.",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "www.theverge.com",
+   "link": "https://www.theverge.com/gadgets/1045951/qobuz-cyber-monday-2026-deal-sale",
+   "date": "2026-11-29T19:57:45+00:00",
+   "sum_src": "llm",
+   "advice": null
+  },
   {
    "id": "CVE-2026-138405",
    "type": "vul",
@@ -7968,36 +7998,6 @@
    "source": "techcrunch.com",
    "link": "https://techcrunch.com/2026/11/24/uk-warns-ai-driven-cyberattacks-are-exposing-years-of-weak-security/",
    "date": "2026-11-24T18:02:59+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "adb18ca6aea028ca",
-   "type": "sec",
-   "title": "Radware discloses breach exposing customer cloud access keys",
-   "summary": "كشفت شركة رادواري تسريب بيانات تخص عملاءها بما في ذلك مفاتيح الوصول إلى السحابة، بعد أن استغل المهاجمون ثغرة في واجهة إدارة API لمديرية جدار ناري سحابي غير مُحمية.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.bleepingcomputer.com",
-   "link": "https://www.bleepingcomputer.com/news/security/radware-discloses-breach-exposing-customer-cloud-access-keys/",
-   "date": "2026-11-24T17:49:05+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "708d9a0ef5677876",
-   "type": "gen",
-   "title": "US Commerce Department adds Megaspeed to trade blacklist as Huang retakes control of Nvidia",
-   "summary": "أضافت وزارة التجارة الأمريكية شركة Megaspeed إلى قائمة المُستوردين، بسبب مخاطر الأمن الوطني. وعاد جينسون هوانغ إلى منصبه كرئيس لشركة نفيديا بدعم من إدارة ترامب.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.theverge.com",
-   "link": "https://www.theverge.com/policy/1041270/nvidia-megaspeed-commerce-dept-entity-list",
-   "date": "2026-11-24T17:28:09+00:00",
    "sum_src": "llm",
    "advice": null
   },
