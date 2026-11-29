@@ -700,6 +700,26 @@
     box.appendChild(n);
   };
 
+  // ---------- [UX] Faster page changes: prefetch a site page when the pointer rests on its link (or it gets focus),
+  // once per page. Same-origin only, so the Content Security Policy is unchanged.
+  (function prefetch() {
+    var done = {};
+    function go(e) {
+      var a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target === "_blank") return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (u.origin !== location.origin || u.pathname === location.pathname || done[u.pathname] || !/\.html$|\/$/.test(u.pathname)) return;
+      done[u.pathname] = 1;
+      var l = document.createElement("link"); l.rel = "prefetch"; l.href = u.pathname; document.head.appendChild(l);
+    }
+    document.addEventListener("pointerover", go, { passive: true });
+    document.addEventListener("focusin", go);
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest(".nav a[href]");
+      if (a && !e.defaultPrevented && !e.ctrlKey && !e.metaKey) document.documentElement.classList.add("r-leaving");
+    });
+    window.addEventListener("pageshow", function () { document.documentElement.classList.remove("r-leaving"); });
+  })();
+
   // ---------- [UX] Intro: radar rings, one sweep, a few blips, the name and the motto. About 2 seconds, once per browser
   // session, never with reduced motion or on a shared link to a vulnerability. Pure SVG + CSS; data keeps loading underneath.
   (function intro() {

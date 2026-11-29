@@ -16,25 +16,33 @@
     { k: "high", label: L("عالية (CVSS 7 إلى 8.9)", "High (CVSS 7 to 8.9)"), c: "var(--s-high)", test: function (it) { return it.severity === "high"; },
       explain: L("أولوية عالية: درجتها في NVD من 7 إلى 8.9.", "High priority: scored 7 to 8.9 by NVD.") }
   ];
-  var all = [], byId = {}, st = { tab: "all", sort: "new", shown: PAGE };
+  // [UX] fix-status filter: reads the same fields as every other page (it.fix, from the pipeline). "no_fix" only ever comes
+  // from an explicit official statement, so its count is usually 0 and that is shown honestly.
+  var FIXES = [["", L("الكل", "All")], ["fixed", L("صدر لها إصلاح موثّق", "Documented fix")], ["workaround", L("يتوفر حل مؤقت", "Workaround")],
+    ["no_fix", L("لم يصدر إصلاح (بتصريح رسمي)", "No fix yet (officially stated)")], ["unknown", L("حالة الإصلاح غير معروفة", "Fix status unknown")]];
+  var FIX_RANK = { fixed: 3, workaround: 2, no_fix: 1, unknown: 0 };
+  var all = [], byId = {}, st = { tab: "all", fx: "", sort: "new", shown: PAGE };
 
   function readHash() {
     var p = R.hashParams();
     st.tab = TABS.some(function (t) { return t.k === p.get("tab"); }) ? p.get("tab") : "all";
-    st.sort = ({ imp: 1, risk: 1 })[p.get("sort")] ? p.get("sort") : "new";
+    st.sort = ({ imp: 1, risk: 1, fix: 1 })[p.get("sort")] ? p.get("sort") : "new";
+    st.fx = FIXES.some(function (f) { return f[0] && f[0] === p.get("fx"); }) ? p.get("fx") : "";
   }
   function writeHash() {
     var p = new URLSearchParams();
     if (st.tab !== "all") p.set("tab", st.tab);
     if (st.sort !== "new") p.set("sort", st.sort);
+    if (st.fx) p.set("fx", st.fx);
     var v = R.hashParams().get("v"); if (v) p.set("v", v);
     R.setHash(p);
   }
   function cmp() {
+    if (st.sort === "fix") return function (a, b) { return FIX_RANK[b.fix] - FIX_RANK[a.fix] || R.riskRank(b) - R.riskRank(a) || b.t - a.t; };
     return st.sort === "risk" ? function (a, b) { return R.riskRank(b) - R.riskRank(a) || R.rank(b) - R.rank(a) || b.t - a.t; }
       : st.sort === "imp" ? function (a, b) { return R.rank(b) - R.rank(a) || b.t - a.t; } : function (a, b) { return b.t - a.t; };
   }
-  function sortName() { return st.sort === "risk" ? L("درجة الخطر", "risk score") : st.sort === "imp" ? L("الخطورة", "severity") : L("التاريخ", "date"); }
+  function sortName() { return st.sort === "fix" ? L("توفر الإصلاح", "fix availability") : st.sort === "risk" ? L("درجة الخطر", "risk score") : st.sort === "imp" ? L("الخطورة", "severity") : L("التاريخ", "date"); }
   function tabOf(k) { return TABS.filter(function (t) { return t.k === k; })[0]; }
 
   function renderTabs() {
@@ -48,7 +56,20 @@
       box.appendChild(b);
     });
     $("explain").textContent = tabOf(st.tab).explain;
+    // fix-status chips: counts are taken inside the current tab, so each number equals the rows you get
+    var fb = $("fixes"); fb.textContent = "";
+    var inTab = all.filter(tabOf(st.tab).test);
+    FIXES.forEach(function (f) {
+      var n = f[0] ? inTab.filter(function (it) { return it.fix === f[0]; }).length : inTab.length;
+      var b = el("button", "filter"); b.type = "button"; b.setAttribute("aria-pressed", String(st.fx === f[0]));
+      b.appendChild(el("span", null, f[1])); b.appendChild(el("span", "n", nf.format(n)));
+      b.disabled = !n && st.fx !== f[0];
+      if (f[0] === "no_fix") b.title = L("نعرضها فقط حين يصرّح مصدر رسمي بعدم وجود إصلاح", "Shown only when an official source states there is no fix");
+      b.onclick = function () { st.fx = f[0]; update(); };
+      fb.appendChild(b);
+    });
   }
+  function listNow() { var t = tabOf(st.tab); return all.filter(function (it) { return t.test(it) && (!st.fx || it.fix === st.fx); }).sort(cmp()); }
 
   function row(it) {
     var sv = R.sevOf(it), cv = R.splitCve(it), tr = el("tr", "row");
@@ -59,6 +80,11 @@
     a.onclick = function (e) { e.preventDefault(); R.openDetail(it); };
     td.appendChild(a);
     var p = el("p", null, !R.en && it.summary && it.sumSrc === "llm" ? it.summary : (cv.rest || "")); p.setAttribute("dir", "auto"); td.appendChild(p);
+    var lk = el("span", "c-links");
+    var dl = el("a", null, L("التفاصيل وحالة الإصلاح", "Details and fix status")); dl.href = "#v=" + encodeURIComponent(it.id);
+    dl.onclick = function (e) { e.preventDefault(); R.openDetail(it); }; lk.appendChild(dl);
+    lk.appendChild(R.link(el("a", null, L("المصدر الرسمي (NVD)", "Official source (NVD)")), "https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(cv.id || it.id)));
+    td.appendChild(lk);
     tr.appendChild(td);
     function cell(cls, label, content) {
       var c = el("td", cls); c.dataset.label = label;
@@ -66,10 +92,12 @@
       tr.appendChild(c); return c;
     }
     cell("c-sys", L("المنتج", "Product"), el("bdi", it.system && it.system !== R.UNSPEC ? null : "muted", R.sysName(it.system)));
-    cell("c-score", "CVSS", it.score != null ? Number(it.score).toFixed(1) : "—");
-    cell("c-sev", L("الخطورة", "Severity"), el("span", "pill", R.SEV[sv])).firstChild.style.setProperty("--c", "var(--s-" + sv + ")");
+    var scw = el("span", "c-sc"); scw.appendChild(el("b", null, it.score != null ? Number(it.score).toFixed(1) : "—"));
+    var sp = el("span", "pill", R.SEV[sv]); sp.style.setProperty("--c", "var(--s-" + sv + ")"); scw.appendChild(sp);
+    cell("c-score", L("CVSS والخطورة", "CVSS and severity"), scw);
     cell("c-risk", L("درجة الخطر", "Risk"), R.riskBadge(it));
-    cell("c-kev", L("الاستغلال", "Exploitation"), it.kev ? el("span", "pill kev", L("ثبت استغلالها", "Known exploited")) : el("span", "muted", L("لا دليل منشور", "No published evidence")));
+    cell("c-kev", L("الاستغلال", "Exploitation"), R.statusPill("expl", it, true));
+    cell("c-fix", L("الإصلاح", "Fix"), R.statusPill("fix", it, true));
     cell("c-src", L("المصدر", "Source"), el("bdi", null, R.srcName(it.source)));
     var d = el("time", null, R.fmtDate(it.date) || "—"); if (it.t) d.dateTime = new Date(it.t).toISOString();
     // لعناصر قائمة CISA التاريخ هو تاريخ إدراجها في القائمة
@@ -80,12 +108,13 @@
 
   function renderRows() {
     var t = tabOf(st.tab);
-    var list = all.filter(t.test).sort(cmp());
+    var list = listNow();
     var body = $("rows"), state = $("state"); body.textContent = ""; state.textContent = "";
     $("cap").textContent = R.en ? t.label + ", " + list.length + " vulnerabilities, sorted by " + sortName()
       : t.label + "، " + nf.format(list.length) + " ثغرة، مرتبة حسب " + sortName();
+    $("count").textContent = st.fx ? L("المعروض: ", "Showing: ") + (R.en ? list.length + " vulnerabilities" : R.count(list.length, "ثغرة واحدة", "ثغرتان", "ثغرات", "ثغرة")) : "";
     if (!list.length) {
-      var e = el("div", "empty"); e.appendChild(el("b", null, L("لا توجد ثغرات في هذا التصنيف الآن. ", "No vulnerabilities in this category right now. ")));
+      var e = el("div", "empty"); e.appendChild(el("b", null, st.fx ? L("لا ثغرات بهذه الحالة في هذا التصنيف. ", "No vulnerabilities with this status in this category. ") : L("لا توجد ثغرات في هذا التصنيف الآن. ", "No vulnerabilities in this category right now. ")));
       e.appendChild(document.createTextNode(L("الرادار يتحدث كل ساعة.", "The radar updates hourly.")));
       state.appendChild(e);
     }
@@ -141,9 +170,9 @@
   document.querySelectorAll(".sort button").forEach(function (b) { b.onclick = function () { st.sort = b.dataset.sort; update(); }; });
   var genAt = null;
   $("export").onclick = function () {
-    var t = tabOf(st.tab), list = all.filter(t.test).sort(cmp());
+    var t = tabOf(st.tab), list = listNow();
     R.printReport(list, { genAt: genAt, title: L("تقرير التنبيهات الأمنية", "Security alerts report"),
-      scope: t.label + R.comma + (st.sort === "new" ? L("الأحدث أولاً", "newest first") : L("مرتبة حسب ", "sorted by ") + sortName()) });
+      scope: t.label + R.comma + (st.fx ? FIXES.filter(function (f) { return f[0] === st.fx; })[0][1] + R.comma : "") + (st.sort === "new" ? L("الأحدث أولاً", "newest first") : L("مرتبة حسب ", "sorted by ") + sortName()) });
   };
   window.addEventListener("hashchange", function () { if (!all.length) return; if (!R.openFromHash(byId)) R.closeDetail(); readHash(); update(); });
 

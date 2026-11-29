@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css?v=r8">
-<link rel="stylesheet" href="assets/alerts.css?v=r6">
+<link rel="stylesheet" href="assets/alerts.css?v=r8">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the alerts">انتقل إلى التنبيهات</a>
@@ -53,14 +53,20 @@
 <main id="main" class="wrap a-page" tabindex="-1">
   <div class="a-tabs" id="tabs" role="group" aria-label="نوع التنبيه" data-en-aria-label="Alert type"></div>
 
+  <div class="a-fix" role="group" aria-labelledby="fix-h">
+    <h2 id="fix-h" data-en="Fix status">حالة الإصلاح</h2>
+    <div class="filters" id="fixes"></div>
+  </div>
+
   <div class="a-bar">
-    <p class="a-explain" id="explain"></p>
+    <p class="a-explain"><span id="explain"></span> <b id="count"></b></p>
     <div class="a-actions">
     <button class="export-btn" id="export" type="button" title="يفتح نافذة الطباعة: اختر «حفظ كـ PDF»" data-en-title="Opens the print dialog: choose “Save as PDF”"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Export PDF">تصدير PDF</span></button>
     <div class="sort" role="group" aria-label="الترتيب" data-en-aria-label="Sort">
       <button type="button" data-sort="new" aria-pressed="true" data-en="Newest">الأحدث</button>
       <button type="button" data-sort="imp" aria-pressed="false" data-en="Most severe">الأخطر</button>
       <button type="button" data-sort="risk" aria-pressed="false" data-en="Highest risk">الأعلى خطراً</button>
+      <button type="button" data-sort="fix" aria-pressed="false" data-en="Fixed first">صدر لها إصلاح أولاً</button>
     </div>
     </div>
   </div>
@@ -69,7 +75,7 @@
     <table class="a-table">
       <caption class="sr" id="cap">التنبيهات</caption>
       <thead>
-        <tr><th scope="col" data-en="Vulnerability">الثغرة</th><th scope="col" data-en="Affected product">المنتج المتأثر</th><th scope="col">CVSS</th><th scope="col" data-en="Severity">الخطورة</th><th scope="col" data-en="Risk">درجة الخطر</th><th scope="col" data-en="Exploitation">الاستغلال</th><th scope="col" data-en="Source">المصدر</th><th scope="col" data-en="Date">التاريخ</th></tr>
+        <tr><th scope="col" data-en="Vulnerability">الثغرة</th><th scope="col" data-en="Affected product">المنتج المتأثر</th><th scope="col" data-en="CVSS and severity">CVSS والخطورة</th><th scope="col" data-en="Risk">درجة الخطر</th><th scope="col" data-en="Exploitation">الاستغلال</th><th scope="col" data-en="Fix">الإصلاح</th><th scope="col" data-en="Source">المصدر</th><th scope="col" data-en="Date">التاريخ</th></tr>
       </thead>
       <tbody id="rows">
         <tr class="skel-tr" aria-hidden="true"><td colspan="8"><span class="skel"></span></td></tr>
@@ -95,6 +101,6 @@
 </div>
 
 <script src="assets/core.js?v=r8"></script>
-<script src="assets/alerts.js?v=r6"></script>
+<script src="assets/alerts.js?v=r8"></script>
 </body>
 </html>

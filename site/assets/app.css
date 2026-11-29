@@ -308,3 +308,18 @@ footer.foot p { margin: 4px 0; max-width: 80ch; }
   .pr-table .url a { color: #2558C8; text-decoration: none; }
   .pr-note { margin: 10px 0 0; color: #586379; font-size: 9px; }
 }
+
+/* ===== [UX] Smooth page-to-page navigation (cross-document View Transitions; browsers without it just navigate).
+   The header bar stays put while the page body fades and slides a little. Off with reduced motion. ===== */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .topbar { view-transition-name: r-topbar; }
+  .nav a[aria-current="page"] { view-transition-name: r-navmark; }
+  ::view-transition-old(root) { animation: vt-out .18s ease-in both; }
+  ::view-transition-new(root) { animation: vt-in .28s var(--ease) both; }
+  ::view-transition-group(r-navmark) { animation-duration: .3s; animation-timing-function: var(--ease); }
+}
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+/* page-to-page progress hint for browsers without View Transitions or slow networks */
+.r-leaving body { cursor: progress; }

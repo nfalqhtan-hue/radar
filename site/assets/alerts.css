@@ -59,3 +59,28 @@
   .a-table td.c-score, .a-table td.c-sev, .a-table td.c-risk, .a-table td.c-kev, .a-table td.c-src, .a-table td.c-date { order: 2; }
   .skel-tr { display: block; margin-bottom: 10px; }
 }
+
+/* ===== [UX] Fix-status filter, combined CVSS cell, status pills and links ===== */
+.a-fix { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 18px; }
+.a-fix h2 { font-family: var(--f-display); font-weight: 700; font-size: 15px; margin: 0; color: var(--muted); }
+.a-fix .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.a-fix .filter { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; min-height: 40px; background: var(--surface); cursor: pointer; font-size: 14px; }
+.a-fix .filter .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.a-fix .filter[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.a-fix .filter[aria-pressed="true"] .n { color: #C9D2E3; }
+.a-fix .filter:disabled { opacity: .55; cursor: default; }
+:root[data-theme="dark"] .a-fix .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #14213D; }
+:root[data-theme="dark"] .a-fix .filter[aria-pressed="true"] .n { color: #14213D; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .a-fix .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #14213D; } :root:not([data-theme="light"]) .a-fix .filter[aria-pressed="true"] .n { color: #14213D; } }
+.a-table .c-sc { display: inline-flex; align-items: center; gap: 8px; }
+.a-table .c-sc b { font-family: var(--f-display); font-weight: 800; font-size: 17px; color: var(--c); }
+.a-table .c-score { font-family: inherit; font-size: inherit; color: inherit; }
+.a-table .c-fix { white-space: nowrap; }
+.c-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 13px; }
+.c-links a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.c-links a:hover { text-decoration: underline; }
+#count { font-weight: 600; color: var(--text); }
+@media (max-width: 900px) {
+  .a-table td.c-fix { order: 2; }
+  .a-fix { align-items: flex-start; flex-direction: column; }
+}
