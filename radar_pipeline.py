@@ -712,12 +712,13 @@ def export(con, out):
         x = risk.get(r["uid"]); return x[k] if x else None
     uidx = update_index(con)
     stat = {r["uid"]: status_of(r, uidx) for r in rows if r["kind"] == "vuln"}   # [UX] recomputed from stored data every cycle
+    pages = export_vuln_pages(con, os.path.dirname(out) or ".", gen)               # [UX] shareable pages (critical / exploited)
     data = {"generated_at": gen, "risk_model": dict(weights=RISK_WEIGHTS, levels=[[t, l] for t, l in RISK_LEVELS]), "items": [
         dict(id=r["uid"], type=r["type"], title=r["title"], summary=r["summary"], severity=r["severity"], score=r["score"],
              kev=bool(r["kev"]), system=r["system"], source=r["source"], link=r["link"], date=r["published"],
              sum_src=r["summary_src"] or ("pending" if r["pending"] else ""),
              advice=ADVICE if r["kind"] == "vuln" else None,
-             **({"risk": rk(r, "score"), "risk_level": rk(r, "level") or "unknown", **stat[r["uid"]][0]} if r["kind"] == "vuln" else {}),
+             **({"risk": rk(r, "score"), "risk_level": rk(r, "level") or "unknown", **stat[r["uid"]][0], **({"page": True} if r["uid"] in pages else {})} if r["kind"] == "vuln" else {}),
              **(update_fields(r) if r["kind"] == "update" else {})) for r in rows]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -966,6 +967,179 @@ def export_reports(con, outdir):
         json.dump(dict(reports=idx), f, ensure_ascii=False, separators=(",", ":"))
     for fn in os.listdir(rd):
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", fn) and fn not in keep: os.remove(os.path.join(rd, fn))
+
+# ---------------------------------------------------------------- [UX] Shareable pages for important vulnerabilities
+# Static HTML (GitHub Pages) at site/v/<CVE>.html for every critical or known-exploited vulnerability in the database.
+# A page, once made, keeps its address: it is refreshed while the vulnerability is still in the database. Pages carry
+# Open Graph / Twitter Card tags so a shared link shows a proper preview. Everything on them comes from stored data.
+SITE_URL = "https://nfalqhtan-hue.github.io/radar/"
+VPAGE_CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline' "
+             "https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; "
+             "connect-src 'self'; base-uri 'none'; form-action 'none'")
+VPAGE_HEAD_JS = ('try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;'
+                 'var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}')
+SEV_AR = {"critical": "حرجة", "high": "عالية", "medium": "متوسطة", "low": "منخفضة", None: "غير مقيّمة بعد", "unknown": "غير مقيّمة بعد"}
+SEV_EN = {"critical": "Critical", "high": "High", "medium": "Medium", "low": "Low", None: "Not scored yet", "unknown": "Not scored yet"}
+EXPL_TXT = {"confirmed": ("ثبت استغلالها", "Known exploited"), "none": ("لا توجد إفادة موثوقة بالاستغلال", "No reliable report of exploitation"),
+            "unknown": ("غير معروف", "Exploitation unknown")}
+FIX_TXT = {"fixed": ("صدر تحديث لإصلاح الثغرة", "A fix has been released"), "workaround": ("يتوفر حل مؤقت", "A workaround is available"),
+           "no_fix": ("لم يصدر إصلاح بعد", "No fix released yet"), "unknown": ("حالة الإصلاح غير معروفة", "Fix status unknown")}
+TONE = {"confirmed": "crit", "none": "mute", "unknown": "mute", "fixed": "good", "workaround": "warn", "no_fix": "bad"}
+NAV = [("index.html", "الرئيسية", "Home"), ("alerts.html", "التنبيهات", "Alerts"), ("updates.html", "التحديثات الأمنية", "Security updates"),
+       ("dashboard.html", "الإحصائيات", "Statistics"), ("trends.html", "الاتجاهات", "Trends"), ("report.html", "التقارير", "Reports"),
+       ("map.html", "الخريطة", "Threat map"), ("about.html", "عن المشروع", "About")]
+
+def vpage_wanted(r):
+    return r["kind"] == "vuln" and bool(CVE_RE.match(r["uid"] or "")) and (bool(r["kev"]) or r["severity"] == "critical")
+
+def vuln_page(r, risk, st, fi):
+    e = lambda s: html.escape(str(s or ""), quote=True)
+    cve = r["uid"]; url = f"{SITE_URL}v/{cve}.html"
+    title_en = re.sub(r"^CVE-\d{4}-\d+\s*:\s*", "", r["title"] or "")
+    sev = r["severity"] if r["score"] is not None else None
+    score = f"{r['score']:.1f}" if r["score"] is not None else "?"
+    summ = r["summary"] if r["summary_src"] == "llm" and r["summary"] else ""
+    prod = r["system"] if r["system"] and r["system"] != "غير محدد" else ""
+    rk = risk["score"] if risk else None
+    og_t = cve + (f" في {prod}" if prod else "") + f" | {SEV_AR[sev]} {score}" + (" | ثبت استغلالها" if r["kev"] else "")
+    og_d = (summ or (r["text"] or title_en))[:190] + f" | {FIX_TXT[st['fix']][0]}"
+    def pill(kind, v):
+        ar, en = (EXPL_TXT if kind == "expl" else FIX_TXT)[v]
+        return f'<span class="st st-{TONE[v]}" data-en="{e(en)}">{e(ar)}</span>'
+    acts = []
+    if r["kev"]:
+        acts.append(("أولوية قصوى: ثبت أن المهاجمين يستغلونها. طبّق الإجراء الذي تطلبه CISA" + (f" قبل {r['kev_due']}" if r["kev_due"] else "") + ".",
+                     "Top priority: attackers are exploiting it. Apply the action CISA requires" + (f" by {r['kev_due']}" if r["kev_due"] else "") + "."))
+    if st["fix"] == "fixed":
+        acts.append(("صدر إصلاح موثّق: ثبّته من الرابط الرسمي أدناه. صدور الإصلاح لا يعني أنه مثبّت لديك.", "A documented fix exists: install it from the official link below. A released fix is not an installed fix."))
+    elif st["fix"] == "workaround":
+        acts.append(("يتوفر حل مؤقت: طبّقه إلى أن يصدر الإصلاح، وتابع موقع الشركة.", "A workaround is available: apply it until a fix ships, and watch the vendor's site."))
+    else:
+        acts.append(("لم نجد إثباتاً محدداً لإصلاح: راجع موقع الشركة المطورة لمعرفة الإصدار المصحح.", "We found no specific proof of a fix: check the vendor's site for the fixed version."))
+    if st["pub_exploit"] and not r["kev"]:
+        acts.append(("تفاصيل استغلالها منشورة: افحص بسرعة إن كان المنتج مستخدماً لديك.", "Exploit details are public: check soon whether you use this product."))
+    links = [(f"https://nvd.nist.gov/vuln/detail/{cve}", "سجل الثغرة في NVD", "NVD record")]
+    if r["kev"]: links.append((f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cve}", "قائمة CISA للثغرات المستغلة", "CISA Known Exploited list"))
+    if fi.get("url"):
+        vend = fi.get("src") == "vendor"
+        links.append((fi["url"], "نشرة الإصلاح الرسمية" if vend else ("رابط الإصلاح (NVD: Patch)" if st["fix"] == "fixed" else "رابط الحل المؤقت (NVD: Mitigation)"),
+                      "Official fix bulletin" if vend else ("Fix link (NVD: Patch)" if st["fix"] == "fixed" else "Workaround link (NVD: Mitigation)")))
+    try: refs = json.loads(r["refs"]) if r["refs"] else []
+    except ValueError: refs = []
+    for x in refs:
+        if "Vendor Advisory" in (x.get("t") or []) and x.get("u") and len(links) < 6 and x["u"] not in [l[0] for l in links]:
+            links.append((x["u"], "نشرة الشركة", "Vendor advisory"))
+    def fmt(d):
+        try: return datetime.fromisoformat(str(d).replace("Z", "+00:00")).astimezone(RIYADH).strftime("%Y-%m-%d")
+        except (ValueError, TypeError): return ""
+    pub = fmt(r["nvd_published"] or r["published"]); chk = fmt(fi.get("checked") or r["checked"] or r["created"])
+    nav = "".join(f'<a href="../{h}" data-en="{en}">{ar}</a>' for h, ar, en in NAV)
+    rows = [("المنتج المتأثر", "Affected product", f'<bdi>{e(prod)}</bdi>' if prod else "غير محدد"),
+            ("تاريخ النشر", "Published", e(pub) or "غير متوفر"),
+            ("آخر تحقق من المعلومات", "Information last checked", e(chk) or "غير متوفر")]
+    if r["kev"] and r["kev_added"]: rows.append(("أُضيفت إلى قائمة CISA", "Added to CISA's list", e(r["kev_added"])))
+    if fi.get("fixed"): rows.append(("الإصدار الذي يعالجها", "Fixed in", f'<bdi dir="ltr">{e(fi["fixed"])}</bdi>'))
+    if fi.get("vendor"): rows.append(("الشركة المطورة", "Vendor", f'<bdi dir="ltr">{e(fi["vendor"])}</bdi>'))
+    facts = "".join(f'<div class="fact"><dt data-en="{e(en)}">{e(ar)}</dt><dd>{v}</dd></div>' for ar, en, v in rows)
+    sum_sec = (f'<section class="v-sec"><h2 data-en="Arabic summary">الملخص بالعربية</h2><p class="v-sum" lang="ar" dir="rtl">{e(summ)}</p>'
+               f'<p class="d-note" data-en="Machine-written; the original description below is the reference.">ملخص آلي، والوصف الأصلي أدناه هو المرجع.</p></section>') if summ else ""
+    acts_html = "".join(f'<li data-en="{e(en)}">{e(ar)}</li>' for ar, en in acts)
+    links_html = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener noreferrer" data-en="{e(en)}">{e(ar)}</a> <small dir="ltr">{e(re.sub(r"^https?://", "", u)[:60])}</small></li>' for u, ar, en in links)
+    kicker = ("ثغرة أمنية في " + e(prod)) if prod else "ثغرة أمنية"
+    return f'''<!doctype html>
+<html lang="ar" dir="rtl" data-nointro>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(cve)} | رادار التقنية</title>
+<meta name="description" content="{e(og_d)}">
+<meta name="theme-color" content="#0A1428">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="{VPAGE_CSP}">
+<link rel="canonical" href="{e(url)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="رادار التقنية">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="{e(og_t)}">
+<meta property="og:description" content="{e(og_d)}">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:image" content="{SITE_URL}assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="رادار التقنية: الثغرات والتحديثات وأخبار التقنية بالعربي">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AB1PPI">
+<meta name="twitter:title" content="{e(og_t)}">
+<meta name="twitter:description" content="{e(og_d)}">
+<meta name="twitter:image" content="{SITE_URL}assets/og.png">
+<link rel="icon" href="../assets/favicon.svg">
+<script>{VPAGE_HEAD_JS}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css?v=r9">
+<link rel="stylesheet" href="../assets/vpage.css?v=r9">
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
+<header class="scope">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="../index.html" aria-label="رادار التقنية، الصفحة الرئيسية" data-en-aria-label="Tech Radar, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#2A4170"/><circle cx="16" cy="16" r="9" fill="none" stroke="#2A4170"/><path d="M16 16 L16 1 A15 15 0 0 1 29 8.5 Z" fill="#C9A063" opacity=".5"/><circle cx="22" cy="9" r="2.2" fill="#FF6B66"/></svg>
+        <b data-en="Tech Radar">رادار التقنية</b>
+      </a>
+      <nav class="nav" aria-label="أقسام الموقع" data-en-aria-label="Site sections">{nav}</nav>
+      <div class="top-actions">
+        <button class="icon-btn lang-btn" id="lang" type="button" lang="en" aria-label="Switch to English">EN</button>
+        <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي والفاتح" data-en-aria-label="Toggle dark and light mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div class="page-head v-head">
+      <p class="v-kicker" data-en="Security vulnerability{(' in ' + e(prod)) if prod else ''}">{kicker}</p>
+      <h1><bdi>{e(cve)}</bdi></h1>
+      <p class="v-title" dir="ltr" lang="en">{e(title_en)}</p>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap v-page" tabindex="-1">
+  <section class="v-scores" aria-label="الدرجات والحالة" data-en-aria-label="Scores and status">
+    <div class="v-num" style="--c: var(--s-{e(sev or 'unknown')})"><b>{score}</b><span data-en="CVSS of 10: {e(SEV_EN[sev])}">CVSS من 10: {e(SEV_AR[sev])}</span></div>
+    <div class="v-num" style="--c: var(--s-{e((risk or {}).get('level', 'unknown'))})"><b>{rk if rk is not None else '?'}</b><span data-en="Radar risk score of 100">درجة خطر الرادار من 100</span></div>
+    <div class="v-st"><span class="d-label" data-en="Exploitation">الاستغلال</span>{pill("expl", st["expl"])}</div>
+    <div class="v-st"><span class="d-label" data-en="Fix">الإصلاح</span>{pill("fix", st["fix"])}</div>
+  </section>
+  {sum_sec}
+  <section class="v-sec"><h2 data-en="Original description">الوصف الأصلي</h2><p class="d-en" dir="ltr" lang="en">{e(r["text"] or title_en)}</p></section>
+  <section class="v-sec"><h2 data-en="Suggested actions">الإجراءات المقترحة</h2><ul class="v-acts">{acts_html}</ul>
+    <p class="d-note" data-en="Fixed rules from the facts on this page, not advice tailored to your environment.">قواعد ثابتة مبنية على حقائق هذه الصفحة، وليست نصيحة مخصصة لبيئتك.</p></section>
+  <section class="v-sec"><h2 data-en="Facts">البيانات</h2><dl class="facts">{facts}</dl></section>
+  <section class="v-sec"><h2 data-en="Official sources">المصادر الرسمية</h2><ul class="v-links">{links_html}</ul></section>
+  <p class="v-back"><a class="btn" href="../index.html#v={e(cve)}" data-en="Open in the radar">افتحها في الرادار</a> <a class="btn" href="../alerts.html" data-en="All alerts">كل التنبيهات</a></p>
+</main>
+<div class="wrap"><footer class="foot">
+  <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
+</footer></div>
+<script src="../assets/core.js?v=r10"></script>
+</body>
+</html>
+'''
+
+def export_vuln_pages(con, outdir, gen):
+    """Writes site/v/<CVE>.html; returns the set of CVEs that have a page (for the 'page' flag in data.json)."""
+    vd = os.path.join(outdir, "v"); os.makedirs(vd, exist_ok=True)
+    have = {fn[:-5] for fn in os.listdir(vd) if re.fullmatch(r"CVE-\d{4}-\d{4,}\.html", fn)}
+    rows = [r for r in con.execute("SELECT * FROM items WHERE kind='vuln' AND status='published'").fetchall()
+            if vpage_wanted(r) or r["uid"] in have]
+    gnow = datetime.fromisoformat(gen); uidx = update_index(con); made = set()
+    for r in rows:
+        st, fi = status_of(r, uidx)
+        page = vuln_page(r, risk_score(dict(r), gnow), st, fi)
+        fn = os.path.join(vd, r["uid"] + ".html")
+        if not os.path.exists(fn) or open(fn, encoding="utf-8").read() != page:
+            with open(fn, "w", encoding="utf-8") as f: f.write(page)
+        made.add(r["uid"])
+    return made
 
 # ---------------------------------------------------------------- [UX] Weekly security report
 # One report per complete Riyadh week (Sunday 00:00 to the next Sunday, the Saudi working week), built at the first cycle

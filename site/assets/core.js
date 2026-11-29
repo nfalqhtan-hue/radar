@@ -223,6 +223,7 @@
       o.expl = o.kev ? "confirmed" : (it.expl === "none" ? "none" : "unknown");
       o.fix = ({ fixed: 1, workaround: 1, no_fix: 1 })[it.fix] ? it.fix : "unknown";
       o.pubExploit = it.pub_exploit === true;
+      o.page = it.page === true && /^CVE-\d{4}-\d{4,}$/.test(o.id);   // a shareable page exists at v/<CVE>.html
     }
     o.t = Date.parse(o.date) || genAt;
     if (o.type === "upd") {   // [CTI] security update fields, validated like the rest
@@ -446,6 +447,7 @@
       setTimeout(function () { share.textContent = shareTxt; }, 2500);
     };
     links.appendChild(share);
+    if (it.page) { var pg = R.el("a", "btn", L("صفحة مستقلة للمشاركة", "Shareable page")); pg.href = "v/" + encodeURIComponent(it.id) + ".html"; links.appendChild(pg); }
     var sv2 = R.el("button", "btn"); sv2.type = "button";
     function paintSave() { sv2.textContent = R.saved.has(it.id) ? L("محفوظة ✓ (إزالة)", "Saved ✓ (remove)") : L("احفظها للرجوع إليها", "Save for later"); }
     sv2.onclick = function () { R.saved.toggle(it.id); paintSave(); }; paintSave();
@@ -725,7 +727,7 @@
   (function intro() {
     var seen = null;
     try { seen = sessionStorage.getItem("radar-intro"); sessionStorage.setItem("radar-intro", "1"); } catch (e) { return; }
-    if (seen || R.reduced || /(^|[#&])v=/.test(location.hash) || /bot|crawl|spider|headless/i.test(navigator.userAgent)) return;
+    if (seen || R.reduced || document.documentElement.hasAttribute("data-nointro") || /(^|[#&])v=/.test(location.hash) || /bot|crawl|spider|headless/i.test(navigator.userAgent)) return;
     var ov = R.el("div", "r-intro"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", L("مقدمة رادار التقنية", "Tech Radar intro"));
     var s = R.svg("svg", { viewBox: "-120 -120 240 240", "class": "r-intro-radar", "aria-hidden": "true" });
     [36, 70, 104].forEach(function (r, i) { var c = R.svg("circle", { r: r, "class": "i-ring" }); c.style.animationDelay = (i * 0.12) + "s"; s.appendChild(c); });
