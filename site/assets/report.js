@@ -332,6 +332,7 @@
     kind = k; var K = KIND[k];
     document.querySelectorAll(".r-kind button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.k === k)); });
     $("ph").textContent = K.h1; $("ph-p").textContent = K.lede; $("pick-l").textContent = K.pick;
+    document.title = K.h1 + " | " + L("رادار التقنية", "Tech Radar");
     var sel = $("day"), ar = $("archive"); sel.textContent = ""; ar.textContent = ""; $("state").textContent = ""; $("doc").hidden = true;
     (lists[k] || (lists[k] = fetch(K.idx, { cache: "no-cache" }).then(function (r) { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })))
       .then(function (d) {
