@@ -401,3 +401,6 @@ footer.foot p { margin: 4px 0; max-width: 80ch; }
 .d-rel a, .v-rel a { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
 .d-rk, .v-rk { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
 .v-page .lvl { margin: 22px 0 0; }
+/* [Learn] dictionary links from the beginner layer */
+.d-terms a, .v-terms a { color: inherit; text-decoration: underline dotted color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: 3px; }
+.d-terms a:hover b, .v-terms a:hover b { color: var(--accent); }

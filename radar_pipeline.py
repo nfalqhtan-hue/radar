@@ -8,6 +8,7 @@
 import os, re, sys, json, time, sqlite3, hashlib, argparse, html, logging
 import urllib.request, urllib.parse
 import explain   # [UX] beginner layer for vulnerabilities (rule-based, from the record's own facts)
+import learn_content   # [UX] Radar Learn glossary, linked from vulnerability pages
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
@@ -1109,12 +1110,21 @@ FIX_TXT = {"fixed": ("صدر تحديث لإصلاح الثغرة", "A fix has b
            "no_fix": ("لم يصدر إصلاح بعد", "No fix released yet"), "unknown": ("حالة الإصلاح غير معروفة", "Fix status unknown")}
 TONE = {"confirmed": "crit", "poc": "bad", "none": "mute", "unknown": "mute", "fixed": "good", "workaround": "warn", "no_fix": "bad"}
 NAV = [("index.html", "الرئيسية", "Home"), ("alerts.html", "الثغرات", "Vulnerabilities"), ("news.html", "الأخبار", "News"),
-       ("updates.html", "التحديثات الأمنية", "Security updates"), ("report.html#week=latest", "التقرير الأسبوعي", "Weekly report")]
+       ("updates.html", "التحديثات الأمنية", "Security updates"), ("learn.html", "تعلّم", "Learn"), ("report.html#week=latest", "التقرير الأسبوعي", "Weekly report")]
 NAV_MORE = [("dashboard.html", "الإحصائيات", "Statistics"), ("trends.html", "الاتجاهات", "Trends"), ("map.html", "خريطة التهديدات", "Threat map"),
             ("report.html#day=latest", "التقارير اليومية", "Daily reports"), ("about.html", "عن المشروع", "About")]
 
 def vpage_wanted(r):
     return r["kind"] == "vuln" and bool(CVE_RE.match(r["uid"] or "")) and (bool(r["kev"]) or r["severity"] == "critical")
+
+def term_li(t):
+    """One glossary term on a vulnerability page: Radar Learn's Arabic definition, linked to the dictionary entry."""
+    g = learn_content.GLOSSARY.get(t); x = explain.TERMS.get(t)
+    name, simple = (g[0], g[1]) if g else (x[0], x[1])
+    en = f' data-en="{html.escape(x[2], quote=True)}"' if x else ' lang="ar" dir="rtl"'
+    ben = f' data-en="{html.escape(x[0], quote=True)}"' if x else ""
+    return (f'<li><a href="../learn.html#t-{t}"><b{ben}>{html.escape(name)}</b></a>: <span{en}>{html.escape(simple)}</span></li>')
+
 
 def vuln_page(r, risk, st, fi, ex=None):
     e = lambda s: html.escape(str(s or ""), quote=True)
@@ -1176,8 +1186,7 @@ def vuln_page(r, risk, st, fi, ex=None):
     sm = ex.get("simple") or {}
     qa = "".join(f'<div class="v-qa"><dt data-en="{e(q2[0])}">{e(q1[0])}</dt><dd data-en="{e(q2[1])}">{e(q1[1])}</dd></div>'
                  for q1, q2 in zip(sm.get("ar", []), sm.get("en", [])))
-    terms = "".join(f'<li><b>{e(explain.TERMS[t][0])}</b>: <span data-en="{e(explain.TERMS[t][2])}">{e(explain.TERMS[t][1])}</span></li>'
-                    for t in sm.get("terms", []) if t in explain.TERMS)
+    terms = "".join(term_li(t) for t in sm.get("terms", []) if t in learn_content.GLOSSARY or t in explain.TERMS)
     simple_sec = (f'<section class="v-sec v-simple" data-layer="simple"><h2 data-en="In plain words">بكلام بسيط</h2><dl class="v-qas">{qa}</dl>'
                   + (f'<h3 data-en="Terms in this page">مصطلحات في هذه الصفحة</h3><ul class="v-terms">{terms}</ul>' if terms else "")
                   + '<p class="d-note" data-en="Written from this record\'s facts with fixed rules, not by a language model.">مكتوب من حقائق هذا السجل بقواعد ثابتة، وليس من نموذج لغوي.</p></section>') if qa else ""
@@ -1223,7 +1232,7 @@ def vuln_page(r, risk, st, fi, ex=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/app.css?v=r21">
+<link rel="stylesheet" href="../assets/app.css?v=r22">
 <link rel="stylesheet" href="../assets/vpage.css?v=r21">
 </head>
 <body>
@@ -1272,7 +1281,7 @@ def vuln_page(r, risk, st, fi, ex=None):
 <div class="wrap"><footer class="foot">
   <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
 </footer></div>
-<script src="../assets/core.js?v=r21"></script>
+<script src="../assets/core.js?v=r22"></script>
 </body>
 </html>
 '''

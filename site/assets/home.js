@@ -340,7 +340,24 @@
     if (!keepShown) st.shown = PAGE;
     document.body.classList.toggle("searching", !!st.q);   // while searching, the results come straight under the search box
     $("q-clear").hidden = !$("q").value; $("q-kbd").hidden = !!$("q").value;
-    renderSide(); renderFeed(); writeHash();
+    renderSide(); renderFeed(); writeHash(); renderLearnHits();
+  }
+  // ---------- [Learn] matching dictionary terms and lessons above the results while searching
+  function renderLearnHits() {
+    var box = $("learn-hits"), q = R.norm(st.q || "");
+    if (q.length < 2 || cveSearch()) { box.hidden = true; box.textContent = ""; return; }
+    R.glossary().then(function (gl) {
+      if (R.norm(st.q || "") !== q) return;   // a newer search already ran
+      var idx = R.learnIndex || {}, has = function (s) { return R.norm(String(s || "")).indexOf(q) >= 0; };
+      var ts = Object.keys(gl).map(function (k) { return gl[k]; }).filter(function (t) { return has(t.name) || has(t.key) || (q.length > 3 && has(t.simple)); }).slice(0, 4);
+      var ls = (idx.lessons || []).filter(function (l) { return has(l.title) || has(l.title_en) || (q.length > 3 && has(l.goal)); }).slice(0, 2);
+      box.textContent = "";
+      if (!ts.length && !ls.length) { box.hidden = true; return; }
+      box.appendChild(el("b", null, L("من «تعلّم مع رادار»:", "From Learn with Radar:")));
+      ts.forEach(function (t) { var a = el("a", "lh-term", t.name); a.href = "learn.html#t-" + t.key; a.title = t.simple; box.appendChild(a); });
+      ls.forEach(function (l) { var a = el("a", "lh-lesson", L("درس: ", "Lesson: ") + l.title); a.href = "learn/" + l.slug + ".html"; box.appendChild(a); });
+      box.hidden = false;
+    }, function () { box.hidden = true; });
   }
   function clearAll() { st.type = ""; st.sev = ""; st.risk = ""; st.stat = ""; st.my = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; update(); }
   // [UX] the floating sections button calls this on the home page (elsewhere it links to index.html#type=...)

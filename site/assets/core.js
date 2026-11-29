@@ -607,6 +607,14 @@
     : { cve: ["CVE", "رقم تعريف عالمي لكل ثغرة معروفة."], cvss: ["CVSS", "مقياس خطورة من 0 إلى 10؛ 9 فأكثر حرجة، و7 إلى 8.9 عالية."],
       kev: ["قائمة CISA (KEV)", "قائمة الوكالة الأمريكية للثغرات التي ثبت أن المهاجمين استغلوها."], poc: ["إثبات المفهوم (PoC)", "شيفرة أو شرح علني يبيّن أن الثغرة قابلة للاستغلال، وليس دليلاً على هجوم فعلي."],
       patch: ["التحديث الأمني", "إصدار تصلح فيه الشركة الثغرة، ولا يحميك إلا بعد تثبيته."] };
+  // Radar Learn dictionary, loaded once on first use: {key: {name, simple, tech, lesson}}
+  var glossaryP = null;
+  R.glossary = function () {
+    if (!glossaryP) glossaryP = fetch("learn/index.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { var m = {}; (d.terms || []).forEach(function (t) { if (t && t.key) m[t.key] = t; }); R.learnIndex = d; return m; })
+      .catch(function (e) { glossaryP = null; throw e; });
+    return glossaryP;
+  };
   function renderSimple(box, sm) {
     box.textContent = "";
     var qa = sm && Array.isArray(sm[R.lang]) ? sm[R.lang] : [];
@@ -614,11 +622,27 @@
     var dl = R.el("dl", "d-qa");
     qa.forEach(function (p) { if (!Array.isArray(p)) return; var w = R.el("div"); w.appendChild(R.el("dt", null, String(p[0]))); w.appendChild(R.el("dd", null, String(p[1]))); dl.appendChild(w); });
     box.appendChild(dl);
-    var ts = (sm.terms || []).filter(function (t) { return TERM[t]; });
+    var ts = (sm.terms || []).filter(function (t) { return /^[a-z0-9-]+$/.test(t); });
     if (ts.length) {
       var ul = R.el("ul", "d-terms");
-      ts.forEach(function (t) { var li = R.el("li"); li.appendChild(R.el("b", null, TERM[t][0] + ": ")); li.appendChild(document.createTextNode(TERM[t][1])); ul.appendChild(li); });
-      box.appendChild(R.el("h4", null, L("مصطلحات", "Terms"))); box.appendChild(ul);
+      // each term links to its Radar Learn dictionary entry; definitions come from learn/index.json (Arabic), with the
+      // built-in English lines for the core terms. Until the dictionary loads, the built-in lines are shown.
+      var fill = function (gl) {
+        ul.textContent = "";
+        ts.forEach(function (t) {
+          var g = gl && gl[t], b = TERM[t];
+          if (!g && !b) return;
+          var li = R.el("li"), a = R.el("a"); a.href = "learn.html#t-" + t;
+          a.appendChild(R.el("b", null, (R.en && b ? b[0] : g ? g.name : b[0])));
+          li.appendChild(a); li.appendChild(document.createTextNode(": "));
+          var sp = R.el("span", null, R.en && b ? b[1] : g ? g.simple : b[1]);
+          if (R.en && !b) { sp.lang = "ar"; sp.dir = "rtl"; }
+          li.appendChild(sp); ul.appendChild(li);
+        });
+      };
+      fill(null);
+      box.appendChild(R.el("h4", null, L("مصطلحات (من قاموس رادار)", "Terms (from the Radar dictionary)"))); box.appendChild(ul);
+      R.glossary().then(fill, function () {});
     }
     box.appendChild(R.el("p", "d-note", L("مكتوب من حقائق هذا السجل بقواعد ثابتة، وليس من نموذج لغوي.", "Written from this record's facts with fixed rules, not by a language model.")));
   }

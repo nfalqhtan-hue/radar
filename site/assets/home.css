@@ -360,3 +360,10 @@ body.searching .top-head .lede { display: none; }
 @media (max-width: 1000px) { .today-grid { grid-template-columns: minmax(0, 1fr); } .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .explore-grid { grid-template-columns: minmax(0, 1fr); } }
 body.searching .today, body.searching .explore { display: none; }
+/* [Learn] dictionary and lesson hits while searching */
+.learn-hits { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 12px; font-size: 14px; }
+.learn-hits[hidden] { display: none; }
+.learn-hits b { color: var(--muted); font-weight: 600; }
+.learn-hits a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; }
+.learn-hits a:hover { border-color: var(--accent); color: var(--accent); }
+.learn-hits .lh-lesson { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }

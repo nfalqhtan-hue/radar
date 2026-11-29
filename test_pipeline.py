@@ -552,4 +552,13 @@ check("simple: proof of concept is described as public exploit details, not as a
 TL = ex_.timeline({"nvd_published": "2026-11-20T10:00:00", "created": "2026-11-21T01:00:00+00:00", "kev": 1, "kev_added": "2026-11-22",
                    "kev_due": "2026-12-13", "modified": None, "source": "NVD"}, {"src": "vendor", "date": "2026-11-23T00:00:00+00:00"})
 check("timeline: only dated events, oldest first, missing dates left out", [d for d, _, _ in TL] == ["2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-12-13"])
+# [Learn] every term the beginner layer can emit has a dictionary entry; lessons link only to lessons and terms that exist
+import re as re_, learn_content as LC_
+_keys = set(ex_.TERMS) | {v[4] for v in ex_.CWE.values() if v[4]}
+check("learn: every beginner-layer term has a dictionary entry", _keys <= set(LC_.GLOSSARY))
+_slugs = {l["slug"] for l in LC_.LESSONS}
+check("learn: lesson links, term keys and categories are valid", all(set(l["next"]) <= _slugs and set(l["terms"]) <= set(LC_.GLOSSARY)
+      and l["cat"] in {c[0] for c in LC_.CATS} for l in LC_.LESSONS) and all(g[3] in _slugs or not g[3] for g in LC_.GLOSSARY.values()))
+check("learn: every lesson has a goal, an example, https references and a valid topic pattern",
+      all(l["goal"] and l["example"][1] and l["refs"] and all(u.startswith("https://") for _, u in l["refs"]) and re_.compile(l["match"]) for l in LC_.LESSONS))
 print(f"\n{ok} checks passed")
