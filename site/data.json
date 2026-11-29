@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T01:08:23+00:00",
+ "generated_at": "2026-11-29T01:18:20+00:00",
  "risk_model": {
   "weights": {
    "cvss": 35,
@@ -42,7 +42,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138094",
@@ -59,7 +62,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 23,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138096",
@@ -76,7 +82,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138092",
@@ -93,7 +102,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 26,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138090",
@@ -110,7 +122,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 47,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138091",
@@ -127,7 +142,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 84,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138089",
@@ -144,7 +162,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138088",
@@ -161,7 +182,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138087",
@@ -178,7 +202,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 74,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138086",
@@ -195,7 +222,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 71,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138085",
@@ -212,7 +242,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 69,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138082",
@@ -229,7 +262,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 84,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138083",
@@ -246,7 +282,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 74,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138084",
@@ -263,7 +302,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 69,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "82207b12919d663e",
@@ -295,7 +337,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138079",
@@ -312,7 +357,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138080",
@@ -329,7 +377,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138081",
@@ -346,7 +397,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 62,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-126988",
@@ -363,7 +417,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 31,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "73f44d865de34c8b",
@@ -395,7 +452,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138076",
@@ -412,7 +472,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "93ca052fbba1189d",
@@ -474,7 +537,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138294",
@@ -491,7 +557,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138295",
@@ -508,7 +577,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138299",
@@ -525,7 +597,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138300",
@@ -542,7 +617,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 19,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138301",
@@ -559,7 +637,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138074",
@@ -576,7 +657,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 74,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138075",
@@ -593,7 +677,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138261",
@@ -610,7 +697,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138262",
@@ -627,7 +717,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138054",
@@ -644,7 +737,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 69,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138055",
@@ -661,7 +757,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 74,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138056",
@@ -678,7 +777,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "a50bf0a6ff6d3ce0",
@@ -725,7 +827,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 69,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "80c984f58bc26e2f",
@@ -757,7 +862,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138051",
@@ -774,7 +882,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138052",
@@ -791,7 +902,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138255",
@@ -808,7 +922,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 19,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138050",
@@ -825,7 +942,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 74,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "765ab0a36bed52be",
@@ -857,7 +977,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 63,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138049",
@@ -874,7 +997,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138039",
@@ -891,7 +1017,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-5771",
@@ -908,7 +1037,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138037",
@@ -925,7 +1057,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138038",
@@ -942,7 +1077,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138005",
@@ -959,7 +1097,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 47,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138036",
@@ -976,7 +1117,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "ed56aac972a34714",
@@ -1008,7 +1152,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": null,
-   "risk_level": "unknown"
+   "risk_level": "unknown",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-112233",
@@ -1025,7 +1172,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": null,
-   "risk_level": "unknown"
+   "risk_level": "unknown",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-112234",
@@ -1042,7 +1192,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": null,
-   "risk_level": "unknown"
+   "risk_level": "unknown",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-112235",
@@ -1059,7 +1212,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": null,
-   "risk_level": "unknown"
+   "risk_level": "unknown",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123654",
@@ -1076,7 +1232,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": null,
-   "risk_level": "unknown"
+   "risk_level": "unknown",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-112231",
@@ -1093,7 +1252,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": null,
-   "risk_level": "unknown"
+   "risk_level": "unknown",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138161",
@@ -1110,7 +1272,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138162",
@@ -1127,7 +1292,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138163",
@@ -1144,7 +1312,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138164",
@@ -1161,7 +1332,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 19,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138158",
@@ -1178,7 +1352,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138159",
@@ -1195,7 +1372,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138160",
@@ -1212,7 +1392,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138154",
@@ -1229,7 +1412,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 39,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138153",
@@ -1246,7 +1432,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138122",
@@ -1263,7 +1452,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138148",
@@ -1280,7 +1472,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138149",
@@ -1297,7 +1492,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138150",
@@ -1314,7 +1512,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138151",
@@ -1331,7 +1532,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138152",
@@ -1348,7 +1552,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138117",
@@ -1365,7 +1572,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138118",
@@ -1382,7 +1592,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138119",
@@ -1399,7 +1612,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 41,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138120",
@@ -1416,7 +1632,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138121",
@@ -1433,7 +1652,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-107951",
@@ -1450,7 +1672,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 20,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "59992b622cec80d9",
@@ -1482,7 +1707,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 84,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-107967",
@@ -1499,7 +1727,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 10,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "34515dc04fe5bf91",
@@ -1531,7 +1762,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 81,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "8c4af505888b41dc",
@@ -1563,7 +1797,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137974",
@@ -1580,7 +1817,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "17214fd653db8eee",
@@ -1612,7 +1852,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 31,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138034",
@@ -1629,7 +1872,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138048",
@@ -1646,7 +1892,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138027",
@@ -1663,7 +1912,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138028",
@@ -1680,7 +1932,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138029",
@@ -1697,7 +1952,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 26,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138030",
@@ -1714,7 +1972,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 21,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138031",
@@ -1731,7 +1992,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138032",
@@ -1748,7 +2012,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 28,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137898",
@@ -1765,7 +2032,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-138026",
@@ -1782,7 +2052,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-131776",
@@ -1799,7 +2072,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "c33ac200edb1beb1",
@@ -1831,7 +2107,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-136113",
@@ -1848,7 +2127,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 45,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-136115",
@@ -1865,7 +2147,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 47,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134129",
@@ -1882,7 +2167,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-136112",
@@ -1899,7 +2187,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-136114",
@@ -1916,7 +2207,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-136116",
@@ -1933,7 +2227,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "72cf1a5347d22a62",
@@ -2001,7 +2298,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81045",
@@ -2018,7 +2318,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81047",
@@ -2035,7 +2338,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81050",
@@ -2052,7 +2358,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 18,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81053",
@@ -2069,7 +2378,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81054",
@@ -2086,7 +2398,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81055",
@@ -2103,7 +2418,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 18,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81041",
@@ -2120,7 +2438,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81042",
@@ -2137,7 +2458,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 19,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-81044",
@@ -2154,7 +2478,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 28,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137997",
@@ -2171,7 +2498,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137998",
@@ -2188,7 +2518,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137999",
@@ -2205,7 +2538,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137992",
@@ -2222,7 +2558,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137993",
@@ -2239,7 +2578,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137994",
@@ -2256,7 +2598,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137995",
@@ -2273,7 +2618,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137996",
@@ -2290,7 +2638,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137684",
@@ -2307,7 +2658,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 74,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "8b62149719af4472",
@@ -2354,7 +2708,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 23,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80509",
@@ -2371,7 +2728,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 16,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80510",
@@ -2388,7 +2748,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80511",
@@ -2405,7 +2768,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80512",
@@ -2422,7 +2788,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137970",
@@ -2439,7 +2808,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137971",
@@ -2456,7 +2828,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137972",
@@ -2473,7 +2848,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137973",
@@ -2490,7 +2868,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137977",
@@ -2507,7 +2888,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137978",
@@ -2524,7 +2908,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137979",
@@ -2541,7 +2928,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137964",
@@ -2558,7 +2948,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 47,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137965",
@@ -2575,7 +2968,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137966",
@@ -2592,7 +2988,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137967",
@@ -2609,7 +3008,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137968",
@@ -2626,7 +3028,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137969",
@@ -2643,7 +3048,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137958",
@@ -2660,7 +3068,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137959",
@@ -2677,7 +3088,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 39,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137960",
@@ -2694,7 +3108,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137961",
@@ -2711,7 +3128,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137962",
@@ -2728,7 +3148,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137963",
@@ -2745,7 +3168,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137952",
@@ -2762,7 +3188,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137953",
@@ -2779,7 +3208,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 42,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137954",
@@ -2796,7 +3228,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137955",
@@ -2813,7 +3248,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137956",
@@ -2830,7 +3268,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137957",
@@ -2847,7 +3288,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 39,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135974",
@@ -2864,7 +3308,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135979",
@@ -2881,7 +3328,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135980",
@@ -2898,7 +3348,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135983",
@@ -2915,7 +3368,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-136118",
@@ -2932,7 +3388,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-136119",
@@ -2949,7 +3408,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137951",
@@ -2966,7 +3428,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 28,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135926",
@@ -2983,7 +3448,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135939",
@@ -3000,7 +3468,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135945",
@@ -3017,7 +3488,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135957",
@@ -3034,7 +3508,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135962",
@@ -3051,7 +3528,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135968",
@@ -3068,7 +3548,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 42,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134992",
@@ -3085,7 +3568,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135019",
@@ -3102,7 +3588,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135024",
@@ -3119,7 +3608,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-130828",
@@ -3136,7 +3628,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-133363",
@@ -3153,7 +3648,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-133364",
@@ -3170,7 +3668,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-133396",
@@ -3187,7 +3688,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134483",
@@ -3204,7 +3708,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-102962",
@@ -3221,7 +3728,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 23,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-102963",
@@ -3238,7 +3748,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-104928",
@@ -3255,7 +3768,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 17,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80505",
@@ -3272,7 +3788,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80506",
@@ -3289,7 +3808,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80507",
@@ -3306,7 +3828,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80508",
@@ -3323,7 +3848,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-85252",
@@ -3340,7 +3868,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-4641",
@@ -3357,7 +3888,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-4642",
@@ -3374,7 +3908,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-124825",
@@ -3391,7 +3928,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 28,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-129817",
@@ -3408,7 +3948,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": null,
-   "risk_level": "unknown"
+   "risk_level": "unknown",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-110739",
@@ -3425,7 +3968,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 42,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "2778b393e6347199",
@@ -3487,7 +4033,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 45,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80504",
@@ -3504,7 +4053,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 26,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80484",
@@ -3521,7 +4073,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80485",
@@ -3538,7 +4093,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80498",
@@ -3555,7 +4113,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80499",
@@ -3572,7 +4133,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80500",
@@ -3589,7 +4153,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80501",
@@ -3606,7 +4173,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80502",
@@ -3623,7 +4193,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80503",
@@ -3640,7 +4213,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137940",
@@ -3657,7 +4233,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137942",
@@ -3674,7 +4253,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137943",
@@ -3691,7 +4273,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 31,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80480",
@@ -3708,7 +4293,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 32,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80481",
@@ -3725,7 +4313,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80482",
@@ -3742,7 +4333,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 19,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-80483",
@@ -3759,7 +4353,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135923",
@@ -3776,7 +4373,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135953",
@@ -3793,7 +4393,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137936",
@@ -3810,7 +4413,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 28,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137937",
@@ -3827,7 +4433,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137938",
@@ -3844,7 +4453,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137939",
@@ -3861,7 +4473,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134994",
@@ -3878,7 +4493,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 47,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135009",
@@ -3895,7 +4513,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 45,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134987",
@@ -3912,7 +4533,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 42,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134993",
@@ -3929,7 +4553,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135032",
@@ -3946,7 +4573,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135048",
@@ -3963,7 +4593,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 41,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135278",
@@ -3980,7 +4613,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 29,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-124727",
@@ -3997,7 +4633,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-124728",
@@ -4014,7 +4653,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-124981",
@@ -4031,7 +4673,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 43,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134708",
@@ -4048,7 +4693,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 42,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134956",
@@ -4065,7 +4713,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 34,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134982",
@@ -4082,7 +4733,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134983",
@@ -4099,7 +4753,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-118968",
@@ -4116,7 +4773,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 11,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123757",
@@ -4133,7 +4793,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123758",
@@ -4150,7 +4813,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123759",
@@ -4167,7 +4833,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 28,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123760",
@@ -4184,7 +4853,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 33,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123761",
@@ -4201,7 +4873,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 41,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123762",
@@ -4218,7 +4893,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 37,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-123764",
@@ -4235,7 +4913,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 38,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "61bc2845fc1abfab",
@@ -4267,7 +4948,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 25,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-85565",
@@ -4284,7 +4968,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 20,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-85566",
@@ -4301,7 +4988,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 28,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-85567",
@@ -4318,7 +5008,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 20,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137910",
@@ -4335,7 +5028,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 26,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137911",
@@ -4352,7 +5048,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 26,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-85561",
@@ -4369,7 +5068,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-85562",
@@ -4386,7 +5088,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-85563",
@@ -4403,7 +5108,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137905",
@@ -4420,7 +5128,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137906",
@@ -4437,7 +5148,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 27,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137907",
@@ -4454,7 +5168,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 36,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137908",
@@ -4471,7 +5188,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137909",
@@ -4488,7 +5208,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 24,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135948",
@@ -4505,7 +5228,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135950",
@@ -4522,7 +5248,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137744",
@@ -4539,7 +5268,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 67,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137745",
@@ -4556,7 +5288,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 30,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-137746",
@@ -4573,7 +5308,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 75,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "none",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134963",
@@ -4590,7 +5328,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 45,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135930",
@@ -4607,7 +5348,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 44,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-135933",
@@ -4624,7 +5368,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 47,
-   "risk_level": "medium"
+   "risk_level": "medium",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-134957",
@@ -4641,7 +5388,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 35,
-   "risk_level": "low"
+   "risk_level": "low",
+   "expl": "none",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "4895aa5a5bc0ae74",
@@ -4900,7 +5650,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 100,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-129243",
@@ -4917,7 +5670,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 100,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "b48a0d6824bd0643",
@@ -5514,7 +6270,10 @@
    "sum_src": "template",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 100,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "0a95f1b09baa5bea",
@@ -6400,7 +7159,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 99,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-133469",
@@ -6417,7 +7179,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 94,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": true,
+   "fix": "fixed"
   },
   {
    "id": "CVE-2025-41450",
@@ -6434,7 +7199,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 91,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2023-25914",
@@ -6451,7 +7219,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 96,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2023-25915",
@@ -6468,7 +7239,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 96,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-133324",
@@ -6485,7 +7259,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 83,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "workaround"
   },
   {
    "id": "CVE-2026-133275",
@@ -6502,7 +7279,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 83,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "workaround"
   },
   {
    "id": "CVE-2026-133311",
@@ -6519,7 +7299,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 85,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "workaround"
   },
   {
    "id": "CVE-2026-133303",
@@ -6536,7 +7319,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 99,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "workaround"
   },
   {
    "id": "CVE-2026-133323",
@@ -6553,7 +7339,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 99,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "workaround"
   },
   {
    "id": "79070e62a418859b",
@@ -7223,7 +8012,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 95,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "workaround"
   },
   {
    "id": "CVE-2026-131914",
@@ -7240,7 +8032,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 99,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "workaround"
   },
   {
    "id": "CVE-2026-132165",
@@ -7257,7 +8052,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 100,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "5326978d09caca4b",
@@ -7441,7 +8239,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 94,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "fixed"
   },
   {
    "id": "CVE-2026-134624",
@@ -7458,7 +8259,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 94,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "791eea4767a7c389",
@@ -7716,7 +8520,10 @@
    "sum_src": "failed",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 93,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "fixed"
   },
   {
    "id": "CVE-2026-123890",
@@ -7733,7 +8540,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 93,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": true,
+   "fix": "fixed"
   },
   {
    "id": "CVE-2025-42884",
@@ -7750,7 +8560,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 86,
-   "risk_level": "high"
+   "risk_level": "high",
+   "expl": "confirmed",
+   "pub_exploit": false,
+   "fix": "unknown"
   },
   {
    "id": "CVE-2026-76466",
@@ -7767,7 +8580,10 @@
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
    "risk": 98,
-   "risk_level": "critical"
+   "risk_level": "critical",
+   "expl": "confirmed",
+   "pub_exploit": true,
+   "fix": "unknown"
   },
   {
    "id": "07b7afd7782b78ff",
