@@ -311,7 +311,7 @@
   function update(keepShown) {
     if (!keepShown) st.shown = PAGE;
     document.body.classList.toggle("searching", !!st.q);   // while searching, the results come straight under the search box
-    $("q-clear").hidden = !$("q").value;
+    $("q-clear").hidden = !$("q").value; $("q-kbd").hidden = !!$("q").value;
     renderSide(); renderFeed(); writeHash();
   }
   function clearAll() { st.type = ""; st.sev = ""; st.risk = ""; st.stat = ""; st.my = ""; st.q = ""; st.since = ""; st.newOnly = false; $("q").value = ""; update(); }
@@ -341,16 +341,10 @@
     var crit = c.filter(function (it) { return it.severity === "critical"; }).length;
     var kev = c.filter(function (it) { return it.kev; }).length;
     var lede = $("lede"); lede.textContent = "";
-    if (c.length && R.en) {
-      if (crit) lede.appendChild(el("strong", null, crit + " critical " + (crit === 1 ? "vulnerability" : "vulnerabilities")));
-      if (crit && kev) lede.appendChild(document.createTextNode(" by score, and "));
-      if (kev) lede.appendChild(el("strong", null, kev + " that attackers are known to have exploited"));
-      lede.appendChild(document.createTextNode((kev ? ", per CISA" : " by score") + ". Start with these."));
-    } else if (c.length) {
-      if (crit) lede.appendChild(el("strong", null, R.count(crit, "ثغرة حرجة واحدة", "ثغرتان حرجتان", "ثغرات حرجة", "ثغرة حرجة")));
-      if (crit && kev) lede.appendChild(document.createTextNode(" حسب درجتها، و"));
-      if (kev) lede.appendChild(el("strong", null, R.count(kev, "ثغرة واحدة", "ثغرتان", "ثغرات", "ثغرة") + " ثبت أن المهاجمين استغلوها"));
-      lede.appendChild(document.createTextNode((kev ? " بحسب وكالة CISA" : " حسب درجتها") + ". ابدأ بهذه."));
+    if (c.length) {
+      lede.appendChild(document.createTextNode(L("ابدأ من هنا: ", "Start here: ")));
+      lede.appendChild(el("strong", null, kev ? L("ما ثبت استغلاله أولاً", "known exploited first") : L("الأعلى خطراً أولاً", "highest risk first")));
+      lede.appendChild(document.createTextNode(L("، ثم الأعلى في درجة الخطر. الاستغلال والإصلاح ظاهران على كل بطاقة.", ", then by risk score. Exploitation and fix status are on every card.")));
     } else lede.textContent = L("لا شيء عاجل الآن: لا ثغرات حرجة ولا مستغلة في بيانات الرادار. آخر الأخبار في الأسفل.", "Nothing urgent right now: no critical or exploited vulnerabilities in the radar's data. The latest news is below.");
     var ol = $("now"); ol.textContent = ""; topIds = {};
     if (!c.length) { var q = el("li", "now-empty"); q.appendChild(el("b", null, L("الوضع هادئ", "All quiet"))); q.appendChild(el("span", null, L("سنعرض هنا أي ثغرة حرجة أو مستغلة فور رصدها.", "Any critical or exploited vulnerability will show here as soon as it is detected."))); ol.appendChild(q); }
@@ -561,7 +555,7 @@
   var deb;
   $("q").addEventListener("input", function (e) {
     clearTimeout(deb);
-    $("q-clear").hidden = !e.target.value;
+    $("q-clear").hidden = !e.target.value; $("q-kbd").hidden = !!e.target.value;
     deb = setTimeout(function () {
       st.q = e.target.value.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80);
       if (st.q) loadDet();   // البحث يشمل الوصف الأصلي، فنحمّله عند أول بحث
@@ -569,6 +563,18 @@
     }, 160);
   });
   $("q").addEventListener("keydown", function (e) { if (e.key === "Escape" && this.value) { this.value = ""; st.q = ""; update(); } });
+  // "/" jumps to the search box from anywhere on the page (not while typing in a field)
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (document.querySelector("dialog[open]")) return;
+    e.preventDefault(); $("q").focus(); $("q").select();
+  });
+  var tt = $("to-top"), ttOn = false;
+  window.addEventListener("scroll", function () {
+    var on = window.scrollY > 1400; if (on === ttOn) return; ttOn = on; tt.hidden = !on;
+  }, { passive: true });
+  tt.onclick = function () { window.scrollTo({ top: 0, behavior: R.reduced ? "auto" : "smooth" }); setTimeout(function () { $("q").focus({ preventScroll: true }); }, R.reduced ? 0 : 450); };
   $("q-clear").onclick = function () { $("q").value = ""; st.q = ""; update(); $("q").focus(); };
   $("clear").onclick = clearAll;
   $("newonly").onclick = function () { st.newOnly = !st.newOnly; update(); };

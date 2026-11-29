@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css?v=r12">
-<link rel="stylesheet" href="assets/home.css?v=r12">
+<link rel="stylesheet" href="assets/home.css?v=r14">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the feed">انتقل إلى الخلاصة</a>
@@ -57,6 +57,7 @@
         <label class="sr" for="q" data-en="Search">بحث</label>
         <svg class="q-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input class="search" id="q" type="search" placeholder="ابحث برقم CVE أو اسم منتج أو كلمة" data-en-placeholder="Search by CVE number, product or keyword" autocomplete="off" maxlength="80" enterkeyhint="search" aria-describedby="q-hint" aria-controls="feed">
+        <kbd class="q-kbd" id="q-kbd" title="اضغط / للبحث" data-en-title="Press / to search">/</kbd>
         <button class="q-clear" id="q-clear" type="button" aria-label="مسح البحث" data-en-aria-label="Clear search" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       </div>
       <div class="q-sub">
@@ -173,25 +174,14 @@
 </div>
 
 <div class="wrap">
-  <section class="how" aria-labelledby="how-h">
-    <h2 id="how-h" data-en="How the radar works">كيف يعمل الرادار</h2>
-    <p class="intro" data-en="The radar runs on one of our computers and updates every hour. Arabic summaries are written by a language model running on the same machine (Qwen3); each vulnerability's severity score is copied as-is from the US NVD database.">يعمل الرادار على جهاز أحدنا ويتحدث كل ساعة. الملخصات يكتبها نموذج لغوي يعمل على الجهاز نفسه (Qwen3)، ودرجة خطورة كل ثغرة منقولة كما هي من قاعدة NVD الأمريكية.</p>
-    <ol class="steps">
-      <li><b data-en="Fetch">الجلب</b><span data-en="From NVD, CISA's exploited list and tech news feeds">من NVD وقائمة CISA للثغرات المستغلة وخلاصات أخبار تقنية</span></li>
-      <li><b data-en="Clean">التنظيف</b><span data-en="Remove duplicates and normalize the format">إزالة التكرار وتوحيد الصيغة</span></li>
-      <li><b data-en="Classify">التصنيف</b><span data-en="Type, affected system and severity">النوع والنظام المتأثر ودرجة الخطورة</span></li>
-      <li><b data-en="Summarize">التلخيص</b><span data-en="One or two Arabic sentences from the source text only">سطر أو سطران بالعربية من نص المصدر فقط</span></li>
-      <li><b data-en="Verify">التحقق</b><span data-en="Match the CVE number and date, and check summary quality">مطابقة رقم CVE والتاريخ، وفحص جودة الملخص</span></li>
-      <li><b data-en="Publish and alert">النشر والتنبيه</b><span data-en="Update this page, and send a Telegram message for critical or exploited vulnerabilities">تحديث هذه الصفحة، ورسالة تيليجرام عند ظهور ثغرة حرجة أو مستغلة</span></li>
-    </ol>
-  </section>
   <footer class="foot">
     <p data-en="A graduation project by Abdullah Talal Alqahtani and Abdullah Yaqoub Alkhalifa.">مشروع تخرج من إعداد عبدالله طلال القحطاني وعبدالله يعقوب الخليفة.</p>
-    <p data-en="Summaries are machine-written and can be wrong. Check the source before acting on them.">الملخصات يكتبها نموذج آلي وقد يخطئ، فارجع إلى المصدر قبل أن تتصرف بناءً عليها.</p>
+    <p><span data-en="Summaries are machine-written and can be wrong. Check the source before acting on them.">الملخصات يكتبها نموذج آلي وقد يخطئ، فارجع إلى المصدر قبل أن تتصرف بناءً عليها.</span> <a href="about.html#h-how" data-en="How the radar works">كيف يعمل الرادار</a></p>
   </footer>
 </div>
 
+<button class="to-top" id="to-top" type="button" aria-label="العودة إلى البحث أعلى الصفحة" data-en-aria-label="Back to the search at the top" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <script src="assets/core.js?v=r13"></script>
-<script src="assets/home.js?v=r12"></script>
+<script src="assets/home.js?v=r14"></script>
 </body>
 </html>

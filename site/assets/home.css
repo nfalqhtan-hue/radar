@@ -277,3 +277,10 @@ body.searching .scope { padding-bottom: 14px; }
 .rp-t { color: #E6EAF2; font-size: 13.5px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rp-m { color: #93A0B8; font-size: 12.5px; }
 .link-bad { color: var(--s-high); font-size: 12.5px; font-weight: 600; }
+
+/* ===== [UX] search shortcut hint, back-to-top ===== */
+.q-kbd { position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%); min-width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid #3A5385; border-radius: 6px; color: #A3AFC6; font: 600 13px/1 var(--f-body); pointer-events: none; }
+@media (pointer: coarse), (max-width: 700px) { .q-kbd { display: none; } }
+.to-top { position: fixed; inset-inline-end: 18px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: 0 6px 18px rgba(10, 20, 40, .18); cursor: pointer; }
+.to-top:hover { border-color: var(--accent); color: var(--accent); }
+@media print { .to-top { display: none !important; } }
