@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-nofab>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رادار التقنية: نسخة العرض</title>
+<meta name="description" content="نسخة عرض مختصرة من رادار التقنية، ببيانات حقيقية مجمّدة من لحظة واحدة.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1428">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230A1428'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23C9A063' stroke-width='1.5'/%3E%3Cpath d='M16 16 L16 2 A14 14 0 0 1 28 9 Z' fill='%23C9A063'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/dashboard.css">
+<link rel="stylesheet" href="assets/map.css">
+<link rel="stylesheet" href="assets/demo.css">
+<script src="assets/early.js"></script>
+</head>
+<body>
+<a class="skip" href="#s-radar">انتقل إلى الرادار</a>
+
+<!-- 1. الرادار والبحث وأخطر الثغرات -->
+<header class="scope slide" id="s-radar" data-title="الرادار">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="#s-radar" aria-label="رادار التقنية، أول العرض">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#2A4170"/><circle cx="16" cy="16" r="9" fill="none" stroke="#2A4170"/><path d="M16 16 L16 1 A15 15 0 0 1 29 8.5 Z" fill="#C9A063" opacity=".85"/><circle cx="16" cy="16" r="2" fill="#C9A063"/></svg>
+        <b>رادار التقنية</b>
+      </a>
+      <nav class="nav" aria-label="أقسام العرض">
+        <a href="#s-radar" aria-current="true">الرادار</a>
+        <a href="#s-map">الخريطة</a>
+        <a href="#s-news">التحديثات والأخبار</a>
+        <a href="#s-how">كيف يشتغل</a>
+        <a href="#s-end">الخاتمة</a>
+      </nav>
+      <div class="top-actions">
+        <span class="status snap" id="status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text" id="status-text">جارٍ التحميل</span></span>
+        <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي والفاتح">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="top-head">
+      <h1>ما يحتاج انتباهك الآن</h1>
+      <p class="lede">نرصدُ الخطرَ ساعةً بساعة، ونوصلُ لك الحلَّ بوضوحٍ وسرعة.</p>
+    </div>
+
+    <search class="qbar" role="search" aria-label="البحث في الرادار">
+      <div class="q-field">
+        <label class="sr" for="q">بحث</label>
+        <svg class="q-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input class="search" id="q" type="search" placeholder="ابحث برقم CVE أو اسم منتج أو كلمة" autocomplete="off" maxlength="80" enterkeyhint="search">
+        <kbd class="q-kbd" id="q-kbd" title="اضغط / للبحث">/</kbd>
+        <button class="q-clear" id="q-clear" type="button" aria-label="مسح البحث" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="q-sub">
+        <p class="q-hint"><span>جرّب:</span></p>
+        <div class="q-sugg" id="q-sugg"></div>
+        <p class="updated" id="updated"></p>
+      </div>
+    </search>
+    <div class="dm-results" id="results" aria-live="polite" hidden></div>
+
+    <ul class="kpis" id="kpis" aria-label="أرقام من بيانات الرادار"></ul>
+
+    <div class="hero">
+      <figure class="radar" id="radar">
+        <svg viewBox="-112 -112 224 224" role="img" aria-labelledby="radar-cap">
+          <defs>
+            <linearGradient id="sweep-g" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#C9A063" stop-opacity="0"/>
+              <stop offset="1" stop-color="#C9A063" stop-opacity=".42"/>
+            </linearGradient>
+          </defs>
+          <g id="grid"></g>
+          <g class="sweep"><path d="M0 0 L-60 -85 A104 104 0 0 1 0 -104 Z" fill="url(#sweep-g)"/><line x1="0" y1="0" x2="0" y2="-104" stroke="#C9A063" stroke-width=".9" opacity=".95"/></g>
+          <g id="blips"></g>
+          <circle r="2.2" fill="#C9A063"/>
+          <text class="radar-load" id="radar-load" y="22">جارٍ المسح…</text>
+        </svg>
+        <div class="radar-mode" id="radar-mode" role="group" aria-label="ما يظهر على الرادار">
+          <button type="button" data-m="key" aria-pressed="true">المهم فقط</button>
+          <button type="button" data-m="vul" aria-pressed="false">كل الثغرات</button>
+          <button type="button" data-m="all" aria-pressed="false">كل العناصر</button>
+        </div>
+        <div class="radar-pop" id="radar-pop" role="dialog" aria-labelledby="radar-pop-h" hidden></div>
+        <figcaption class="radar-key"><span class="sr" id="radar-cap">خريطة رادار لعناصر آخر 24 ساعة</span>
+          <span class="radar-count" id="radar-count"></span>
+          <span class="k" style="--c:#FF6B66">حرجة</span><span class="k" style="--c:#FF9F4D">عالية</span><span class="k" style="--c:#E8C547">متوسطة</span><span class="k" style="--c:#5FCB8D">منخفضة</span><span class="k" style="--c:#D7AE6E">أخبار وتحديثات</span>
+        </figcaption>
+        <div class="radar-tip" id="tip" role="presentation"></div>
+      </figure>
+      <section class="now-panel" aria-labelledby="now-h">
+        <div class="now-panel-head">
+          <h2 id="now-h"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4m0 3v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>أخطر الثغرات في اللقطة</h2>
+        </div>
+        <p class="now-note" id="lede"></p>
+        <ol class="now-list" id="now"></ol>
+      </section>
+    </div>
+  </div>
+</header>
+
+<!-- 2. خريطة التهديدات -->
+<section class="slide dm-sec" id="s-map" data-title="الخريطة" aria-labelledby="map-h">
+  <div class="wrap">
+    <div class="dm-head">
+      <h2 id="map-h">خريطة التهديدات</h2>
+      <p>أين وقعت الهجمات، ومن نُسبت إليه. الموقع مأخوذ من كلمات الخبر نفسه ومقتبس تحت كل حادثة، ولا نخمّنه.</p>
+    </div>
+    <div class="m-filters">
+      <div class="seg" id="f-days" role="group" aria-label="الفترة">
+        <button type="button" data-v="1">24 ساعة</button>
+        <button type="button" data-v="7">7 أيام</button>
+        <button type="button" data-v="30">30 يوماً</button>
+      </div>
+      <div class="seg" id="f-role" role="group" aria-label="نوع الموقع">
+        <button type="button" data-v="">الكل</button>
+        <button type="button" data-v="origin">منسوبة إليها</button>
+        <button type="button" data-v="victim">مكان المستهدَف</button>
+      </div>
+      <label class="m-sel"><span>التصنيف</span> <select id="f-cat"></select></label>
+      <label class="m-sel" hidden><span>الخطورة</span> <select id="f-sev"></select></label>
+    </div>
+    <div id="state"></div>
+    <div class="m-wrap">
+      <div class="m-map card" id="map-box">
+        <div class="m-legend" id="legend"></div>
+        <div id="map" class="m-svg-wrap" aria-describedby="map-note"></div>
+        <p class="m-note" id="map-note"></p>
+      </div>
+      <aside class="m-panel card" id="panel" aria-live="polite"></aside>
+    </div>
+    <div hidden><div id="t-countries"></div><ul id="unloc"></ul></div>
+  </div>
+</section>
+
+<!-- 3. التحديثات والأخبار -->
+<section class="scope slide dm-sec" id="s-news" data-title="التحديثات والأخبار" aria-labelledby="news-h">
+  <div class="wrap">
+    <div class="dm-head">
+      <h2 id="news-h">التحديثات الأمنية والأخبار</h2>
+      <p>من نشرات الشركات الرسمية ومواقع الأخبار التقنية، ملخصة بالعربي ومعها رابط مصدرها.</p>
+    </div>
+    <h3 class="dm-sub">آخر التحديثات الأمنية</h3>
+    <div class="today-grid dm-grid" id="updates"></div>
+    <h3 class="dm-sub">آخر الأخبار</h3>
+    <div class="today-grid dm-grid" id="news"></div>
+  </div>
+</section>
+
+<!-- 4. كيف يشتغل رادار -->
+<section class="slide dm-sec" id="s-how" data-title="كيف يشتغل" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="dm-head">
+      <h2 id="how-h">كيف يشتغل رادار</h2>
+      <p>وكيل آلي يعيد هذه الخطوات كل ساعة على جهاز واحد، بدون خوادم مدفوعة.</p>
+    </div>
+    <ol class="dm-steps" id="steps"></ol>
+    <div class="dm-example card" id="example"></div>
+  </div>
+</section>
+
+<!-- 5. الخاتمة -->
+<section class="scope slide dm-end" id="s-end" data-title="الخاتمة" aria-labelledby="end-h">
+  <div class="wrap">
+    <svg class="dm-end-radar" viewBox="-110 -110 220 220" aria-hidden="true">
+      <circle r="104" class="r1"/><circle r="70" class="r1"/><circle r="36" class="r1"/>
+      <g class="dm-end-sweep"><path d="M0 0 L-60 -85 A104 104 0 0 1 0 -104 Z" fill="url(#sweep-g)"/><line x1="0" y1="0" x2="0" y2="-104" stroke="#C9A063" stroke-width="1.2"/></g>
+      <circle r="3" fill="#C9A063"/>
+    </svg>
+    <p class="dm-end-1">تابع أخطر الثغرات أول بأول</p>
+    <h2 id="end-h" class="dm-end-2">خلك واعي</h2>
+    <p class="dm-end-3">مع رادار التقنية</p>
+    <a class="dm-end-link" href="https://nfalqhtan-hue.github.io/radar/" target="_blank" rel="noopener noreferrer" dir="ltr">nfalqhtan-hue.github.io/radar</a>
+    <p class="dm-end-team">مشروع تخرج من إعداد عبدالله طلال القحطاني وعبدالله يعقوب الخليفة</p>
+    <p class="dm-end-note" id="end-note"></p>
+  </div>
+</section>
+
+<nav class="dm-dock" id="dock" aria-label="التنقل في العرض">
+  <button type="button" id="dm-prev" aria-label="القسم السابق"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="dm-pos" id="dm-pos" aria-live="polite"></span>
+  <button type="button" id="dm-next" aria-label="القسم التالي"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</nav>
+
+<script src="assets/shim.js"></script>
+<script src="assets/snap.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/map.js"></script>
+<script src="assets/snap-details.js" defer></script>
+</body>
+</html>
