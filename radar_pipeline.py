@@ -1843,7 +1843,9 @@ def run(a, fetchers=None, summarizer=None, notifier=None):
     ERR.clear()
     con = sqlite3.connect(a.db); con.row_factory = sqlite3.Row; con.executescript(SCHEMA); migrate(con)
     summarizer = summarizer or (None if a.no_llm else summarize_ollama)
-    notifier = notifier or (None if a.no_alert else telegram)
+    # Vulnerability alerts to Telegram are off by default (the owner asked on 2026-11-30 for admin notices only: see notify.py).
+    # --vuln-alerts turns them back on; tests pass their own notifier.
+    notifier = notifier or (telegram if getattr(a, "vuln_alerts", False) and not a.no_alert else None)
     kev_ids, raw = set(), []
     try:
         kev_ids, kev_items = (fetchers or {}).get("kev", lambda: parse_kev(json.loads(http(KEV_URL))))(); raw += kev_items
@@ -2071,6 +2073,8 @@ def main():
     p.add_argument("--max-llm", type=int, default=30, help="أقصى عدد تلخيصات بالنموذج في الدورة (الباقي يُلخَّص في الدورة التالية)")
     p.add_argument("--max-refresh", type=int, default=MAX_REFRESH, help="أقصى عدد ثغرات مخزنة يُعاد فحصها في NVD في الدورة")
     p.add_argument("--json", action="store_true", help="طباعة النتيجة بصيغة JSON (لاستخدام n8n)")
+    p.add_argument("--vuln-alerts", action="store_true", help="send critical-vulnerability alerts to Telegram (off by default)")
+    p.add_argument("--status-file", default="", help="write this cycle's status JSON here (read by notify.py)")
     p.add_argument("--backfill-refs", action="store_true", help="[CTI] fill NVD reference tags/CWE for stored vulns, then exit")
     p.add_argument("--backfill-history", action="store_true", help="[CTI] load 90 days of NVD metadata for trends, then exit")
     a = p.parse_args(); logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
@@ -2079,6 +2083,11 @@ def main():
     if a.backfill_history:
         print(json.dumps(backfill_history(a.db))); return 0
     st = run(a)
+    if a.status_file:
+        os.makedirs(os.path.dirname(os.path.abspath(a.status_file)), exist_ok=True)
+        keep = {k: v for k, v in st.items() if k not in ("critical", "alert_messages")}
+        keep["finished_at"] = now_iso()
+        with open(a.status_file, "w", encoding="utf-8") as f: json.dump(keep, f, ensure_ascii=False)
     print(json.dumps(st, ensure_ascii=False) if a.json else json.dumps(st, ensure_ascii=False, indent=1))
     return 0
 

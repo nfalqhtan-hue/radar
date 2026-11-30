@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Daily X (Twitter) post for Tech Radar: the day's most important vulnerability, security update and tech story,
-with a summary card image rendered from an HTML template by headless Edge (correct Arabic shaping, Dubai font).
+"""Daily X (Twitter) post for Tech Radar: one tech or security news story a day (no vulnerabilities, owner's choice
+on 2026-11-30), with a summary card image rendered from an HTML template by headless Edge (correct Arabic shaping, Dubai font).
 
   python x_post.py --check    verify the API keys (reads the account name only, posts nothing)
   python x_post.py --draft    build today's text and card into _work/x/ without posting
@@ -10,6 +10,7 @@ Keys come only from environment variables X_API_KEY, X_API_SECRET, X_ACCESS_TOKE
 printed or written anywhere. Content comes only from the radar's own published data; every item links back to the
 site, where each record links to its official source. Standard library only, plus Microsoft Edge for the image.
 """
+import notify   # private Telegram notice to the owner after each post
 import os, re, sys, json, time, hmac, hashlib, base64, uuid, html, argparse, subprocess, shutil, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -74,13 +75,12 @@ def tweet(text, media_id=None):
     return d.get("data", {}).get("id")
 
 # ---------------------------------------------------------------- content: only from the radar's published data
-# One post a day. The kind rotates by date: tech news, security news, vulnerability (2026-11-28 = tech news).
-# If today's kind has nothing new and unposted, the next kind is used. Posted items are remembered so none repeats.
-KINDS = ("tech", "sec", "vul")
+# One post a day. The kind alternates by date: tech news, security news (2026-11-28 = tech news).
+# If today's kind has nothing new and unposted, the other kind is used. Posted items are remembered so none repeats.
+# Vulnerabilities are not tweeted (owner's choice, 2026-11-30): they stay on the site.
+KINDS = ("tech", "sec")
 ROTATION_START = datetime(2026, 11, 28, tzinfo=RIYADH).date()
 POSTED = os.path.join(OUT, "posted.json")
-LEVEL = {"critical": "حرجة", "high": "عالية", "medium": "متوسطة", "low": "منخفضة"}
-RISK = {"critical": "حرج", "high": "عالٍ", "medium": "متوسط", "low": "منخفض"}
 SRC = {"feeds.feedburner.com": "The Hacker News", "feeds.arstechnica.com": "Ars Technica", "www.theverge.com": "The Verge",
        "techcrunch.com": "TechCrunch", "www.bleepingcomputer.com": "BleepingComputer"}
 
@@ -98,14 +98,9 @@ def remember(item_id):
 
 def candidates(kind, items, gen, done):
     def fresh(it, hours): return (_t(it.get("date")) or gen) >= gen - timedelta(hours=hours)
-    if kind in ("tech", "sec"):
-        types = ("sec",) if kind == "sec" else ("gen", "ai", "os", "dev", "fix")
-        c = [i for i in items if i["type"] in types and i.get("sum_src") == "llm" and i.get("summary") and i["id"] not in done and fresh(i, 36)]
-        return sorted(c, key=lambda i: -(_t(i["date"]) or gen).timestamp())
-    vul = [i for i in items if i["type"] == "vul" and i.get("risk") is not None and i["id"] not in done]
-    kev = sorted([i for i in vul if i.get("kev") and fresh(i, 72)], key=lambda i: -(_t(i["date"]) or gen).timestamp())
-    top = sorted([i for i in vul if fresh(i, 30)], key=lambda i: (-(i.get("risk") or 0), -(i.get("score") or 0)))
-    return kev + top
+    types = ("sec",) if kind == "sec" else ("gen", "ai", "os", "dev", "fix")
+    c = [i for i in items if i["type"] in types and i.get("sum_src") == "llm" and i.get("summary") and i["id"] not in done and fresh(i, 36)]
+    return sorted(c, key=lambda i: -(_t(i["date"]) or gen).timestamp())
 
 def load_data():
     d = json.load(open(os.path.join(SITE, "data.json"), encoding="utf-8"))
@@ -139,18 +134,7 @@ def fit(head, body, tail):
             return full(cut[:k + 1]) if sep == ". " else full(cut[:k].rstrip(" ،.") + "…")
     return full(cut.rstrip(" ،.") + "…")
 
-def cve_of(v): return v["title"].split(":")[0].strip()
-
 def build_text(kind, it):
-    if kind == "vul":
-        cid = cve_of(it); prod = it.get("system") or "منتج غير محدد"
-        head = (f"🔴 ثغرة اليوم: {cid} في {prod}\n"
-                f"الخطورة: CVSS {it.get('score')} ({LEVEL.get(it.get('severity'), 'غير مقيّمة')})، ودرجة الخطر {it['risk']} من 100"
-                + ("، وثبت استغلالها حسب CISA" if it.get("kev") else "") + "\n\n")
-        body = it["summary"] if it.get("sum_src") == "llm" and it.get("summary") else ""
-        tail = f"\n\nالتفاصيل والمصدر: {SITE_URL}#v={cid}"
-        if not body: head, tail = head.rstrip("\n"), tail[1:]
-        return fit(head, body, tail)
     # news is reported as the source published it, so the source is named up front
     src = SRC.get(it.get("source"), it.get("source") or "")
     head = f"🛡️ خبر أمني، بحسب {src}\n\n" if kind == "sec" else f"📰 خبر تقني، بحسب {src}\n\n"
@@ -175,17 +159,11 @@ body{margin:0;width:1200px;height:675px;background:radial-gradient(circle at 85%
 def L(s): return f'<span class="l">{html.escape(str(s))}</span>'
 
 def build_card(kind, it, day, path):
-    if kind == "vul":
-        title = f"{L(cve_of(it))} في {L(it.get('system') or '')}"
-        meta = (f"{L('CVSS ' + str(it.get('score')))} ({LEVEL.get(it.get('severity'), '')})، ودرجة الخطر {L(it['risk'])} من 100 ({RISK.get(it.get('risk_level'), '')})"
-                + ("<br>ثبت استغلالها فعلياً حسب قائمة CISA" if it.get("kev") else "<br>لا دليل منشور على استغلالها حتى الآن"))
-        k, color, size, foot = "ثغرة اليوم", "#FF6B66", 46, "الدرجة من NVD، والاستغلال من CISA"
-    else:
-        s = it["summary"]; s = s if len(s) <= 230 else s[:230].rsplit(" ", 1)[0] + "…"
-        title = html.escape(s)
-        meta = ("صياغة رادار التقنية" if it.get("by_hand") else "ملخص آلي بالعربية") + "، والخبر الأصلي من " + L(SRC.get(it.get("source"), it.get("source") or ""))
-        k, color = ("خبر أمني", "#FF9F4D") if kind == "sec" else ("خبر تقني", "#D7AE6E")
-        size, foot = (40 if len(s) < 140 else 34), "الثغرات والتحديثات وأخبار التقنية بالعربي"
+    s = it["summary"]; s = s if len(s) <= 230 else s[:230].rsplit(" ", 1)[0] + "…"
+    title = html.escape(s)
+    meta = ("صياغة رادار التقنية" if it.get("by_hand") else "ملخص آلي بالعربية") + "، والخبر الأصلي من " + L(SRC.get(it.get("source"), it.get("source") or ""))
+    k, color = ("خبر أمني", "#FF9F4D") if kind == "sec" else ("خبر تقني", "#D7AE6E")
+    size, foot = (40 if len(s) < 140 else 34), "الثغرات والتحديثات وأخبار التقنية بالعربي"
     page = (CARD.replace("{day}", html.escape(day)).replace("{kind}", k).replace("{color}", color).replace("{size}", str(size))
             .replace("{title}", title).replace("{meta}", meta).replace("{foot}", foot))
     hp = os.path.join(OUT, "card.html"); open(hp, "w", encoding="utf-8").write(page)
@@ -217,7 +195,8 @@ def main():
     if a.id:
         items, _ = load_data(); it = next((i for i in items if i["id"] == a.id), None)
         if not it: print("no such item:", a.id); sys.exit(1)
-        kind = "vul" if it["type"] == "vul" else "sec" if it["type"] == "sec" else "tech"
+        if it["type"] in ("vul", "upd"): print("only news is tweeted, not", it["type"]); sys.exit(1)
+        kind = "sec" if it["type"] == "sec" else "tech"
         if a.body: it = dict(it, summary=a.body, sum_src="llm", by_hand=True)   # hand-written wording for a manual pick (must stay faithful to the source)
     elif a.kind and a.draft:
         items, gen = load_data(); c = candidates(a.kind, items, gen, posted_ids())
@@ -225,7 +204,9 @@ def main():
     else:
         kind, it = pick(today)
     if not it:
-        log("nothing new to post today"); print("nothing new to post today"); return
+        log("nothing new to post today"); print("nothing new to post today")
+        if a.post: notify.tweet_skipped()
+        return
     text = build_text(kind, it)
     card = os.path.join(OUT, f"card_{kind}.png"); build_card(kind, it, now.strftime("%d/%m/%Y"), card)
     open(os.path.join(OUT, f"post_{kind}.txt"), "w", encoding="utf-8").write(text)
@@ -236,7 +217,8 @@ def main():
         tid = tweet(text, mid)
         remember(it["id"]); log(f"posted {tid} {kind} {it['id']}"); print("posted", tid, kind)
     except Exception as e:
-        log(f"FAILED {kind} {it['id']}: {e}"); print("FAILED", e); sys.exit(1)
+        log(f"FAILED {kind} {it['id']}: {e}"); print("FAILED", e); notify.tweet_failed(e); sys.exit(1)
+    notify.tweet_posted(text, tid, card)
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

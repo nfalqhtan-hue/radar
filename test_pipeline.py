@@ -579,4 +579,23 @@ check("learn: lesson links, term keys and categories are valid", all(set(l["next
       and l["cat"] in {c[0] for c in LC_.CATS} for l in LC_.LESSONS) and all(g[3] in _slugs or not g[3] for g in LC_.GLOSSARY.values()))
 check("learn: every lesson has a goal, an example, https references and a valid topic pattern",
       all(l["goal"] and l["example"][1] and l["refs"] and all(u.startswith("https://") for _, u in l["refs"]) and re_.compile(l["match"]) for l in LC_.LESSONS))
+# [Notices 2026-11-30] Telegram carries private admin notices only; X tweets news only
+import notify as nt_, x_post as xp_
+_tg = []; _orig_tg = rp.telegram; rp.telegram = lambda m: _tg.append(m) or True
+an = argparse.Namespace(db=os.path.join(tempfile.mkdtemp(), "t.db"), out=os.path.join(tempfile.mkdtemp(), "data.json"), hours=2, no_llm=True, no_alert=False)
+sn = rp.run(an, dict(kev=lambda: (set(), []), nvd=lambda: [dict(nvd[0])], rss=lambda: [], upd=lambda: [], refresh=lambda u: None))
+rp.telegram = _orig_tg
+check("no vulnerability alert reaches Telegram by default (a critical CVE stays on the site)", _tg == [] and sn["alerts_sent"] == 0 and len(sn["critical"]) == 1)
+_ok = nt_.cycle_text(dict(new=5, published=4, review=1, llm_calls=3, errors=["llm: timed out"]), 0, "ok")
+check("cycle notice: success with counts, and minor errors named", _ok.startswith("✅") and "عناصر جديدة: 5" in _ok and "التلخيص" in _ok)
+check("cycle notice: failed push or failed fetch is a warning", nt_.cycle_text(dict(errors=[]), 0, "fail").startswith("⚠️")
+      and nt_.cycle_text(dict(errors=["nvd: down"]), 0, "ok").startswith("⚠️"))
+check("cycle notice: crashed pipeline is a failure", nt_.cycle_text(None, 1, "ok").startswith("❌") and nt_.cycle_text(dict(), 1, "ok").startswith("❌"))
+check("cycle notice never contains vulnerability ids", "CVE-" not in _ok)
+_g = rp.datetime.now(rp.timezone.utc); _d = _g.isoformat()
+_items = [dict(id="v1", type="vul", risk=90, score=9.8, kev=1, date=_d, summary="x", sum_src="llm"),
+          dict(id="n1", type="sec", date=_d, summary="خبر", sum_src="llm"), dict(id="n2", type="ai", date=_d, summary="خبر", sum_src="llm")]
+check("X: only tech and security news kinds", xp_.KINDS == ("tech", "sec"))
+check("X: candidates never include a vulnerability", all(c["type"] != "vul" for k in xp_.KINDS for c in xp_.candidates(k, _items, _g, set()))
+      and [c["id"] for c in xp_.candidates("sec", _items, _g, set())] == ["n1"] and [c["id"] for c in xp_.candidates("tech", _items, _g, set())] == ["n2"])
 print(f"\n{ok} checks passed")
