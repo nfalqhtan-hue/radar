@@ -406,7 +406,9 @@ SUM_SYSTEM = ("You are a tech news editor. Write the summary in Modern Standard 
               # [إصلاح أسبوع 7 - جولة 4] مصطلحات أخطأ فيها النموذج في الجولة الرابعة
               "server-side request forgery (SSRF) = تزوير الطلب من جانب الخادم, deserialization = إلغاء التسلسل (not الترميز), "
               "regular expression = تعبير نمطي, board (of directors) = مجلس الإدارة, European Commission = المفوضية الأوروبية, "
-              "bootkit = برمجية إقلاع خبيثة. "
+              "bootkit = برمجية إقلاع خبيثة, "
+              # [QA 2026-11-30] mistranslated in the svglib summary: «تجنيد» for recursively, «أساسي» for exponential
+              "recursive/recursively = تكراري / بشكل تكراري (not تجنيد), recursion = التكرار, exponential = أُسّي (not أساسي). "
               # [المرحلة 7] النموذج كان يُقحم مصطلحات المسرد (مثل «المفوضية الأوروبية») في ملخصات لا علاقة لها بها
               "Use a glossary term ONLY when its English word appears in the source text; the glossary is not information about the item.")
 SUM_USER = "Title: {t}\nText: {x}\n\nArabic summary:"
