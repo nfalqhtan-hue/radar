@@ -5,8 +5,9 @@
 <link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/"/>
 <link rel="self" type="application/atom+xml" href="https://nfalqhtan-hue.github.io/radar/feed.xml"/>
 <id>https://nfalqhtan-hue.github.io/radar/feed.xml</id>
-<updated>2026-12-01T06:06:27+00:00</updated>
+<updated>2026-12-01T07:07:00+00:00</updated>
 <author><name>رادار التقنية</name></author>
+<entry><title>CVE-2026-124997 في Password | حرجة 9.8</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-124997.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-124997.html</id><updated>2026-12-01T07:07:00+00:00</updated><summary>CVE-2026-124997: The WP Remote Users Sync plugin for WordPress is vulnerable to Privilege Escalation via Ac</summary></entry>
 <entry><title>CVE-2026-140042 في WAVLINK WL-WN530BE1-A M30BE1_V251117 | حرجة 9.9</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-140042.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-140042.html</id><updated>2026-12-01T06:06:27+00:00</updated><summary>CVE-2026-140042: A vulnerability has been found in WAVLINK WL-WN530BE1-A M30BE1_V251117. This affects the f</summary></entry>
 <entry><title>CVE-2026-140040 في WAVLINK WL-WN530BE1-A M30BE1_V251117 | حرجة 9.9</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-140040.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-140040.html</id><updated>2026-12-01T05:05:46+00:00</updated><summary>تم اكتشاف ثغرة في WAVLINK WL-WN530BE1-A M30BE1_V251117، حيث يمكن للمهاجم استغلالها عن بُعد عبر تلاعب معامل Name لتنفيذ شيفرة عشوائية في النظام.</summary></entry>
 <entry><title>CVE-2026-140094 في TemplateInstance | حرجة 9.9</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-140094.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-140094.html</id><updated>2026-12-01T03:15:06+00:00</updated><summary>اكتشفت ثغرة في openshift-apiserver تسمح للمهاجم المصادق بتحقيق تجاوز للصلاحيات عبر تحديد مجموعات إدارية مزورة دون تحقق كافٍ.</summary></entry>
