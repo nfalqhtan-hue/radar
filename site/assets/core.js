@@ -1115,12 +1115,26 @@
   })();
 
   // ---------- Visit counter (GoatCounter, account "mr7con"): one image request per page view. No cookies, no script from
-  // a third party, nothing stored in the browser. It sends only the page path, its title, the referring site and the
+  // a third party, nothing stored in the browser except the team's opt-out flag. It sends only the page path, its title, the referring site and the
   // screen width. Skipped outside the published site (local testing) and when the browser asks not to be tracked.
+  // The team's own browsers and phones opt out once with the link ...#nocount (and back in with ...#count); the choice is
+  // kept in this browser. The query string (?utm_source=tiktok etc.) is sent so GoatCounter can tell which platform's link
+  // brought the visit (it reads ref, utm_source and utm_campaign from it).
   try {
-    if (location.hostname === "nfalqhtan-hue.github.io" && navigator.doNotTrack !== "1") {
+    var ch = location.hash;
+    if (ch === "#nocount" || ch === "#count") {
+      if (ch === "#nocount") R.store("radar-nocount", "1"); else try { localStorage.removeItem("radar-nocount"); } catch (e) {}
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      var nt = R.el("div", null, ch === "#nocount" ? L("تم: زياراتك من هذا المتصفح ما تنحسب في العدّاد.", "Done: your visits from this browser are no longer counted.")
+        : L("تم: زياراتك من هذا المتصفح ترجع تنحسب.", "Done: your visits from this browser are counted again."));
+      nt.setAttribute("role", "status");
+      nt.style.cssText = "position:fixed;z-index:99;top:14px;left:50%;transform:translateX(-50%);background:#0A1428;color:#E6EAF2;border:1px solid #C9A063;border-radius:10px;padding:10px 16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)";
+      document.body.appendChild(nt); setTimeout(function () { nt.remove(); }, 5000);
+    }
+    if (location.hostname === "nfalqhtan-hue.github.io" && navigator.doNotTrack !== "1" && R.store("radar-nocount") !== "1") {
       var cq = new URLSearchParams();
       cq.set("p", location.pathname); cq.set("t", document.title);
+      if (location.search) cq.set("q", location.search);
       if (document.referrer && document.referrer.indexOf(location.origin) !== 0) cq.set("r", document.referrer);
       cq.set("s", String(screen.width)); cq.set("rnd", Math.random().toString(36).slice(2));
       var px = new Image(); px.referrerPolicy = "strict-origin-when-cross-origin";
