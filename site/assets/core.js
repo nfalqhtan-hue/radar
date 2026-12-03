@@ -302,7 +302,7 @@
   // cache: "no-cache" يسمح للمتصفح بإعادة استخدام نسخته إذا لم يتغير الملف (رد 304) بدل تنزيله كاملاً كل مرة
   R.load = function () {
     R.status("loading");
-    return fetch("data.json", { cache: "no-cache" })
+    return fetch("data.json")   // preloaded in <head>; the browser may reuse its copy for 10 minutes (GitHub Pages max-age)
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) {
         if (!d || !Array.isArray(d.items)) throw new Error("bad-format");
@@ -1073,7 +1073,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) close(true); });
     document.addEventListener("pointerdown", function (e) { if (!menu.hidden && !wrap.contains(e.target)) close(false); });
     window.addEventListener("resize", place);
-    document.body.appendChild(wrap); place();
+    document.body.appendChild(wrap); requestAnimationFrame(place);   // [SPEED] reading the window size here forced an extra layout of the whole page
   })();
 
   // ---------- [UX] Intro: radar rings, one sweep, a few blips, the name and the motto. About 2 seconds, once per browser

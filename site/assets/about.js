@@ -3,7 +3,7 @@
   "use strict";
   var R = window.Radar, $ = R.$, nf = R.nf;
   R.status("loading");
-  fetch("stats.json", { cache: "no-cache" })
+  fetch("stats.json")
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (d) {
       if (!d || !d.vulns) throw new Error("bad-format");

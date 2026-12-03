@@ -8,10 +8,10 @@ import learn_content as LC
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
 URL = "https://nfalqhtan-hue.github.io/radar/"
-V = "r29"
+V = "r30"
 e = lambda s: html.escape(str(s or ""), quote=True)
-CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline' "
-       "https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
+CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline'"
+       "; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
 HEAD_JS = ('try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;'
            'var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}')
 PRIMARY = [("index.html", "الرئيسية", "Home"), ("alerts.html", "الثغرات", "Vulnerabilities"), ("news.html", "الأخبار", "News"),
@@ -53,11 +53,11 @@ def page(p, title, title_en, desc, url, body, extra_head=""):
 <link rel="icon" href="{p}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{p}feed.xml">
 <script>{HEAD_JS}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}assets/app.css?v={V}">
-<link rel="stylesheet" href="{p}assets/learn.css?v={V}">{extra_head}
+<link rel="stylesheet" href="{p}assets/learn.css?v={V}">
+<script defer src="{p}assets/core.js?v={V}"></script>
+<script defer src="{p}assets/learn.js?v={V}"></script>{extra_head}
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
@@ -79,8 +79,6 @@ def page(p, title, title_en, desc, url, body, extra_head=""):
   <p data-en="Educational and defensive content. Lessons are in Arabic.">محتوى تعليمي ودفاعي. الدروس بالعربية.</p>
   <p data-en="A graduation project by Abdullah Talal Alqahtani and Abdullah Yaqoub Alkhalifa.">مشروع تخرج من إعداد عبدالله طلال القحطاني وعبدالله يعقوب الخليفة.</p>
 </footer></div>
-<script src="{p}assets/core.js?v={V}"></script>
-<script src="{p}assets/learn.js?v={V}"></script>
 </body>
 </html>
 '''

@@ -409,7 +409,7 @@
     $("ph").textContent = K.h1; $("ph-p").textContent = K.lede; $("pick-l").textContent = K.pick;
     document.title = K.h1 + " | " + L("رادار التقنية", "Tech Radar");
     var sel = $("day"), ar = $("archive"); sel.textContent = ""; ar.textContent = ""; $("state").textContent = ""; $("doc").hidden = true;
-    (lists[k] || (lists[k] = fetch(K.idx, { cache: "no-cache" }).then(function (r) { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })))
+    (lists[k] || (lists[k] = fetch(K.idx).then(function (r) { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })))
       .then(function (d) {
         if (kind !== k) return;
         idx = (d && Array.isArray(d.reports) ? d.reports : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x[K.key]); });

@@ -7,16 +7,18 @@
 <meta name="description" content="خريطة الحوادث السيبرانية التي ذكرت مصادرها دولة صراحة: منسوبة إليها أو مكان الجهة المستهدفة، مع نص الدليل من الخبر.">
 <meta name="theme-color" content="#0A1428">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230A1428'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23C9A063' stroke-width='1.5' opacity='.6'/%3E%3Cpath d='M16 16 L16 3 A13 13 0 0 1 27.3 9.5 Z' fill='%23C9A063' opacity='.55'/%3E%3Ccircle cx='22' cy='9' r='2.4' fill='%23FF6B66'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="feed.xml">
 <script>try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=r26">
-<link rel="stylesheet" href="assets/dashboard.css?v=r6">
+<link rel="stylesheet" href="assets/app.css?v=r30">
+<link rel="stylesheet" href="assets/dashboard.css?v=r30">
 <link rel="stylesheet" href="assets/map.css?v=r6">
+<link rel="preload" href="map.json" as="fetch" crossorigin>
+<link rel="preload" href="assets/world.json" as="fetch" crossorigin>
+<script defer src="assets/core.js?v=r30"></script>
+<script defer src="assets/map.js?v=r30b"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the map">انتقل إلى الخريطة</a>
@@ -96,7 +98,5 @@
   </footer>
 </div>
 
-<script src="assets/core.js?v=r29"></script>
-<script src="assets/map.js?v=r6b"></script>
 </body>
 </html>

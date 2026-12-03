@@ -199,7 +199,7 @@
   var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { $("tip").classList.remove("show"); }, 100); });
 
   R.status("loading");
-  fetch("stats.json", { cache: "no-cache" })
+  fetch("stats.json")
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (d) {
       if (!d || !d.vulns || !Array.isArray(d.hourly)) throw new Error("bad-format");

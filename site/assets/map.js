@@ -157,7 +157,7 @@
 
   R.status("loading");
   $("map").appendChild(el("span", "skel m-skel"));
-  Promise.all([fetch("map.json", { cache: "no-cache" }), fetch("assets/world.json")]).then(function (rs) {
+  Promise.all([fetch("map.json"), fetch("assets/world.json")]).then(function (rs) {
     rs.forEach(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); });
     return Promise.all(rs.map(function (r) { return r.json(); }));
   }).then(function (d) {

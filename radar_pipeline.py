@@ -1100,8 +1100,8 @@ def export_reports(con, outdir):
 # A page, once made, keeps its address: it is refreshed while the vulnerability is still in the database. Pages carry
 # Open Graph / Twitter Card tags so a shared link shows a proper preview. Everything on them comes from stored data.
 SITE_URL = "https://nfalqhtan-hue.github.io/radar/"
-VPAGE_CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline' "
-             "https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; "
+VPAGE_CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline'; "
+             "font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; "
              "connect-src 'self'; base-uri 'none'; form-action 'none'")
 VPAGE_HEAD_JS = ('try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;'
                  'var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}')
@@ -1242,11 +1242,10 @@ def vuln_page(r, risk, st, fi, ex=None):
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="../feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/app.css?v=r26">
+<link rel="stylesheet" href="../assets/app.css?v=r30">
 <link rel="stylesheet" href="../assets/vpage.css?v=r21">
+<script defer src="../assets/core.js?v=r30"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
@@ -1296,7 +1295,6 @@ def vuln_page(r, risk, st, fi, ex=None):
 <div class="wrap"><footer class="foot">
   <p data-en="CVSS from NVD, exploitation from CISA's list, fix status only from specific evidence (vendor bulletins, NVD Patch or Mitigation tags). This page is refreshed with every hourly update.">درجة CVSS من NVD، والاستغلال من قائمة CISA، وحالة الإصلاح من دليل محدد فقط (نشرات الشركات أو وسم Patch أو Mitigation في NVD). تتحدث هذه الصفحة مع كل تحديث كل ساعة.</p>
 </footer></div>
-<script src="../assets/core.js?v=r29"></script>
 </body>
 </html>
 '''
@@ -1336,10 +1334,9 @@ def _shell(depth, title, desc, url, body, css=(), attrs=""):
 <link rel="icon" href="{up}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{up}feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}assets/app.css?v=r26">{links}
+<link rel="stylesheet" href="{up}assets/app.css?v=r30">{links}
+<script defer src="{up}assets/core.js?v=r30"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
@@ -1357,7 +1354,6 @@ def _shell(depth, title, desc, url, body, css=(), attrs=""):
       </div>
     </div>
 {body}
-<script src="{up}assets/core.js?v=r29"></script>
 </body>
 </html>
 '''

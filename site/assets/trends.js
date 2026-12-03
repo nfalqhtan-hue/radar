@@ -316,7 +316,7 @@
   ["from", "to"].forEach(function (id) { $(id).addEventListener("change", function () { st[id] = $(id).value; render(); }); });
 
   R.status("loading");
-  fetch("trends.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
+  fetch("trends.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
     if (!d || !Array.isArray(d.days) || !d.series || !d.hourly) throw new Error("bad-format");
     T = d; R.status("ok", Date.parse(d.generated_at) || Date.now());
     $("from").min = $("to").min = T.days[0]; $("from").max = $("to").max = T.days[T.days.length - 1];
