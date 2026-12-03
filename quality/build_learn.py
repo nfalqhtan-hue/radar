@@ -114,8 +114,8 @@ def lesson_page(l):
 </main>'''
     return page(p, l["title"], l["title_en"], l["goal"], f"{URL}learn/{l['slug']}.html", body)
 
-# the hub is short text boxes side by side: loading these two fonts early stops the boxes from jumping when the fonts arrive
-HUB_FONTS = '\n<link rel="preload" href="assets/fonts/plex-400-arabic.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">\n<link rel="preload" href="assets/fonts/kufi-500-800-arabic.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">'
+# the title font comes in two files (letters, spaces). Without both loaded early, the first title went to one line and back to two, and the page jumped
+HUB_FONTS = '\n<link rel="preload" href="assets/fonts/kufi-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="assets/fonts/kufi-500-800-arabic.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">'
 def hub():
     cats = ""
     for k, ar, en in LC.CATS:
