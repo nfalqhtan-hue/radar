@@ -1,0 +1,5 @@
+IBM Plex Sans Arabic: Copyright 2017 IBM Corp. with Reserved Font Name "Plex".
+Noto Kufi Arabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic).
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+The files are unchanged copies of the ones served by Google Fonts.

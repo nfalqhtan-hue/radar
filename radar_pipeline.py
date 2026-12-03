@@ -1101,7 +1101,7 @@ def export_reports(con, outdir):
 # Open Graph / Twitter Card tags so a shared link shows a proper preview. Everything on them comes from stored data.
 SITE_URL = "https://nfalqhtan-hue.github.io/radar/"
 VPAGE_CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline'; "
-             "font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; "
+             "font-src 'self'; img-src 'self' data: https://mr7con.goatcounter.com; "
              "connect-src 'self'; base-uri 'none'; form-action 'none'")
 VPAGE_HEAD_JS = ('try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;'
                  'var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}')
@@ -1242,8 +1242,7 @@ def vuln_page(r, risk, st, fi, ex=None):
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="../feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="../assets/app.css?v=r30">
+<link rel="stylesheet" href="../assets/app.css?v=r31">
 <link rel="stylesheet" href="../assets/vpage.css?v=r21">
 <script defer src="../assets/core.js?v=r30"></script>
 </head>
@@ -1334,8 +1333,7 @@ def _shell(depth, title, desc, url, body, css=(), attrs=""):
 <link rel="icon" href="{up}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{up}feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{up}assets/app.css?v=r30">{links}
+<link rel="stylesheet" href="{up}assets/app.css?v=r31">{links}
 <script defer src="{up}assets/core.js?v=r30"></script>
 </head>
 <body>

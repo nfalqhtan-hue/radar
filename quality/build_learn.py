@@ -8,10 +8,10 @@ import learn_content as LC
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
 URL = "https://nfalqhtan-hue.github.io/radar/"
-V = "r30"
+V = "r31"
 e = lambda s: html.escape(str(s or ""), quote=True)
 CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline'"
-       "; font-src https://fonts.gstatic.com; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
+       "; font-src 'self'; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
 HEAD_JS = ('try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;'
            'var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}')
 PRIMARY = [("index.html", "الرئيسية", "Home"), ("alerts.html", "الثغرات", "Vulnerabilities"), ("news.html", "الأخبار", "News"),
@@ -53,7 +53,6 @@ def page(p, title, title_en, desc, url, body, extra_head=""):
 <link rel="icon" href="{p}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{p}feed.xml">
 <script>{HEAD_JS}</script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{p}assets/app.css?v={V}">
 <link rel="stylesheet" href="{p}assets/learn.css?v={V}">
 <script defer src="{p}assets/core.js?v={V}"></script>
@@ -115,6 +114,8 @@ def lesson_page(l):
 </main>'''
     return page(p, l["title"], l["title_en"], l["goal"], f"{URL}learn/{l['slug']}.html", body)
 
+# the hub is short text boxes side by side: loading these two fonts early stops the boxes from jumping when the fonts arrive
+HUB_FONTS = '\n<link rel="preload" href="assets/fonts/plex-400-arabic.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">\n<link rel="preload" href="assets/fonts/kufi-500-800-arabic.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">'
 def hub():
     cats = ""
     for k, ar, en in LC.CATS:
@@ -144,7 +145,7 @@ def hub():
     <ul class="g-list" id="glist" lang="ar" dir="rtl">{gl}</ul>
   </section>
 </main>'''
-    return page("", "تعلّم مع رادار", "Learn with Radar", "دروس قصيرة بالعربية في الأمن السيبراني والتقنية، وقاموس للمصطلحات.", f"{URL}learn.html", body)
+    return page("", "تعلّم مع رادار", "Learn with Radar", "دروس قصيرة بالعربية في الأمن السيبراني والتقنية، وقاموس للمصطلحات.", f"{URL}learn.html", body, HUB_FONTS)
 
 def main():
     os.makedirs(os.path.join(SITE, "learn"), exist_ok=True)
