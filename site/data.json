@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-04T08:09:12+00:00",
+ "generated_at": "2026-12-04T09:09:33+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-04T08:05:03+00:00",
-   "last_ok": "2026-12-04T08:05:03+00:00",
+   "last_try": "2026-12-04T09:05:03+00:00",
+   "last_ok": "2026-12-04T09:05:03+00:00",
    "items": 3,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -14,8 +14,8 @@
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-12-04T08:05:23+00:00",
-   "last_ok": "2026-12-04T08:05:23+00:00",
+   "last_try": "2026-12-04T09:05:23+00:00",
+   "last_ok": "2026-12-04T09:05:23+00:00",
    "items": 4553,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-02T02:05:29+00:00",
@@ -25,8 +25,8 @@
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-04T08:05:25+00:00",
-   "last_ok": "2026-12-04T08:05:25+00:00",
+   "last_try": "2026-12-04T09:05:25+00:00",
+   "last_ok": "2026-12-04T09:05:25+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-04T08:05:31+00:00",
-   "last_ok": "2026-12-04T08:05:31+00:00",
+   "last_try": "2026-12-04T09:05:31+00:00",
+   "last_ok": "2026-12-04T09:05:31+00:00",
    "items": 122,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -73,6 +73,21 @@
   ]
  },
  "items": [
+  {
+   "id": "e4c28b463b9e6f42",
+   "type": "sec",
+   "title": "Woolworths discloses data breach affecting 14 million Australians",
+   "summary": "أعلن مجموعة woolworths عن تسريب بيانات تضم معلومات شخصية لـ 14 مليون مواطن أسترالي بعد أن وصلت بيانات العملاء إلى المهاجمين.",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "www.bleepingcomputer.com",
+   "link": "https://www.bleepingcomputer.com/news/security/woolworths-discloses-data-breach-affecting-14-million-australians/",
+   "date": "2026-12-04T08:38:40+00:00",
+   "sum_src": "llm",
+   "advice": null
+  },
   {
    "id": "924e41f241bd22b9",
    "type": "sec",
@@ -8842,21 +8857,6 @@
    "affected": "Ubuntu 24.04 LTS, 26.04 LTS",
    "vendor_exploited": false,
    "action": false
-  },
-  {
-   "id": "e1c1b76b659e4fbf",
-   "type": "ai",
-   "title": "Muse Charm launches this week, and it’s going on sale today",
-   "summary": "أطلقت ميتا منتجها الجديد Muse Charm الذي يبدأ بيعه اليوم، ويبلغ سعره 299 دولارًا ويمكن طلبه من خلال وكيل AI الخاص بميتا. يُعرض المنتج في متاجر ميتا يوم الخميس.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.theverge.com",
-   "link": "https://www.theverge.com/tech/1037317/meta-muse-charm-ai-agent-gadget-price-release-date",
-   "date": "2026-12-01T17:37:24+00:00",
-   "sum_src": "llm",
-   "advice": null
   },
   {
    "id": "5ae2cfb432f5e8f2",
