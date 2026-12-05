@@ -5,7 +5,9 @@
 <link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/"/>
 <link rel="self" type="application/atom+xml" href="https://nfalqhtan-hue.github.io/radar/feed.xml"/>
 <id>https://nfalqhtan-hue.github.io/radar/feed.xml</id>
-<updated>2026-11-29T20:44:20+00:00</updated>
+<updated>2026-12-05T11:07:22+00:00</updated>
 <author><name>رادار التقنية</name></author>
+<entry><title>CVE-2026-142685 | حرجة 9.8</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-142685.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-142685.html</id><updated>2026-12-05T11:07:22+00:00</updated><summary>كشفت ثغرة في إصدار الإضافات WordPress &quot;The Essential Widgets&quot; تسمح للمهاجمين بالوصول إلى حسابات المسؤولين دون مصادقة.</summary></entry>
+<entry><title>CVE-2026-142640 | حرجة 9.8</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-142640.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-142640.html</id><updated>2026-12-05T11:07:04+00:00</updated><summary>تحتوي إضافات FireBox لـ WooCommerce على ثغرة تسمح للمهاجمين دون مصادقة بتحقيق اختراق حسابات المسؤولين من خلال استغلال عيوب في معالجة السلايدر القصير.</summary></entry>
 <entry><title>التقرير الأمني الأسبوعي من 22 نوفمبر 2026 إلى 28 نوفمبر 2026</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/reports/weekly/2026-11-22.html"/><id>https://nfalqhtan-hue.github.io/radar/reports/weekly/2026-11-22.html</id><updated>2026-11-29T20:44:20+00:00</updated><summary>1432 ثغرة جديدة، 78 حرجة، 18 أُضيفت لقائمة الثغرات المستغلة، 48 تحديثاً أمنياً.</summary></entry>
 </feed>
