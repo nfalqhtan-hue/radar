@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-05T18:54:41+00:00",
+ "generated_at": "2026-12-05T19:34:42+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-05T18:40:28+00:00",
-   "last_ok": "2026-12-05T18:40:28+00:00",
+   "last_try": "2026-12-05T19:05:03+00:00",
+   "last_ok": "2026-12-05T19:05:03+00:00",
    "items": 6,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -14,9 +14,9 @@
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-12-05T18:40:48+00:00",
-   "last_ok": "2026-12-05T18:40:48+00:00",
-   "items": 5606,
+   "last_try": "2026-12-05T19:05:26+00:00",
+   "last_ok": "2026-12-05T19:05:26+00:00",
+   "items": 5610,
    "fails_in_a_row": 0,
    "last_fail": null,
    "error": null,
@@ -25,8 +25,8 @@
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-05T18:40:50+00:00",
-   "last_ok": "2026-12-05T18:40:50+00:00",
+   "last_try": "2026-12-05T19:05:28+00:00",
+   "last_ok": "2026-12-05T19:05:28+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-05T18:40:56+00:00",
-   "last_ok": "2026-12-05T18:40:56+00:00",
+   "last_try": "2026-12-05T19:05:34+00:00",
+   "last_ok": "2026-12-05T19:05:34+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -73,6 +73,21 @@
   ]
  },
  "items": [
+  {
+   "id": "ad0bab3d154fde9c",
+   "type": "ai",
+   "title": "YouTube says it’s cutting off ‘fully AI’ tracks from subscription payouts",
+   "summary": "YouTube أوقفت مؤقتًا إيقاف أو تدمير التمويل الكامل للمحتوى الذي يُنتج بالكامل بواسطة الذكاء الاصطناعي.",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "techcrunch.com",
+   "link": "https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/",
+   "date": "2026-12-05T18:51:03+00:00",
+   "sum_src": "llm",
+   "advice": null
+  },
   {
    "id": "CVE-2026-145098",
    "type": "vul",
@@ -113,6 +128,21 @@
    "pub_exploit": true,
    "fix": "unknown",
    "page": true
+  },
+  {
+   "id": "50afcaf81d82fd0a",
+   "type": "ai",
+   "title": "OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing",
+   "summary": "أكدت شركة OpenAI وشركة Anthropic اكتشاف ثغرات في التشفير التي تؤثر على أمان الإنترنت، ووجدت أثناء اختبار نماذج الذكاء الاصطناعي غير المُعلنة. تقع هذه الثغرات في بعض التشفيرات التي يعتمد عليها الإنترنت، ووصفتها الشركات بأنها موجودة منذ البداية.",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "feeds.feedburner.com",
+   "link": "https://thehackernews.com/2026/12/openai-and-anthropic-confirm.html",
+   "date": "2026-12-05T18:12:30+00:00",
+   "sum_src": "llm",
+   "advice": null
   },
   {
    "id": "adfec11ac3ac94f2",
@@ -8145,21 +8175,6 @@
    "advice": null
   },
   {
-   "id": "a3ec891cb2cd13a0",
-   "type": "fix",
-   "title": "Google Fixes Android Video Decoder and IMS Flaws That Could Allow RCE Without User Interaction",
-   "summary": "أصلاح غوغل ثغرتين في مُحلّل الفيديو ونظام IMS في نظام أندرويد قد يسمح للمهاجم بتشغيل شيفرة عشوائية على الجهاز دون تفاعل المستخدم.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "feeds.feedburner.com",
-   "link": "https://thehackernews.com/2026/12/google-fixes-android-video-decoder-and.html",
-   "date": "2026-12-02T15:30:43+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
    "id": "765f3ce393249906",
    "type": "upd",
    "title": "USN-8495-2: nghttp2 regression",
@@ -8181,21 +8196,6 @@
    "affected": "",
    "vendor_exploited": false,
    "action": false
-  },
-  {
-   "id": "be3ee2adc242329a",
-   "type": "gen",
-   "title": "HPE Patches Two 10.0-Rated Flaws That Could Allow Full Appliance Takeover and Data Access",
-   "summary": "هواوي بارك أرتيكول (HPE) أصدرت تحديثات أمنية لثغرتين بدرجة خطر 10.0 في شبكة نتيرينج سيرفيسز كونترول سيرفيسز (COP) قد تسمح للمهاجم باتخاذ سيطرة كاملة على الأجهزة المتأثرة ووصول المعلومات الحساسة.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "feeds.feedburner.com",
-   "link": "https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html",
-   "date": "2026-12-02T14:57:04+00:00",
-   "sum_src": "llm",
-   "advice": null
   },
   {
    "id": "92944798314b3f19",
