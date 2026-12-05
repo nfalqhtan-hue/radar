@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-05T12:25:11+00:00",
+ "generated_at": "2026-12-05T13:21:54+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-05T12:05:08+00:00",
-   "last_ok": "2026-12-05T12:05:08+00:00",
+   "last_try": "2026-12-05T13:05:03+00:00",
+   "last_ok": "2026-12-05T13:05:03+00:00",
    "items": 6,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -14,8 +14,8 @@
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-12-05T12:05:39+00:00",
-   "last_ok": "2026-12-05T12:05:39+00:00",
+   "last_try": "2026-12-05T13:05:22+00:00",
+   "last_ok": "2026-12-05T13:05:22+00:00",
    "items": 5410,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -25,8 +25,8 @@
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-05T12:05:42+00:00",
-   "last_ok": "2026-12-05T12:05:42+00:00",
+   "last_try": "2026-12-05T13:05:32+00:00",
+   "last_ok": "2026-12-05T13:05:32+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-05T12:06:09+00:00",
-   "last_ok": "2026-12-05T12:06:09+00:00",
+   "last_try": "2026-12-05T13:05:37+00:00",
+   "last_ok": "2026-12-05T13:05:37+00:00",
    "items": 116,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -5301,6 +5301,21 @@
    "advice": null
   },
   {
+   "id": "bc4948da7c358e66",
+   "type": "gen",
+   "title": "A great new app for saving almost anything",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "www.theverge.com",
+   "link": "https://www.theverge.com/tech/1050578/basicclips-bookmarking-ray-gunn-installer",
+   "date": "2026-12-04T18:28:17+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
+  {
    "id": "7697a23da5fab55c",
    "type": "gen",
    "title": "Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings",
@@ -8207,21 +8222,6 @@
    "source": "techcrunch.com",
    "link": "https://techcrunch.com/2026/12/02/ambanis-jio-takes-aim-at-the-u-s-enterprise-ai-market-in-480m-venture-with-accenture/",
    "date": "2026-12-02T13:01:50+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "e16714a289787132",
-   "type": "ai",
-   "title": "Sequoia, Index, and Bessemer back Ora’s $75M bet to make the web ready for AI agents",
-   "summary": "تستثمر شركة أورا 75 مليون دولار بدعم من شركات سكويا وإنديكس وبيسمير لتطوير الويب للاستخدام مع وكالات الذكاء الاصطناعي.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "techcrunch.com",
-   "link": "https://techcrunch.com/2026/12/02/sequoia-index-and-bessemer-back-oras-75m-bet-to-make-the-web-ready-for-ai-agents/",
-   "date": "2026-12-02T13:00:00+00:00",
    "sum_src": "llm",
    "advice": null
   },
