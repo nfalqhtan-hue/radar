@@ -2,7 +2,7 @@
 .v-head { padding-bottom: 26px; }
 .v-kicker { margin: 0 0 4px; color: var(--brass) !important; font-weight: 600; font-size: 14px; }
 .v-head h1 { font-variant-numeric: tabular-nums; }
-.v-title { margin: 4px 0 0; color: #C9D2E3 !important; font-size: 16px; line-height: 1.6; text-align: start; max-width: 80ch; }
+.v-title { margin: 4px 0 0; color: var(--ink-soft) !important; font-size: 16px; line-height: 1.6; text-align: start; max-width: 80ch; }
 .v-page { padding-top: 24px; padding-bottom: 20px; max-width: 900px; }
 .v-scores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .v-num, .v-st { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 12px 14px; display: grid; gap: 4px; align-content: start; }

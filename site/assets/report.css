@@ -2,7 +2,7 @@
 .r-page { padding-top: 22px; padding-bottom: 30px; }
 .r-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; }
 .r-pick { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-.r-pick select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 40px; }
+.r-pick select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--field-line); border-radius: 8px; padding: 6px 10px; min-height: 40px; }
 
 .r-doc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px 26px; max-width: 980px; }
 .r-head { border-bottom: 3px solid var(--brass); padding-bottom: 12px; margin-bottom: 6px; }
@@ -13,7 +13,7 @@
 .r-sec h3 { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin: 0 0 4px; }
 .r-sec h4 { font-size: 14.5px; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
 .r-note { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
-.r-lead { font-size: 16.5px; line-height: 1.85; margin: 6px 0 14px; max-width: 80ch; }
+.r-lead { font-size: 16.5px; line-height: 1.85; margin: 6px 0 14px; max-width: 33em; }
 .r-empty { color: var(--muted); margin: 4px 0 10px; }
 .r-nums { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
 .r-nums div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column-reverse; }
@@ -57,8 +57,8 @@
 
 /* print / Save as PDF: the copy #print-report.r-print is the only thing printed */
 @media print {
-  #print-report.r-print { border: 0; padding: 0; max-width: none; background: #fff; color: #111827; font-size: 11px; --surface: #fff; --line: #D5DBE6; --muted: #4B5568; --text: #111827; --brass: #9A6B1F; --accent: #14213D; --s-critical: #B3261E; --s-high: #974203; --s-medium: #765A00; --s-low: #276B43; --s-unknown: #566074; }
-  #print-report .r-brand { display: block; font-weight: 700; color: #14213D; margin: 0 0 6px; font-size: 12px; }
+  #print-report.r-print { border: 0; padding: 0; max-width: none; background: transparent; color: var(--print-ink); font-size: 11px; --surface: var(--paper); --line: var(--print-line); --muted: var(--print-muted); --text: var(--print-ink); --brass: var(--print-brass); --accent: var(--navy); --s-critical: var(--lt-critical); --s-high: var(--print-high); --s-medium: var(--print-medium); --s-low: var(--lt-low); --s-unknown: var(--lt-unknown); }
+  #print-report .r-brand { display: block; font-weight: 700; color: var(--navy); margin: 0 0 6px; font-size: 12px; }
   #print-report .r-head h2 { font-size: 18px; }
   #print-report .r-lead { font-size: 12.5px; line-height: 1.7; }
   #print-report .r-sec { break-inside: auto; padding: 10px 0 4px; }
@@ -66,15 +66,15 @@
   #print-report .r-table, #print-report .r-list { font-size: 10.5px; }
   #print-report .r-table tr, #print-report .r-list li { break-inside: avoid; }
   #print-report .r-nums dd { font-size: 16px; }
-  #print-report a { color: #14213D; }
+  #print-report a { color: var(--navy); }
 }
 
 /* ===== [UX] Daily / weekly switch and weekly extras ===== */
 .r-kind { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); margin-bottom: 14px; }
 .r-kind button { min-height: 38px; padding: 4px 18px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; font-weight: 600; }
-.r-kind button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-:root[data-theme="dark"] .r-kind button[aria-pressed="true"] { background: var(--accent); color: #14213D; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .r-kind button[aria-pressed="true"] { background: var(--accent); color: #14213D; } }
+.r-kind button[aria-pressed="true"] { background: var(--navy); color: var(--on-strong); }
+:root[data-theme="dark"] .r-kind button[aria-pressed="true"] { background: var(--accent); color: var(--navy); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .r-kind button[aria-pressed="true"] { background: var(--accent); color: var(--navy); } }
 .r-delta { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
 .r-cat { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-inline-end: 8px; }
 .r-ubits { display: block; color: var(--muted); }

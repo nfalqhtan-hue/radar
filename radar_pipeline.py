@@ -1242,8 +1242,8 @@ def vuln_page(r, risk, st, fi, ex=None):
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="../feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="../assets/app.css?v=r31">
-<link rel="stylesheet" href="../assets/vpage.css?v=r21">
+<link rel="stylesheet" href="../assets/app.css?v=r32">
+<link rel="stylesheet" href="../assets/vpage.css?v=r22">
 <script defer src="../assets/core.js?v=r30"></script>
 </head>
 <body>
@@ -1333,7 +1333,7 @@ def _shell(depth, title, desc, url, body, css=(), attrs=""):
 <link rel="icon" href="{up}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{up}feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="{up}assets/app.css?v=r31">{links}
+<link rel="stylesheet" href="{up}assets/app.css?v=r32">{links}
 <script defer src="{up}assets/core.js?v=r30"></script>
 </head>
 <body>
@@ -1436,7 +1436,7 @@ def weekly_page(r):
 <div class="wrap"><footer class="foot">
   <p data-en="Every number comes from the radar's records for this week. Exploitation from CISA's list, scores from NVD.">كل رقم هنا من سجلات الرادار لهذا الأسبوع. الاستغلال من قائمة CISA، والدرجات من NVD.</p>
 </footer></div>'''
-    return _shell(2, title, desc, url, body, css=("report.css?v=r28", "vpage.css?v=r21"), attrs=f' data-week="{e(wk)}"')
+    return _shell(2, title, desc, url, body, css=("report.css?v=r29", "vpage.css?v=r22"), attrs=f' data-week="{e(wk)}"')
 
 def export_feed(con, outdir, gen):
     """site/feed.xml (Atom): weekly reports and the shareable pages of exploited / critical vulnerabilities, newest first.
