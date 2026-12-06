@@ -85,3 +85,5 @@
   .a-fix { align-items: flex-start; flex-direction: column; }
 }
 .a-table .c-sys { min-width: 150px; }
+/* ===== tasteskill ٢٠٢٦-١٢: ٤٤ بكسل للمس على الجوال ===== */
+@media (max-width: 760px), (pointer: coarse) { .sort button { min-height: 44px; } }

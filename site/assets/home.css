@@ -23,7 +23,6 @@
 @keyframes sweep { to { transform: rotate(360deg); } }
 .radar .blip { cursor: pointer; }
 .radar .blip:hover circle.core, .radar .blip.on circle.core, .radar .blip:focus-visible circle.core { stroke: var(--ink-bright); stroke-width: .8; }
-.radar .blip:focus-visible { outline: none; }
 /* أثر الفوسفور: النقطة تتوهج حين يمر عليها الشعاع ثم تخبو (الحرجة تبقى ساطعة) */
 .radar .core.fade { animation: swept 7s linear infinite; opacity: .5; }
 @keyframes swept { 0% { opacity: 1; } 55% { opacity: .5; } 100% { opacity: .5; } }
@@ -371,3 +370,25 @@ body.searching .today, body.searching .explore { display: none; }
 /* [QA] source links under each card: at least 24px tall (WCAG 2.2 target size), 36px on touch screens */
 .item-links a { display: inline-flex; align-items: center; min-height: 28px; }
 @media (pointer: coarse) { .item-links a { min-height: 36px; } }
+/* ===== tasteskill ٢٠٢٦-١٢: زر يوقف حركة الرادار (الشعاع يدور أكثر من ٥ ثوانٍ)، وتركيز ظاهر على نقاطه، و٤٤ بكسل للمس ===== */
+.radar-still { position: absolute; top: 2px; inset-inline-end: 2px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--ink-line-3); border-radius: 50%; background: var(--ink-2); color: var(--ink-muted); cursor: pointer; transition: color .15s, border-color .15s; }
+.radar-still::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.radar-still:hover { color: var(--ink-bright); border-color: var(--ink-line-4); }
+.radar-still .i-play, .radar-still[aria-pressed="true"] .i-pause { display: none; }
+.radar-still[aria-pressed="true"] .i-play { display: block; }
+.radar-still[aria-pressed="true"] { color: var(--brass); border-color: var(--brass); }
+.radar.still .sweep, .radar.still .core.fade, .radar.still .pulse { animation-play-state: paused; }
+/* النقطة المركّز عليها بلوحة المفاتيح: لونها أزرق التركيز، ومنه حلقتها وتوهجها (غير حالة النقطة المختارة) */
+.radar .blip:focus-visible { outline: none; color: var(--dk-focus); filter: drop-shadow(0 0 1.5px currentColor); }
+.radar .blip:focus-visible circle.core, .radar .blip:focus-visible .grp-ring { stroke: currentColor; stroke-width: 1.6; }
+@media (max-width: 760px), (pointer: coarse) {
+  .radar-still { width: 44px; height: 44px; }
+  .radar-mode button, .sugg, .filter, .sort button { min-height: 44px; }
+  .now-panel .now-more, .item-links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media print { .radar-still { display: none; } }
+/* بطاقات «رادار اليوم» تفتح كلها بلمسة مثل بطاقات التنبيهات تحتها، وترتفع ٢ بكسل عند المرور */
+.t-card { position: relative; transition: transform .15s, border-color .15s; }
+.t-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.t-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 45%, var(--ink-line-2)); border-top-color: var(--c); }
+.t-card:hover h3 a { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }

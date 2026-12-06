@@ -36,3 +36,5 @@
 /* [QA] tap targets */
 .n-foot a { display: inline-flex; align-items: center; min-height: 28px; }
 @media (pointer: coarse) { .n-foot a { min-height: 36px; } }
+/* ===== tasteskill ٢٠٢٦-١٢: ٤٤ بكسل للمس على الجوال ===== */
+@media (max-width: 760px), (pointer: coarse) { .n-types .filter, .n-foot a { min-height: 44px; } }

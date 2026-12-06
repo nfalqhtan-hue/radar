@@ -1242,7 +1242,7 @@ def vuln_page(r, risk, st, fi, ex=None):
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="../feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="../assets/app.css?v=r32">
+<link rel="stylesheet" href="../assets/app.css?v=r33">
 <link rel="stylesheet" href="../assets/vpage.css?v=r22">
 <script defer src="../assets/core.js?v=r30"></script>
 </head>
@@ -1333,7 +1333,7 @@ def _shell(depth, title, desc, url, body, css=(), attrs=""):
 <link rel="icon" href="{up}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{up}feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="{up}assets/app.css?v=r32">{links}
+<link rel="stylesheet" href="{up}assets/app.css?v=r33">{links}
 <script defer src="{up}assets/core.js?v=r30"></script>
 </head>
 <body>

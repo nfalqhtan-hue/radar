@@ -413,10 +413,10 @@
       hd.appendChild(el("bdi", "cve", cv.id || it.id));
       var tm = el("time", null, R.fmtDate(it.date) || R.ago(it.t)); tm.dateTime = new Date(it.t).toISOString(); tm.title = R.dateLabel(it); hd.appendChild(tm);
       body.appendChild(hd);
-      var h = el("h3"), a = el("a", null, cv.rest || it.title); a.href = "#v=" + encodeURIComponent(it.id); a.setAttribute("dir", "auto");
+      var h = el("h3"), a = el("a", null, cv.rest || it.title); a.href = "#v=" + encodeURIComponent(it.id); h.dir = tdir(cv.rest || it.title);
       a.onclick = function (e) { e.preventDefault(); R.openDetail(it); };
       h.appendChild(a); body.appendChild(h);
-      var pr = el("p", "ncard-prod"); pr.appendChild(el("bdi", null, R.sysName(it.system))); body.appendChild(pr);
+      var pr = el("p", "ncard-prod"), sn = R.sysName(it.system); pr.dir = tdir(sn); pr.appendChild(el("bdi", null, sn)); body.appendChild(pr);
       var sts = el("div", "ncard-st"); sts.appendChild(R.statusPill("expl", it, true)); sts.appendChild(R.statusPill("fix", it, true)); sts.appendChild(R.riskBadge(it)); body.appendChild(sts);
       // how to fix it, from the same facts the details window uses (never a guessed fix)
       var fx = el("p", "ncard-fix fix-" + it.fix);
@@ -432,6 +432,10 @@
     var more = $("now-more");
     more.textContent = c.length > NOW_N ? L("عرض جميع التنبيهات (", "View all alerts (") + nf.format(c.length) + L(")", ")") : L("عرض جميع التنبيهات", "View all alerts");
   }
+
+  // a clamped line ends with "…" at its paragraph's end; an English title in a right-to-left card would lose its first
+  // words on the left, so a block of text with no Arabic letter in it is laid out left to right
+  function tdir(s) { return /[؀-ۿ]/.test(s || "") ? "rtl" : "ltr"; }
 
   // ---------- [UX] Today on the radar: one vulnerability, one security update, one news item, each with why it matters.
   // "Why it matters" is written from the item's own facts with fixed rules; news shows its source's summary instead.
@@ -452,7 +456,7 @@
       if (it) { var tm = el("time", null, R.ago(it.t)); tm.dateTime = new Date(it.t).toISOString(); top.appendChild(tm); }
       c.appendChild(top);
       if (!it) { c.appendChild(el("p", "t-why", L("لا جديد في هذا القسم خلال آخر يومين.", "Nothing new here in the last two days."))); box.appendChild(c); return; }
-      var h = el("h3"), a = el("a", null, title); a.setAttribute("dir", "auto");
+      var h = el("h3"), a = el("a", null, title); h.dir = tdir(title);
       if (onClick) { a.href = href; a.onclick = onClick; } else if (R.safeUrl(href)) R.link(a, R.safeUrl(href));
       h.appendChild(a); c.appendChild(h);
       var w = el("p", "t-why"); w.appendChild(el("b", null, why[0])); w.appendChild(document.createTextNode(why[1])); c.appendChild(w);
@@ -591,6 +595,13 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(); });
   document.addEventListener("click", function (e) { var p = $("radar-pop"); if (!p.hidden && !p.contains(e.target) && !e.target.closest(".blip")) closePop(); });
   document.querySelectorAll("#radar-mode button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === rmode)); b.onclick = function () { radarMode(b.dataset.m); }; });
+  // [a11y] the sweep turns for as long as the page is open, so it gets a pause button (WCAG 2.2.2); the choice is remembered
+  (function () {
+    var bt = $("radar-still"), fig = $("radar"); if (!bt || !fig) return;
+    function still(on, keep) { fig.classList.toggle("still", on); bt.setAttribute("aria-pressed", String(on)); if (keep) R.store("radar-still", on ? "1" : "0"); }
+    still(R.store("radar-still") === "1", false);
+    bt.onclick = function () { still(bt.getAttribute("aria-pressed") !== "true", true); };
+  })();
 
   function renderRadar() {
     var bl = $("blips"); bl.textContent = "";

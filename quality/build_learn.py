@@ -8,7 +8,7 @@ import learn_content as LC
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
 URL = "https://nfalqhtan-hue.github.io/radar/"
-V = "r32"
+V = "r33"
 e = lambda s: html.escape(str(s or ""), quote=True)
 CSP = ("default-src 'self'; script-src 'self' 'sha256-LLm5XCccwQJVd/6axRIc9eVFKHLYmMjx4m9vl7w5tl8='; style-src 'self' 'unsafe-inline'"
        "; font-src 'self'; img-src 'self' data: https://mr7con.goatcounter.com; connect-src 'self'; base-uri 'none'; form-action 'none'")

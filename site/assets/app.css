@@ -506,3 +506,8 @@ h1, h2, h3 { text-wrap: balance; }
 .kpi b, .a-tab b { font-variant-numeric: tabular-nums; }
 button:not(:disabled):active, .btn:active, .sugg:active, .nav a:active { filter: brightness(.9); }
 button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
+/* ===== tasteskill ٢٠٢٦-١٢: ٤٤ بكسل للمس على الجوال (الشعار والقائمة وأزرار اللغة والمظهر والتصدير) ===== */
+@media (max-width: 760px), (pointer: coarse) {
+  .brand, .nav a, .nav-more > summary, .export-btn { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+}
