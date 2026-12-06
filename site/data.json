@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-06T11:23:31+00:00",
+ "generated_at": "2026-12-06T12:18:04+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-06T11:05:06+00:00",
-   "last_ok": "2026-12-06T11:05:06+00:00",
+   "last_try": "2026-12-06T12:05:03+00:00",
+   "last_ok": "2026-12-06T12:05:03+00:00",
    "items": 6,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-06T00:30:09+00:00",
@@ -13,20 +13,20 @@
    "fails_24h": 1
   },
   "nvd": {
-   "state": "ok",
-   "last_try": "2026-12-06T11:05:31+00:00",
+   "state": "fail",
+   "last_try": "2026-12-06T12:05:04+00:00",
    "last_ok": "2026-12-06T11:05:31+00:00",
    "items": 5684,
-   "fails_in_a_row": 0,
-   "last_fail": "2026-12-06T00:30:09+00:00",
-   "error": null,
+   "fails_in_a_row": 1,
+   "last_fail": "2026-12-06T12:05:04+00:00",
+   "error": "HTTP Error 503: Service Unavailable",
    "partial": null,
-   "fails_24h": 1
+   "fails_24h": 2
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-06T11:05:34+00:00",
-   "last_ok": "2026-12-06T11:05:34+00:00",
+   "last_try": "2026-12-06T12:05:06+00:00",
+   "last_ok": "2026-12-06T12:05:06+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-06T11:05:40+00:00",
-   "last_ok": "2026-12-06T11:05:40+00:00",
+   "last_try": "2026-12-06T12:05:13+00:00",
+   "last_ok": "2026-12-06T12:05:13+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-06T00:30:09+00:00",
