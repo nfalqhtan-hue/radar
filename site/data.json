@@ -1,49 +1,53 @@
 {
- "generated_at": "2026-12-05T21:20:34+00:00",
+ "generated_at": "2026-12-06T10:08:43+00:00",
  "health": {
   "kev": {
-   "state": "ok",
-   "last_try": "2026-12-05T21:05:04+00:00",
+   "state": "fail",
+   "last_try": "2026-12-06T00:30:09+00:00",
    "last_ok": "2026-12-05T21:05:04+00:00",
    "items": 6,
-   "fails_in_a_row": 0,
-   "last_fail": null,
-   "error": null,
+   "fails_in_a_row": 1,
+   "last_fail": "2026-12-06T00:30:09+00:00",
+   "error": "<urlopen error [Errno 11001] getaddrinfo failed>",
    "partial": null,
-   "fails_24h": 0
+   "fails_24h": 1
   },
   "nvd": {
-   "state": "ok",
-   "last_try": "2026-12-05T21:05:28+00:00",
+   "state": "fail",
+   "last_try": "2026-12-06T00:30:09+00:00",
    "last_ok": "2026-12-05T21:05:28+00:00",
    "items": 5610,
-   "fails_in_a_row": 0,
-   "last_fail": null,
-   "error": null,
+   "fails_in_a_row": 1,
+   "last_fail": "2026-12-06T00:30:09+00:00",
+   "error": "<urlopen error [Errno 11001] getaddrinfo failed>",
    "partial": null,
-   "fails_24h": 0
+   "fails_24h": 1
   },
   "rss": {
-   "state": "ok",
-   "last_try": "2026-12-05T21:05:31+00:00",
-   "last_ok": "2026-12-05T21:05:31+00:00",
-   "items": 115,
+   "state": "partial",
+   "last_try": "2026-12-06T00:30:09+00:00",
+   "last_ok": "2026-12-06T00:30:09+00:00",
+   "items": 0,
    "fails_in_a_row": 0,
    "last_fail": null,
    "error": null,
-   "partial": null,
+   "partial": [
+    "https://www.bleepingcomputer.com/feed/: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "https://feeds.arstechnica.com/arstechnica/technology-lab: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "https://www.theverge.com/rss/tech/index.xml: <urlopen error [Errno 11001] getaddrinfo failed>"
+   ],
    "fails_24h": 0
   },
   "upd": {
-   "state": "ok",
-   "last_try": "2026-12-05T21:05:59+00:00",
+   "state": "fail",
+   "last_try": "2026-12-06T00:30:09+00:00",
    "last_ok": "2026-12-05T21:05:59+00:00",
    "items": 115,
-   "fails_in_a_row": 0,
-   "last_fail": null,
-   "error": null,
+   "fails_in_a_row": 1,
+   "last_fail": "2026-12-06T00:30:09+00:00",
+   "error": "all update feeds failed",
    "partial": null,
-   "fails_24h": 0
+   "fails_24h": 1
   }
  },
  "risk_model": {
