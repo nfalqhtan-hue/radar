@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-07T08:08:52+00:00",
+ "generated_at": "2026-12-07T09:12:43+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-07T08:05:02+00:00",
-   "last_ok": "2026-12-07T08:05:02+00:00",
+   "last_try": "2026-12-07T09:05:07+00:00",
+   "last_ok": "2026-12-07T09:05:07+00:00",
    "items": 4,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-07T01:52:17+00:00",
@@ -14,9 +14,9 @@
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-12-07T08:05:36+00:00",
-   "last_ok": "2026-12-07T08:05:36+00:00",
-   "items": 6067,
+   "last_try": "2026-12-07T09:05:45+00:00",
+   "last_ok": "2026-12-07T09:05:45+00:00",
+   "items": 6017,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-06T12:05:04+00:00",
    "error": null,
@@ -25,8 +25,8 @@
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-07T08:05:38+00:00",
-   "last_ok": "2026-12-07T08:05:38+00:00",
+   "last_try": "2026-12-07T09:05:47+00:00",
+   "last_ok": "2026-12-07T09:05:47+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-07T08:06:05+00:00",
-   "last_ok": "2026-12-07T08:06:05+00:00",
+   "last_try": "2026-12-07T09:06:18+00:00",
+   "last_ok": "2026-12-07T09:06:18+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-06T00:30:09+00:00",
@@ -73,6 +73,36 @@
   ]
  },
  "items": [
+  {
+   "id": "db9c48056cd7ae76",
+   "type": "sec",
+   "title": "Microsoft warns of Exchange Server zero-day exploited in attacks",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "www.bleepingcomputer.com",
+   "link": "https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks/",
+   "date": "2026-12-07T08:30:41+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
+  {
+   "id": "a4330164b88186ce",
+   "type": "sec",
+   "title": "Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "feeds.feedburner.com",
+   "link": "https://thehackernews.com/2026/12/patchwork-hackers-target-123.html",
+   "date": "2026-12-07T08:28:10+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
   {
    "id": "21cec637880ad0d7",
    "type": "sec",
@@ -7608,36 +7638,6 @@
    "source": "feeds.feedburner.com",
    "link": "https://thehackernews.com/2026/12/iran-linked-hackers-escalate-campaign.html",
    "date": "2026-12-03T05:44:47+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "fce7468df11d28b5",
-   "type": "gen",
-   "title": "Nvidia’s head lawyer just made Jensen Huang look even worse",
-   "summary": "أفادت مصادر أن المدير القانوني لشركة نفيديا تيم تيتر قد أثار تساؤلات إضافية حول تأثير الشركة على الأمن القومي الأمريكي، بما في ذلك العلاقة بين جينسون هوانغ وعميل له.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.theverge.com",
-   "link": "https://www.theverge.com/policy/1049204/tim-teter-jensen-huang-congress-interview",
-   "date": "2026-12-03T02:27:25+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "c3f4a4d6dd26adeb",
-   "type": "ai",
-   "title": "OpenAI reverses Cursor cutoff after new deal with SpaceX",
-   "summary": "قررت OpenAI عدم التخلي عن Cursor رغم التاريخ الطويل والصعب بين قادة الشركاتتين.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "techcrunch.com",
-   "link": "https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/",
-   "date": "2026-12-03T02:10:36+00:00",
    "sum_src": "llm",
    "advice": null
   },
