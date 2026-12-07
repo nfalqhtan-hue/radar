@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-07T06:11:54+00:00",
+ "generated_at": "2026-12-07T07:09:09+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-07T06:05:03+00:00",
-   "last_ok": "2026-12-07T06:05:03+00:00",
+   "last_try": "2026-12-07T07:05:02+00:00",
+   "last_ok": "2026-12-07T07:05:02+00:00",
    "items": 4,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-07T01:52:17+00:00",
@@ -14,9 +14,9 @@
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-12-07T06:05:35+00:00",
-   "last_ok": "2026-12-07T06:05:35+00:00",
-   "items": 6078,
+   "last_try": "2026-12-07T07:05:30+00:00",
+   "last_ok": "2026-12-07T07:05:30+00:00",
+   "items": 6074,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-06T12:05:04+00:00",
    "error": null,
@@ -25,8 +25,8 @@
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-07T06:05:37+00:00",
-   "last_ok": "2026-12-07T06:05:37+00:00",
+   "last_try": "2026-12-07T07:05:32+00:00",
+   "last_ok": "2026-12-07T07:05:32+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-07T06:05:43+00:00",
-   "last_ok": "2026-12-07T06:05:43+00:00",
+   "last_try": "2026-12-07T07:05:38+00:00",
+   "last_ok": "2026-12-07T07:05:38+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-06T00:30:09+00:00",
@@ -73,6 +73,36 @@
   ]
  },
  "items": [
+  {
+   "id": "21cec637880ad0d7",
+   "type": "sec",
+   "title": "New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available",
+   "summary": "Microsoft تكشف عن ثغرة جديدة في Exchange تُعرف بـ CVE-2026-145693 تُستخدم من قبل المهاجمين لتشغيل شيفرة خبيثة في جلسة البريد الإلكتروني عبر بريد إلكتروني مُعد خصيصًا.",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "feeds.feedburner.com",
+   "link": "https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html",
+   "date": "2026-12-07T06:16:21+00:00",
+   "sum_src": "llm",
+   "advice": null
+  },
+  {
+   "id": "a8d91b3007eaadab",
+   "type": "gen",
+   "title": "Apache Warns of Critical 9.8-Rated Submarine Vulnerability With No Patch Planned",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "feeds.feedburner.com",
+   "link": "https://thehackernews.com/2026/12/apache-warns-of-critical-98-rated.html",
+   "date": "2026-12-07T05:42:14+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
   {
    "id": "CVE-2026-145863",
    "type": "vul",
@@ -7807,21 +7837,6 @@
    "action": false
   },
   {
-   "id": "68921bea606db884",
-   "type": "dev",
-   "title": "The iPhone Duo might have more hinge issues",
-   "summary": "",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.theverge.com",
-   "link": "https://www.theverge.com/tech/1049165/iphone-duo-hinge-issues-repairs",
-   "date": "2026-12-02T23:04:30+00:00",
-   "sum_src": "failed",
-   "advice": null
-  },
-  {
    "id": "cbfb26bfc7e81097",
    "type": "upd",
    "title": "USN-9450-1: matio vulnerabilities",
@@ -7847,21 +7862,6 @@
    "affected": "Ubuntu 14.04 LTS, 16.04 LTS, 18.04 LTS, 22.04 LTS, 24.04 LTS",
    "vendor_exploited": false,
    "action": false
-  },
-  {
-   "id": "2ac7b8431027f163",
-   "type": "sec",
-   "title": "Osaic Wealth data breach impacts personal info of 3.3 million people",
-   "summary": "شركة أوسايك ويلث تُخطر عملائها بتسريب بيانات شخصية لأكثر من 3.3 مليون شخص.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.bleepingcomputer.com",
-   "link": "https://www.bleepingcomputer.com/news/security/osaic-wealth-data-breach-impacts-personal-info-of-33-million-people/",
-   "date": "2026-12-02T22:32:39+00:00",
-   "sum_src": "llm",
-   "advice": null
   },
   {
    "id": "081444024e6f3965",
