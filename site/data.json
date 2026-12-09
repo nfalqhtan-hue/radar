@@ -1,32 +1,32 @@
 {
- "generated_at": "2026-12-09T16:17:14+00:00",
+ "generated_at": "2026-12-09T17:15:31+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-09T16:05:04+00:00",
-   "last_ok": "2026-12-09T16:05:04+00:00",
+   "last_try": "2026-12-09T17:05:04+00:00",
+   "last_ok": "2026-12-09T17:05:04+00:00",
    "items": 5,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-09T06:22:12+00:00",
    "error": null,
    "partial": null,
-   "fails_24h": 2
+   "fails_24h": 1
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-12-09T16:06:46+00:00",
-   "last_ok": "2026-12-09T16:06:46+00:00",
-   "items": 6293,
+   "last_try": "2026-12-09T17:06:09+00:00",
+   "last_ok": "2026-12-09T17:06:09+00:00",
+   "items": 6270,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-09T06:22:12+00:00",
    "error": null,
    "partial": null,
-   "fails_24h": 2
+   "fails_24h": 1
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-09T16:06:48+00:00",
-   "last_ok": "2026-12-09T16:06:48+00:00",
+   "last_try": "2026-12-09T17:06:11+00:00",
+   "last_ok": "2026-12-09T17:06:11+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,14 +36,14 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-09T16:06:56+00:00",
-   "last_ok": "2026-12-09T16:06:56+00:00",
+   "last_try": "2026-12-09T17:06:25+00:00",
+   "last_ok": "2026-12-09T17:06:25+00:00",
    "items": 114,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-09T06:22:12+00:00",
    "error": null,
    "partial": null,
-   "fails_24h": 2
+   "fails_24h": 1
   }
  },
  "risk_model": {
@@ -73,6 +73,36 @@
   ]
  },
  "items": [
+  {
+   "id": "3466c9ada9001362",
+   "type": "gen",
+   "title": "The 6G hype cycle has just begun",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "www.theverge.com",
+   "link": "https://www.theverge.com/tech/1052944/fcc-6g-now-hype-cycle",
+   "date": "2026-12-09T16:59:24+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
+  {
+   "id": "8422e0c93fad916f",
+   "type": "ai",
+   "title": "Billionaire investor Chamath Palihapitiya is betting Arizona will be the next AI data center hotspot",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "techcrunch.com",
+   "link": "https://techcrunch.com/2026/12/09/billionaire-investor-chamath-palihapitiya-is-betting-arizona-will-be-the-next-ai-data-center-hotspot/",
+   "date": "2026-12-09T16:30:00+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
   {
    "id": "d760a935f76a81cb",
    "type": "os",
@@ -174,6 +204,21 @@
    "advice": null
   },
   {
+   "id": "948d6f5b32c2d03a",
+   "type": "sec",
+   "title": "26-Year-Old glibc Flaw Could Let Local Attackers Escalate Privileges on Ubuntu and Debian",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "feeds.feedburner.com",
+   "link": "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html",
+   "date": "2026-12-09T14:54:01+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
+  {
    "id": "b3f11b2dc03060b2",
    "type": "ai",
    "title": "Google launches Gemini minis, cute assistants like Dots and Muse meant to help you with work",
@@ -186,6 +231,21 @@
    "link": "https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/",
    "date": "2026-12-09T14:30:00+00:00",
    "sum_src": "failed",
+   "advice": null
+  },
+  {
+   "id": "8723576118b67902",
+   "type": "sec",
+   "title": "New TURNTAG Malware Alters Alarm and Safety Settings on Internet-Exposed Rockwell PLCs",
+   "summary": "كشف الباحثون في الأمن السيبراني تفاصيل ثغرة جديدة في برمجيات التحكم الصناعية (ICS) استُخدمت لاستهداف أجهزة Rockwell Automation programmable logic controllers (PLCs) المتصلة بالإنترنت في مواقع مياه وصرف صحي ونفط وغاز وتصنيع. تم تسمية البرمجية الخبيثة TURNTAG من قبل Dragos.",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "feeds.feedburner.com",
+   "link": "https://thehackernews.com/2026/12/new-turntag-malware-alters-alarm-and.html",
+   "date": "2026-12-09T14:27:04+00:00",
+   "sum_src": "llm",
    "advice": null
   },
   {
@@ -8100,66 +8160,6 @@
    "source": "www.bleepingcomputer.com",
    "link": "https://www.bleepingcomputer.com/news/security/cisa-warns-of-actively-exploited-microsoft-azure-vulnerability/",
    "date": "2026-12-07T09:34:17+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "80850f42b87056b6",
-   "type": "gen",
-   "title": "CISA warns of Microsoft Azure vulnerability exploited in attacks",
-   "summary": "تحذير المفوضية الأمريكية للإنترنت من ثغرة في Microsoft Azure API Management تم استغلالها في الهجمات.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.bleepingcomputer.com",
-   "link": "https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/",
-   "date": "2026-12-07T09:34:17+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "db9c48056cd7ae76",
-   "type": "sec",
-   "title": "Microsoft warns of Exchange Server zero-day exploited in attacks",
-   "summary": "",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.bleepingcomputer.com",
-   "link": "https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks/",
-   "date": "2026-12-07T08:30:41+00:00",
-   "sum_src": "failed",
-   "advice": null
-  },
-  {
-   "id": "a4330164b88186ce",
-   "type": "sec",
-   "title": "Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor",
-   "summary": "",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "feeds.feedburner.com",
-   "link": "https://thehackernews.com/2026/12/patchwork-hackers-target-123.html",
-   "date": "2026-12-07T08:28:10+00:00",
-   "sum_src": "failed",
-   "advice": null
-  },
-  {
-   "id": "21cec637880ad0d7",
-   "type": "sec",
-   "title": "New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available",
-   "summary": "Microsoft تكشف عن ثغرة جديدة في Exchange تُعرف بـ CVE-2026-145693 تُستخدم من قبل المهاجمين لتشغيل شيفرة خبيثة في جلسة البريد الإلكتروني عبر بريد إلكتروني مُعد خصيصًا.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "feeds.feedburner.com",
-   "link": "https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html",
-   "date": "2026-12-07T06:16:21+00:00",
    "sum_src": "llm",
    "advice": null
   },
