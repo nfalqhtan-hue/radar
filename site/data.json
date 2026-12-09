@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-09T13:04:01+00:00",
+ "generated_at": "2026-12-09T14:15:27+00:00",
  "health": {
   "kev": {
    "state": "ok",
-   "last_try": "2026-12-09T12:51:11+00:00",
-   "last_ok": "2026-12-09T12:51:11+00:00",
+   "last_try": "2026-12-09T14:05:03+00:00",
+   "last_ok": "2026-12-09T14:05:03+00:00",
    "items": 5,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-09T06:22:12+00:00",
@@ -14,9 +14,9 @@
   },
   "nvd": {
    "state": "ok",
-   "last_try": "2026-12-09T12:51:39+00:00",
-   "last_ok": "2026-12-09T12:51:39+00:00",
-   "items": 6382,
+   "last_try": "2026-12-09T14:05:32+00:00",
+   "last_ok": "2026-12-09T14:05:32+00:00",
+   "items": 6348,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-09T06:22:12+00:00",
    "error": null,
@@ -25,8 +25,8 @@
   },
   "rss": {
    "state": "ok",
-   "last_try": "2026-12-09T12:51:41+00:00",
-   "last_ok": "2026-12-09T12:51:41+00:00",
+   "last_try": "2026-12-09T14:05:34+00:00",
+   "last_ok": "2026-12-09T14:05:34+00:00",
    "items": 115,
    "fails_in_a_row": 0,
    "last_fail": null,
@@ -36,8 +36,8 @@
   },
   "upd": {
    "state": "ok",
-   "last_try": "2026-12-09T12:51:49+00:00",
-   "last_ok": "2026-12-09T12:51:49+00:00",
+   "last_try": "2026-12-09T14:05:40+00:00",
+   "last_ok": "2026-12-09T14:05:40+00:00",
    "items": 114,
    "fails_in_a_row": 0,
    "last_fail": "2026-12-09T06:22:12+00:00",
@@ -73,6 +73,21 @@
   ]
  },
  "items": [
+  {
+   "id": "5c89b66aa0e548d8",
+   "type": "gen",
+   "title": "Researchers Chain Four gVisor Flaws to Escape Container Sandbox and Gain Host Root",
+   "summary": "",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "feeds.feedburner.com",
+   "link": "https://thehackernews.com/2026/12/researchers-chain-four-gvisor-flaws-to.html",
+   "date": "2026-12-09T12:40:00+00:00",
+   "sum_src": "failed",
+   "advice": null
+  },
   {
    "id": "8040a17154acf2e0",
    "type": "gen",
@@ -383,6 +398,21 @@
    "affected": "Ubuntu 26.10, 26.04 LTS, 24.04 LTS, 22.04 LTS, 20.04 LTS, 18.04 LTS, 16.04 LTS",
    "vendor_exploited": false,
    "action": false
+  },
+  {
+   "id": "6bcf2ae2b30782f5",
+   "type": "gen",
+   "title": "Rivian’s new point-to-point driving assistant surprised me with its confidence",
+   "summary": "تخطط ريفيان لتقديم ميزة القيادة المساعدة من نقطة إلى نقطة دون الحاجة إلى تدخل السائق في المستقبل، وتهدف إلى اختبار نظامها الذكية في بيئات حضرية معقدة.",
+   "severity": null,
+   "score": null,
+   "kev": false,
+   "system": "",
+   "source": "www.theverge.com",
+   "link": "https://www.theverge.com/transportation/1052410/rivian-point-to-point-hands-free-driving-test-drive",
+   "date": "2026-12-09T00:29:26+00:00",
+   "sum_src": "llm",
+   "advice": null
   },
   {
    "id": "e5ec14fda865e7d1",
@@ -8223,36 +8253,6 @@
    "source": "www.bleepingcomputer.com",
    "link": "https://www.bleepingcomputer.com/news/security/principal-financial-group-cyberattack-forces-systems-offline/",
    "date": "2026-12-06T18:36:49+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "356d99c3a25bd288",
-   "type": "gen",
-   "title": "The uncredited father of the CD has died",
-   "summary": "توفي جيمس تي راسل، الذي قدم فكرة استبدال سكين الفونوغراف بشعاع ضوئي لتخزين الموسيقى رقميًا منذ عام 1964، ولم يُنسب إليه الائتمان.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.theverge.com",
-   "link": "https://www.theverge.com/tech/1051076/the-uncredited-father-of-the-cd-has-died",
-   "date": "2026-12-06T18:25:52+00:00",
-   "sum_src": "llm",
-   "advice": null
-  },
-  {
-   "id": "af6bbfa027ecd5ce",
-   "type": "sec",
-   "title": "FBI urges automated defenses against AI-powered cyberattacks",
-   "summary": "تحذير FBI من استخدام المهاجمين للذكاء الاصطناعي لتسريع الهجمات السيبرانية، ويدعو الدفاعات لاعتماد التحفيز التلقائي لمواجهة هذه التهديدات.",
-   "severity": null,
-   "score": null,
-   "kev": false,
-   "system": "",
-   "source": "www.bleepingcomputer.com",
-   "link": "https://www.bleepingcomputer.com/news/security/fbi-urges-automated-defenses-against-ai-powered-cyberattacks/",
-   "date": "2026-12-06T17:23:14+00:00",
    "sum_src": "llm",
    "advice": null
   },
