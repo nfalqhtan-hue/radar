@@ -5,8 +5,9 @@
 <link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/"/>
 <link rel="self" type="application/atom+xml" href="https://nfalqhtan-hue.github.io/radar/feed.xml"/>
 <id>https://nfalqhtan-hue.github.io/radar/feed.xml</id>
-<updated>2026-12-10T08:08:36+00:00</updated>
+<updated>2026-12-10T10:05:57+00:00</updated>
 <author><name>رادار التقنية</name></author>
+<entry><title>CVE-2026-129842 في Signum Teknoloji Tanıtım | حرجة 9.8</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-129842.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-129842.html</id><updated>2026-12-10T10:05:57+00:00</updated><summary>CVE-2026-129842: Improper neutralization of special elements used in an SQL command (&#x27;SQL injection&#x27;) vulne</summary></entry>
 <entry><title>CVE-2026-130636 في persistOneFile | حرجة 9.8</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-130636.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-130636.html</id><updated>2026-12-10T08:08:36+00:00</updated><summary>كشفت ثغرة في إصدار Infocob CRM Forms Plugin لـ WordPress تسمح للمهاجمين دون مصادقة بتحميل ملفات عشوائية قد تكون قابلة للتنفيذ عن بُعد.</summary></entry>
 <entry><title>CVE-2026-116625 | حرجة 9.8</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-116625.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-116625.html</id><updated>2026-12-10T08:08:19+00:00</updated><summary>CVE-2026-116625: The LocateAndFilter plugin for WordPress is vulnerable to Remote Code Execution in all ver</summary></entry>
 <entry><title>CVE-2026-94182 في PaperCut | حرجة 9.3</title><link rel="alternate" type="text/html" href="https://nfalqhtan-hue.github.io/radar/v/CVE-2026-94182.html"/><id>https://nfalqhtan-hue.github.io/radar/v/CVE-2026-94182.html</id><updated>2026-12-10T06:07:37+00:00</updated><summary>تم اكتشاف ثغرة في نظام XML-RPC لـ PaperCut NG/MF تتعلق بضعف المصادقة، حيث يمكن للمهاجم الحصول على توكن ساري المفعول في بعض الظروف واستخدامه لاستغلال وظائف محدودة.</summary></entry>
