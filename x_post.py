@@ -138,7 +138,7 @@ def build_text(kind, it):
     # news is reported as the source published it, so the source is named up front
     src = SRC.get(it.get("source"), it.get("source") or "")
     head = f"🛡️ خبر أمني، بحسب {src}\n\n" if kind == "sec" else f"📰 خبر تقني، بحسب {src}\n\n"
-    tail = f"\n\nالمصدر: {it['link']}\nرادار التقنية: {SITE_URL}?utm_source=x"   # tagged so the visit counter shows X as the source
+    tail = f"\n\nالمصدر: {it['link']}\nرادار التقنية: {SITE_URL}?utm_campaign=x"   # tagged so the visit counter shows X as the source
     return fit(head, it["summary"], tail)
 
 # ---------------------------------------------------------------- card image (HTML rendered by Edge, so Arabic shapes correctly)
