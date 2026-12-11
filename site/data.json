@@ -1,49 +1,53 @@
 {
- "generated_at": "2026-12-10T20:22:14+00:00",
+ "generated_at": "2026-12-11T14:35:32+00:00",
  "health": {
   "kev": {
-   "state": "ok",
-   "last_try": "2026-12-10T20:05:04+00:00",
+   "state": "fail",
+   "last_try": "2026-12-10T23:00:36+00:00",
    "last_ok": "2026-12-10T20:05:04+00:00",
    "items": 13,
-   "fails_in_a_row": 0,
-   "last_fail": "2026-12-09T06:22:12+00:00",
-   "error": null,
+   "fails_in_a_row": 1,
+   "last_fail": "2026-12-10T23:00:36+00:00",
+   "error": "<urlopen error [Errno 11001] getaddrinfo failed>",
    "partial": null,
-   "fails_24h": 0
+   "fails_24h": 1
   },
   "nvd": {
-   "state": "ok",
-   "last_try": "2026-12-10T20:05:40+00:00",
+   "state": "fail",
+   "last_try": "2026-12-10T23:00:36+00:00",
    "last_ok": "2026-12-10T20:05:40+00:00",
    "items": 6929,
-   "fails_in_a_row": 0,
-   "last_fail": "2026-12-09T18:09:29+00:00",
-   "error": null,
+   "fails_in_a_row": 1,
+   "last_fail": "2026-12-10T23:00:36+00:00",
+   "error": "<urlopen error [Errno 11001] getaddrinfo failed>",
    "partial": null,
-   "fails_24h": 0
+   "fails_24h": 1
   },
   "rss": {
-   "state": "ok",
-   "last_try": "2026-12-10T20:05:42+00:00",
-   "last_ok": "2026-12-10T20:05:42+00:00",
-   "items": 115,
+   "state": "partial",
+   "last_try": "2026-12-10T23:00:36+00:00",
+   "last_ok": "2026-12-10T23:00:36+00:00",
+   "items": 0,
    "fails_in_a_row": 0,
    "last_fail": null,
    "error": null,
-   "partial": null,
+   "partial": [
+    "https://www.bleepingcomputer.com/feed/: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "https://feeds.arstechnica.com/arstechnica/technology-lab: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "https://www.theverge.com/rss/tech/index.xml: <urlopen error [Errno 11001] getaddrinfo failed>"
+   ],
    "fails_24h": 0
   },
   "upd": {
-   "state": "ok",
-   "last_try": "2026-12-10T20:05:49+00:00",
+   "state": "fail",
+   "last_try": "2026-12-10T23:00:36+00:00",
    "last_ok": "2026-12-10T20:05:49+00:00",
    "items": 86,
-   "fails_in_a_row": 0,
-   "last_fail": "2026-12-09T06:22:12+00:00",
-   "error": null,
+   "fails_in_a_row": 1,
+   "last_fail": "2026-12-10T23:00:36+00:00",
+   "error": "all update feeds failed",
    "partial": null,
-   "fails_24h": 0
+   "fails_24h": 1
   }
  },
  "risk_model": {
@@ -86,7 +90,8 @@
    "link": "https://www.theverge.com/gadgets/1053232/xtra-tech-camera-fcc-muse-2-pro-on-sale-in-us-despite-ban",
    "date": "2026-12-10T20:02:11+00:00",
    "sum_src": "llm",
-   "advice": null
+   "advice": null,
+   "link_bad": true
   },
   {
    "id": "d02666a7309a68d7",
@@ -10967,7 +10972,7 @@
    "date": "2026-12-02T22:18:30+00:00",
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
-   "risk": 97,
+   "risk": 96,
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
@@ -11114,7 +11119,7 @@
    "date": "2026-12-02T21:18:17+00:00",
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
-   "risk": 96,
+   "risk": 95,
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
@@ -11135,7 +11140,7 @@
    "date": "2026-12-02T21:18:17+00:00",
    "sum_src": "llm",
    "advice": "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح.",
-   "risk": 96,
+   "risk": 95,
    "risk_level": "critical",
    "expl": "confirmed",
    "pub_exploit": false,
