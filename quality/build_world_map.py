@@ -35,6 +35,21 @@ def area_centroid(pts):
     if abs(a) < 1e-9: return 0.0, pts[0]
     return abs(a) / 2, (cx / (3 * a), cy / (3 * a))
 
+def _num(v):
+    # one decimal, no trailing zeros, no leading zero (".7", "-.5")
+    t = f"{v:.1f}".rstrip("0").rstrip(".")
+    if t in ("-0", ""): t = "0"
+    return "." + t[2:] if t.startswith("0.") else ("-." + t[3:] if t.startswith("-0.") else t)
+
+def rel_path(pts):
+    """Ring as a compact SVG path: absolute start, then relative steps in tenths (no drift: steps are taken on rounded points)."""
+    px, py = round(pts[0][0] * 10), round(pts[0][1] * 10)
+    steps = []
+    for x, y in pts[1:]:
+        X, Y = round(x * 10), round(y * 10)
+        steps.append(_num((X - px) / 10) + " " + _num((Y - py) / 10)); px, py = X, Y
+    return ("M" + _num(pts[0][0]) + " " + _num(pts[0][1]) + ("l" + " ".join(steps) if steps else "") + "z").replace(" -", "-")
+
 out = []
 for g in topo["objects"]["countries"]["geometries"]:
     name = g.get("properties", {}).get("name", "")
@@ -53,7 +68,7 @@ for g in topo["objects"]["countries"]["geometries"]:
             parts.append(seg)
             for s in parts:
                 if len(s) < 3: continue
-                d.append("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in s) + "Z")
+                d.append(rel_path(s))
             if k == 0:
                 ar, c = area_centroid(pts)
                 if ar > best[0]: best = (ar, c)

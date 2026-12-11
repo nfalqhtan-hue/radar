@@ -1073,6 +1073,20 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) close(true); });
     document.addEventListener("pointerdown", function (e) { if (!menu.hidden && !wrap.contains(e.target)) close(false); });
     window.addEventListener("resize", place);
+    // on phones the button floats over the text, so it steps aside while the reader scrolls down and comes back on
+    // scrolling up, near the top or at the end of the page (never while its menu is open)
+    var narrow = matchMedia("(max-width: 760px)"), lastY = scrollY, tick = 0;
+    addEventListener("scroll", function () {
+      if (tick) return;
+      tick = requestAnimationFrame(function () {
+        tick = 0; var y = scrollY, dy = y - lastY;
+        if (Math.abs(dy) < 8) return;
+        var end = y + innerHeight >= document.documentElement.scrollHeight - 40;
+        wrap.classList.toggle("away", narrow.matches && menu.hidden && dy > 0 && y > 120 && !end);
+        lastY = y;
+      });
+    }, { passive: true });
+    btn.addEventListener("focus", function () { wrap.classList.remove("away"); });
     document.body.appendChild(wrap); requestAnimationFrame(place);   // [SPEED] reading the window size here forced an extra layout of the whole page
   })();
 

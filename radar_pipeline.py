@@ -851,7 +851,7 @@ def export(con, out):
              **(update_fields(r) if r["kind"] == "update" else {})) for r in rows]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))   # compact: smaller download and faster parse on the four pages that load it
     # [المرحلة 3] التفاصيل في ملف منفصل يُحمَّل عند فتح نافذة التفاصيل فقط: الصفحة الرئيسية تبقى خفيفة
     det = {r["uid"]: {k: v for k, v in dict(text=r["text"], modified=r["modified"], vector=r["vector"], cvss_ver=r["cvss_ver"],
                                             kev_added=r["kev_added"], kev_action=r["kev_action"], kev_due=r["kev_due"],
@@ -1242,9 +1242,9 @@ def vuln_page(r, risk, st, fi, ex=None):
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="../feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="../assets/app.css?v=r33">
+<link rel="stylesheet" href="../assets/app.css?v=r34">
 <link rel="stylesheet" href="../assets/vpage.css?v=r22">
-<script defer src="../assets/core.js?v=r30"></script>
+<script defer src="../assets/core.js?v=r34"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
@@ -1333,8 +1333,8 @@ def _shell(depth, title, desc, url, body, css=(), attrs=""):
 <link rel="icon" href="{up}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{up}feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="{up}assets/app.css?v=r33">{links}
-<script defer src="{up}assets/core.js?v=r30"></script>
+<link rel="stylesheet" href="{up}assets/app.css?v=r34">{links}
+<script defer src="{up}assets/core.js?v=r34"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
