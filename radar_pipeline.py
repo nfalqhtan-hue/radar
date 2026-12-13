@@ -479,13 +479,37 @@ def _chat(system, user, temperature):
     r = json.loads(http(OLLAMA_URL + "/api/chat", {"Content-Type": "application/json"}, body, timeout=180))
     return _PREAMBLE.sub("", clean_text(r.get("message", {}).get("content", ""), 700))
 
+def _one_edit(a, b):
+    """True when a and b differ by exactly one letter added, dropped, changed, or two neighbours swapped."""
+    if a == b or abs(len(a) - len(b)) > 1: return False
+    if len(a) > len(b): a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]: i += 1
+    if len(a) == len(b):
+        return a[i + 1:] == b[i + 1:] or (i + 1 < len(a) and a[i] == b[i + 1] and a[i + 1] == b[i] and a[i + 2:] == b[i + 2:])
+    return a[i:] == b[i + 1:]
+
+def fix_latin_typos(summary, source):
+    """[2026-12-13] The model misspells English words it copies from the source («autorized» for «authorized» in Microsoft
+    advisories: 161 summaries rejected). A Latin word of 5+ letters that is not in the source but is one edit away from exactly
+    one source word is replaced by that word as the source spells it. Everything else is left for summary_problem() to judge."""
+    if not summary: return summary
+    src = {}
+    for w in re.findall(r"[A-Za-z][A-Za-z\-]+", source or ""): src.setdefault(w.lower(), w)
+    def repl(m):
+        w = m.group(0); lw = w.lower()
+        if lw in src or len(lw) < 5: return w
+        near = [v for k, v in src.items() if len(k) >= 5 and _one_edit(lw, k)]
+        return near[0] if len(near) == 1 else w
+    return re.sub(r"[A-Za-z][A-Za-z\-]{4,}", repl, summary)
+
 def summarize_ollama(it):
     """تلخيص + فحص. محاولة ثانية بحرارة مختلفة إذا فشل الفحص، ثم يرفع BadSummary (يُنشر العنوان والرابط فقط)."""
     src = it["title"] + " " + it["text"]
     user = SUM_USER.format(t=it["title"], x=it["text"])
     last = None
     for temp in (0.1, 0.4):
-        s = _chat(SUM_SYSTEM, user, temp)
+        s = fix_latin_typos(_chat(SUM_SYSTEM, user, temp), src)
         last = summary_problem(s, src)
         if not last: return s
     raise BadSummary(last)

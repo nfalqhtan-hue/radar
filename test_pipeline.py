@@ -598,4 +598,14 @@ _items = [dict(id="v1", type="vul", risk=90, score=9.8, kev=1, date=_d, summary=
 check("X: only tech and security news kinds", xp_.KINDS == ("tech", "sec"))
 check("X: candidates never include a vulnerability", all(c["type"] != "vul" for k in xp_.KINDS for c in xp_.candidates(k, _items, _g, set()))
       and [c["id"] for c in xp_.candidates("sec", _items, _g, set())] == ["n1"] and [c["id"] for c in xp_.candidates("tech", _items, _g, set())] == ["n2"])
+# [2026-12-13] misspelled English words copied from the source are corrected to the source spelling, not rejected
+_ms = "Improper access control in Microsoft Office SharePoint allows an authorized attacker to elevate privileges over a network."
+_fx = rp.fix_latin_typos("ثغرة في Micorsoft SharePoint تسمح لمهاجم autorized برفع صلاحياته عبر الشبكة.", _ms)
+check("typo fix: «autorized»/«Micorsoft» become the source words and the summary passes",
+      "authorized" in _fx and "Microsoft" in _fx and "autorized" not in _fx and rp.summary_problem(_fx, _ms) is None)
+check("typo fix: a word that is not near any source word is left alone (still rejected)",
+      "Exchange" in rp.fix_latin_typos("ثغرة في Exchange تسمح لمهاجم برفع صلاحياته عبر الشبكة.", _ms)
+      and rp.summary_problem(rp.fix_latin_typos("ثغرة في Exchange تسمح لمهاجم برفع صلاحياته عبر الشبكة.", _ms), _ms))
+check("typo fix: short words and ambiguous matches are not touched",
+      rp.fix_latin_typos("كلمة Offic و abcd.", "Office Offica abce") == "كلمة Offic و abcd.")
 print(f"\n{ok} checks passed")
