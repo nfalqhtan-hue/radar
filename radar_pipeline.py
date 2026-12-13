@@ -407,6 +407,8 @@ SUM_SYSTEM = ("You are a tech news editor. Write the summary in Modern Standard 
               "server-side request forgery (SSRF) = تزوير الطلب من جانب الخادم, deserialization = إلغاء التسلسل (not الترميز), "
               "regular expression = تعبير نمطي, board (of directors) = مجلس الإدارة, European Commission = المفوضية الأوروبية, "
               "bootkit = برمجية إقلاع خبيثة, "
+              # [2026-12-13] Microsoft advisories: the model wrote «المهاجم المُ'authorized'»
+              "authorized attacker = مهاجم لديه صلاحية دخول, unauthorized = غير مصرّح له, authorization = التفويض, "
               # [QA 2026-11-30] mistranslated in the svglib summary: «تجنيد» for recursively, «أساسي» for exponential
               "recursive/recursively = تكراري / بشكل تكراري (not تجنيد), recursion = التكرار, exponential = أُسّي (not أساسي). "
               # [المرحلة 7] النموذج كان يُقحم مصطلحات المسرد (مثل «المفوضية الأوروبية») في ملخصات لا علاقة لها بها
@@ -432,6 +434,8 @@ def summary_problem(summary, source):
     ar = len(re.findall(r"[؀-ۿ]", s)); la = len(re.findall(r"[A-Za-z]", s))
     if ar / max(1, ar + la) < 0.5: return "الملخص غالبه ليس بالعربية"
     if re.search(r"[؀-ۿ][A-Za-z]|[A-Za-z][؀-ۿ]", s): return "كلمة مشوهة (حروف عربية ولاتينية ملتصقة)"
+    # [2026-12-13] same, with a quote between: «المهاجم المُ'authorized'» (15 Microsoft summaries); «و'HttpOnly'» is fine
+    if re.search(r"[ء-ي][ء-يً-ْـ]*[ء-يً-ْـ]['’‘\"`]+[A-Za-z]", s): return "كلمة مشوهة (حروف عربية ولاتينية ملتصقة)"
     if re.search(r"(?:^|\s)[ء-هىي]\s+[A-Za-z]", s): return "حرف عربي منفرد زائد قبل اسم لاتيني"   # «م maple» (ما عدا «و»)
     src_words = {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z\-]+", source or "")}
     alien = [w for w in re.findall(r"[A-Za-z][A-Za-z\-]{2,}", s) if w.lower() not in src_words and w.upper() not in ("CVE", "CVSS")]
@@ -540,7 +544,7 @@ EXTRA_COLS = ["modified", "vector", "cvss_ver", "kev_added", "kev_action", "kev_
               "refs", "cwe", "nvd_status",   # [CTI] NVD reference tags (JSON), CWE ids, NVD analysis status
               "utype", "cves", "fixed_ver", "affected_ver", "vendor_flag", "product",   # [CTI] security updates pillar
               "link_state", "link_checked"]   # [UX] periodic check of source links (ok / broken / unknown)
-QUALITY_VERSION = 11  # [المرحلة 6] رفعه يعيد فحص البيانات المخزنة بقواعد الجودة الحالية مرة واحدة
+QUALITY_VERSION = 12  # [المرحلة 6] رفعه يعيد فحص البيانات المخزنة بقواعد الجودة الحالية مرة واحدة
 ITEM_COLS = ["uid", "kind", "type", "title", "link", "text", "summary", "pending", "source", "published", "severity", "score", "kev",
              "system", "status", "reason", "created"] + EXTRA_COLS
 TEMPLATE_PREFIX = "ثغرة أمنية خطورتها"

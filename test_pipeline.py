@@ -608,4 +608,9 @@ check("typo fix: a word that is not near any source word is left alone (still re
       and rp.summary_problem(rp.fix_latin_typos("ثغرة في Exchange تسمح لمهاجم برفع صلاحياته عبر الشبكة.", _ms), _ms))
 check("typo fix: short words and ambiguous matches are not touched",
       rp.fix_latin_typos("كلمة Offic و abcd.", "Office Offica abce") == "كلمة Offic و abcd.")
+check("guard: Arabic word glued to an English word through a quote is rejected («المهاجم المُ'authorized'»)",
+      "مشوهة" in (rp.summary_problem("تسمح الثغرة للمهاجم المُ'authorized' بزيادة الصلاحيات عبر الشبكة.", _ms) or ""))
+check("guard: «و» before a quoted English name is still fine («و'HttpOnly'»)",
+      rp.summary_problem("خلل في خاصيتي 'Secure' و'HttpOnly' على ملفات تعريف الارتباط في المتصفح.", "Secure HttpOnly cookie flags") is None)
+check("prompt: glossary gives the Arabic for «authorized attacker»", "authorized attacker = مهاجم لديه صلاحية دخول" in rp.SUM_SYSTEM)
 print(f"\n{ok} checks passed")
