@@ -2088,6 +2088,11 @@ def backfill_refs(db):
     return dict(candidates=len(todo), updated_rows_seen=done, still_missing=missing)
 
 def main():
+    # The Windows console/log is cp1256: a character outside it (e.g. Turkish "Ş" in a CVE title)
+    # crashed the final print and marked a finished cycle as failed. Escape such characters instead.
+    for s in (sys.stdout, sys.stderr):
+        try: s.reconfigure(errors="backslashreplace")
+        except Exception: pass
     p = argparse.ArgumentParser(description="رادار التقنية: خط معالجة الوكيل")
     p.add_argument("--db", default=os.environ.get("RADAR_DB", "radar.db")); p.add_argument("--out", default=os.environ.get("RADAR_OUT", "site/data.json"))
     p.add_argument("--hours", type=int, default=2, help="نافذة جلب الثغرات الجديدة من NVD بالساعات")
