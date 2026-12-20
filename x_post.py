@@ -11,7 +11,7 @@ printed or written anywhere. Content comes only from the radar's own published d
 site, where each record links to its official source. Standard library only, plus Microsoft Edge for the image.
 """
 import notify   # private Telegram notice to the owner after each post
-import os, re, sys, json, time, hmac, hashlib, base64, uuid, html, argparse, subprocess, shutil, urllib.parse, urllib.request
+import os, re, sys, json, time, socket, hmac, hashlib, base64, uuid, html, argparse, subprocess, shutil, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -179,6 +179,18 @@ def posted_today(today):
     if not os.path.exists(LOG): return False
     return any(l.startswith(today.isoformat()) and " posted " in l for l in open(LOG, encoding="utf-8"))
 
+def credits_out_today(today):
+    """X answered 402 'credits depleted' earlier today: a second try (the 21:00 run) would fail the same way."""
+    if not os.path.exists(LOG): return False
+    return any(l.startswith(today.isoformat()) and "credits-depleted" in l for l in open(LOG, encoding="utf-8"))
+
+def wait_for_net(host="api.x.com", tries=16, gap=30):
+    """After the PC wakes from sleep the network can take minutes to come back (posts failed with getaddrinfo)."""
+    for i in range(tries):
+        try: socket.getaddrinfo(host, 443); return True
+        except OSError: time.sleep(gap)
+    return False
+
 def main():
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
@@ -192,6 +204,10 @@ def main():
     now = datetime.now(RIYADH); today = now.date()
     if a.post and not a.id and posted_today(today):
         print("already posted today"); return
+    if a.post and not a.id and credits_out_today(today):
+        print("X credits depleted earlier today - add credits at console.x.com"); return
+    if a.post and not wait_for_net():
+        log("FAILED no network after waiting 8 minutes"); print("FAILED no network"); sys.exit(1)
     if a.id:
         items, _ = load_data(); it = next((i for i in items if i["id"] == a.id), None)
         if not it: print("no such item:", a.id); sys.exit(1)
