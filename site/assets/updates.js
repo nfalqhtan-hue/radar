@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var R = window.Radar, $ = R.$, el = R.el, nf = R.nf, L = R.L;
-  var PAGE = 40;
+  var PAGE = 25;
   var TABS = [
     { k: "all", label: L("كل التحديثات", "All updates"), c: "var(--brass)", test: function () { return true; },
       explain: L("كل ما نشرته المصادر الرسمية في آخر 30 يوماً، الأحدث أولاً.", "Everything the official sources published in the last 30 days, newest first.") },
@@ -72,9 +72,11 @@
     var main = el("div");
     var top = el("div", "u-top");
     top.appendChild(el("bdi", "u-vendor", u.system));
-    if (u.product && u.product.toLowerCase() !== String(u.system).toLowerCase()) top.appendChild(el("bdi", "u-prod", u.product));
+    var ref = /^((?:DSA|DLA|USN)-[\d-]+\d|(?:FG-IR|cisco-sa)-[\w-]+)/.exec(u.title);   // the vendor's own bulletin number
+    if (ref) top.appendChild(el("bdi", "u-prod", ref[1]));
+    if (R.en && u.product && u.product.toLowerCase() !== String(u.system).toLowerCase()) top.appendChild(el("bdi", "u-prod", u.product));
     main.appendChild(top);
-    var a = el("a", null, u.title); a.setAttribute("dir", "auto");
+    var a = el("a", null, R.titleOf(u)); a.title = u.title; a.setAttribute("dir", R.dirOf(a.textContent));
     if (url) R.link(a, url); main.appendChild(a);
     if (u.action) {
       var why = el("p", "u-act");
@@ -86,10 +88,10 @@
     cell("c-id u-main", L("التحديث", "Update"), main);
     var tp = el("span", "pill", R.UTYPE[u.utype]); tp.style.setProperty("--c", "inherit");
     cell("c-type", L("النوع", "Type"), tp);
-    var fx = el("bdi", u.fixed ? "u-ver" : "muted", u.fixed || L("راجع النشرة", "See the bulletin")); fx.setAttribute("dir", "ltr");
-    cell("c-fixed", L("الإصدار المصحح", "Fixed version"), fx);
-    var af = el("bdi", u.affected ? "u-ver" : "muted", u.affected || L("راجع النشرة", "See the bulletin")); af.setAttribute("dir", "ltr"); if (u.affected) af.title = u.affected;
-    cell("c-aff", L("المتأثر", "Affected"), af);
+    var fx = el("bdi", u.fixed ? "u-ver" : "muted", u.fixed || "—"); fx.setAttribute("dir", "ltr"); if (!u.fixed) fx.title = L("لم تذكره الشركة في بياناتها، فراجع النشرة", "Not stated in the feed: see the bulletin");
+    cell(u.fixed ? "c-fixed" : "c-fixed na", L("الإصدار المصحح", "Fixed version"), fx);
+    var af = el("bdi", u.affected ? "u-ver" : "muted", u.affected || "—"); af.setAttribute("dir", "ltr"); af.title = u.affected || L("لم تذكره الشركة في بياناتها، فراجع النشرة", "Not stated in the feed: see the bulletin");
+    cell(u.affected ? "c-aff" : "c-aff na", L("المتأثر", "Affected"), af);
     var cv = el("div", "u-cves");
     if (!u.cveN) cv.appendChild(el("span", "muted", "—"));
     u.cves.slice(0, 3).forEach(function (id) {
@@ -98,7 +100,7 @@
       cv.appendChild(l);
     });
     if (u.cveN > 3) cv.appendChild(el("span", "muted", L("و", "+") + nf.format(u.cveN - 3) + L(" أخرى", " more")));
-    cell("c-cves", L("الثغرات", "Vulnerabilities"), cv);
+    cell(u.cveN ? "c-cves" : "c-cves na", L("الثغرات", "Vulnerabilities"), cv);
     var d = el("time", null, R.fmtDate(u.date) || "—"); if (u.t) d.dateTime = new Date(u.t).toISOString();
     var dc = cell("c-date", L("التاريخ", "Date"), d);
     dc.appendChild(el("small", "u-src", R.srcName(u.source)));

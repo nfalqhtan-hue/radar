@@ -11,10 +11,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230A1428'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23C9A063' stroke-width='1.5' opacity='.6'/%3E%3Cpath d='M16 16 L16 3 A13 13 0 0 1 27.3 9.5 Z' fill='%23C9A063' opacity='.55'/%3E%3Ccircle cx='22' cy='9' r='2.4' fill='%23FF6B66'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="feed.xml">
 <script>try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}</script>
-<link rel="stylesheet" href="assets/app.css?v=r34">
+<link rel="stylesheet" href="assets/app.css?v=r35">
 <link rel="stylesheet" href="assets/about.css?v=r9">
 <link rel="preload" href="stats.json" as="fetch" crossorigin>
-<script defer src="assets/core.js?v=r34"></script>
+<script defer src="assets/core.js?v=r35"></script>
 <script defer src="assets/about.js?v=r30"></script>
 </head>
 <body>
@@ -93,7 +93,7 @@
       <li><b data-en="Fetch">الجلب</b><span data-en="NVD vulnerabilities published since the last successful fetch, CISA's full exploited catalog, and five tech news RSS feeds.">ثغرات NVD المنشورة منذ آخر جلب ناجح، وقائمة CISA الكاملة للثغرات المستغلة، وخمس خلاصات أخبار تقنية.</span></li>
       <li><b data-en="Clean">التنظيف</b><span data-en="Strip HTML, unify dates and format, drop rejected CVEs and duplicates.">إزالة HTML، وتوحيد التواريخ والصيغة، واستبعاد أرقام CVE المرفوضة والمكرر.</span></li>
       <li><b data-en="Classify">التصنيف</b><span data-en="News type by keyword rules, the affected product extracted from the description, and severity from the official CVSS score.">نوع الخبر بقواعد كلمات، والمنتج المتأثر مستخرج من الوصف، والخطورة من درجة CVSS الرسمية.</span></li>
-      <li><b data-en="Summarize">التلخيص</b><span data-en="Qwen3 (8B) running locally writes one or two Arabic sentences from the source text only. Medium and low vulnerabilities get a factual template instead.">نموذج Qwen3 بحجم 8B يعمل محلياً يكتب جملة أو جملتين بالعربية من نص المصدر فقط، والثغرات المتوسطة والمنخفضة تأخذ ملخصاً من بياناتها.</span></li>
+      <li><b data-en="Summarize">التلخيص</b><span data-en="Vulnerabilities and updates: an Arabic headline and summary written from the official record's facts by fixed rules, with no language model. News: AI writes them from the source text only.">الثغرات والتحديثات: عنوان وملخص بالعربية من حقائق السجل الرسمي بقواعد ثابتة، دون نموذج لغوي. والأخبار: يكتبها الذكاء الاصطناعي من نص المصدر فقط.</span></li>
       <li><b data-en="Verify">التحقق</b><span data-en="CVE number and score checked; the summary is rejected if it has foreign script, numbers or claims not in the source, or is cut off.">مطابقة رقم CVE والدرجة، ورفض أي ملخص فيه حروف أجنبية أو أرقام أو ادعاءات غير موجودة في المصدر، أو مقطوع.</span></li>
       <li><b data-en="Publish and alert">النشر والتنبيه</b><span data-en="Export the data files, push them to GitHub (the site updates in about a minute), and send a Telegram message for critical or exploited vulnerabilities.">تصدير ملفات البيانات ورفعها إلى GitHub فيتحدث الموقع خلال دقيقة تقريباً، ورسالة تيليجرام للثغرات الحرجة أو المستغلة.</span></li>
     </ol>
@@ -156,7 +156,7 @@
     <h2 id="h-tech" data-en="Technologies">التقنيات المستخدمة</h2>
     <div class="ab-tech">
       <div><b>Python 3</b><span data-en="The whole agent, standard library only (no external packages).">الوكيل كاملاً، بالمكتبة القياسية فقط ودون حزم خارجية.</span></div>
-      <div><b>Ollama + Qwen3 8B</b><span data-en="A local open-source language model for Arabic summaries: free, no API key, data stays on our machine.">نموذج لغوي مفتوح المصدر يعمل محلياً للملخصات العربية: مجاني، بلا مفتاح API، والبيانات لا تغادر جهازنا.</span></div>
+      <div><b>Ollama + Qwen3 8B</b><span data-en="A local open-source language model for the news summaries: free, no API key, data stays on our machine.">نموذج لغوي مفتوح المصدر يعمل محلياً لملخصات الأخبار: مجاني، بلا مفتاح API، والبيانات لا تغادر جهازنا.</span></div>
       <div><b>SQLite</b><span data-en="The database: items, events log and errors.">قاعدة البيانات: العناصر وسجل الأحداث والأخطاء.</span></div>
       <div><b data-en="Windows Task Scheduler">مُجدول مهام ويندوز</b><span data-en="Runs the cycle every hour, hidden, and retries a failed upload on the next cycle.">يشغّل الدورة كل ساعة في الخلفية، ويعيد رفع ما فشل في الدورة التالية.</span></div>
       <div><b>GitHub Pages + Actions</b><span data-en="Free hosting at github.io; every data push republishes the site automatically.">استضافة مجانية على github.io، وكل رفع للبيانات يعيد نشر الموقع تلقائياً.</span></div>
@@ -173,8 +173,8 @@
       <div><dt data-en="Severity accuracy">دقة الخطورة</dt><dd><span class="num">100%</span><small data-en="8 of 8 vulnerabilities">8 من 8 ثغرات</small></dd></div>
       <div><dt data-en="CVSS matches NVD">مطابقة CVSS مع NVD</dt><dd><span class="num">100%</span><small data-en="8 of 8">8 من 8</small></dd></div>
       <div><dt data-en="Known critical alerts delivered">تنبيه الثغرات الحرجة المعروفة</dt><dd><span class="num">3/3</span><small data-en="No duplicates">دون تكرار</small></dd></div>
-      <div><dt data-en="Correct published summaries">ملخصات منشورة سليمة</dt><dd><span class="num">65%</span><small data-en="11 of 17; the weakest part, see below">11 من 17، وهو أضعف جزء، انظر أدناه</small></dd></div>
-      <div><dt data-en="Automated tests">اختبارات آلية</dt><dd><span class="num">89</span><small data-en="Run without internet on every change">تعمل دون إنترنت مع كل تعديل</small></dd></div>
+      <div><dt data-en="Correct published summaries">ملخصات منشورة سليمة</dt><dd><span class="num">65%</span><small data-en="11 of 17 in that round; rewritten since, see below">11 من 17 في تلك الجولة، وأعدنا بناءها بعدها، انظر أدناه</small></dd></div>
+      <div><dt data-en="Automated tests">اختبارات آلية</dt><dd><span class="num">173</span><small data-en="Run without internet on every change">تعمل دون إنترنت مع كل تعديل</small></dd></div>
     </dl>
   </section>
 
@@ -190,7 +190,7 @@
     <div>
       <h2 id="h-limits" data-en="Known limits">حدود معروفة</h2>
       <ul class="ab-list">
-        <li data-en="Summaries come from a small local model and can be wrong; each one is labeled and links to its source.">الملخصات من نموذج محلي صغير وقد تخطئ، لذا يُعلَّم كل ملخص ويرتبط بمصدره.</li>
+        <li data-en="News summaries are written with AI and can be wrong, so every item links to its source. Vulnerability summaries stopped using a language model in December 2026 and are now written from the official record.">ملخصات الأخبار مكتوبة بالذكاء الاصطناعي وقد تخطئ، لذا يرتبط كل خبر بمصدره. أما ملخصات الثغرات فلم تعد تعتمد على نموذج لغوي منذ ديسمبر 2026، بل تُكتب من السجل الرسمي مباشرة.</li>
         <li data-en="There is no server: the agent runs on our computer, so the site does not update while it is off. Missed hours are fetched on the next run.">لا يوجد خادم: الوكيل يعمل على جهازنا، فلا يتحدث الموقع وهو مطفأ، وما فات يُجلب في الدورة التالية.</li>
         <li data-en="The affected product is extracted by rules from the description and is not always found.">المنتج المتأثر يُستخرج بقواعد من نص الوصف، ولا يُعرف دائماً.</li>
         <li data-en="Visits are counted with GoatCounter, without cookies or tracking: each page view sends only the page address, its title, the referring site and the screen width. Browsers that ask not to be tracked are not counted.">نعدّ الزيارات بخدمة GoatCounter دون كوكيز ودون تتبع: كل زيارة ترسل عنوان الصفحة وعنوانها والموقع الذي جاء منه الزائر وعرض الشاشة فقط، ولا نعدّ المتصفحات التي تطلب عدم التتبع.</li>

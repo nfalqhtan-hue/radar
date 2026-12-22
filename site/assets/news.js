@@ -1,9 +1,9 @@
 /* Tech Radar: news page. Technology and security news from data.json, filtered by type and search, newest first.
-   Each item shows what its source published (Arabic summary, machine-written) and links to the original story. */
+   Each item shows what its source published (Arabic headline and summary, written with AI) and links to the original story. */
 (function () {
   "use strict";
   var R = window.Radar, $ = R.$, el = R.el, nf = R.nf, L = R.L;
-  var PAGE = 30;
+  var PAGE = 20;
   var NEWS = ["sec", "ai", "gen", "os", "dev", "fix"];
   var LABEL = { "": L("الكل", "All"), sec: L("أمن سيبراني", "Cybersecurity"), ai: L("ذكاء اصطناعي", "AI"), gen: L("شركات وتقنية", "Tech & companies"),
     os: L("أنظمة التشغيل", "Operating systems"), dev: L("أجهزة وجوالات", "Devices"), fix: L("مشكلات محلولة", "Fixed issues") };
@@ -15,7 +15,7 @@
     st.q = (p.get("q") || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 80); $("nq").value = st.q;
   }
   function writeHash() { var p = new URLSearchParams(); if (st.type) p.set("type", st.type); if (st.q) p.set("q", st.q); R.setHash(p); }
-  function hay(it) { return it._h || (it._h = R.norm([it.title, it.summary, R.srcName(it.source), it.source].join(" "))); }
+  function hay(it) { return it._h || (it._h = R.norm([it.title, it.titleAr, it.summary, R.srcName(it.source), it.source].join(" "))); }
   function match(it, skipType) {
     if (!skipType && st.type && it.type !== st.type) return false;
     if (st.q) { var h = hay(it), ts = R.norm(st.q).split(/\s+/).filter(Boolean); for (var i = 0; i < ts.length; i++) if (h.indexOf(ts[i]) < 0) return false; }
@@ -38,18 +38,16 @@
     var top = el("div", "n-top");
     top.appendChild(el("span", "tag", LABEL[it.type] || ""));
     top.appendChild(el("bdi", "n-src", R.srcName(it.source)));
-    var tm = el("time", null, R.dayLabel(it.t) + L("، ", ", ") + R.timeF.format(it.t)); tm.dateTime = new Date(it.t).toISOString(); top.appendChild(tm);
+    var tm = el("time", null, R.timeF.format(it.t)); tm.dateTime = new Date(it.t).toISOString(); top.appendChild(tm);
     top.appendChild(R.saveBtn(it));
     a.appendChild(top);
     var url = R.safeUrl(it.link), h = el("h2");
-    var ta = el(url ? "a" : "span", null, it.title); ta.setAttribute("dir", "auto"); if (url) R.link(ta, url);
+    var ta = el(url ? "a" : "span", null, R.titleOf(it)); ta.setAttribute("dir", R.dirOf(ta.textContent)); if (url) R.link(ta, url);
     h.appendChild(ta); a.appendChild(h);
-    if (!R.en && it.summary && it.sumSrc === "llm") {
-      var p = el("p", "n-sum"); var tg = el("span", "src-tag", "ملخص آلي"); tg.title = "كتبه نموذج لغوي واجتاز فحص الجودة، وقد يخطئ"; p.appendChild(tg);
-      p.appendChild(document.createTextNode(it.summary)); a.appendChild(p);
-    }
+    if (R.sumOf(it)) a.appendChild(el("p", "n-sum", R.sumOf(it)));
     if (url) {
       var f = el("div", "n-foot");
+      if (!R.en && it.titleAr) { var o = el("span", "n-orig", it.title); o.setAttribute("dir", "ltr"); o.setAttribute("lang", "en"); o.title = it.title; f.appendChild(o); }   // the source's own headline
       f.appendChild(R.link(el("a", null, L("اقرأ الخبر من مصدره", "Read it at the source")), url));
       if (it.linkBad) f.appendChild(el("span", "link-bad", L("الرابط الأصلي لا يعمل حالياً", "The original link is not working now")));
       a.appendChild(f);

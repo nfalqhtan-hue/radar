@@ -8,6 +8,7 @@
 import os, re, sys, json, time, sqlite3, hashlib, argparse, html, logging
 import urllib.request, urllib.parse
 import explain   # [UX] beginner layer for vulnerabilities (rule-based, from the record's own facts)
+import arabic_facts
 import learn_content   # [UX] Radar Learn glossary, linked from vulnerability pages
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -167,19 +168,7 @@ def fetch_updates():
     if fails == len(UPDATE_FEEDS): raise RuntimeError("all update feeds failed")
     return items
 
-UTYPE_AR = {"patch": "تحديث أمني", "advisory": "نشرة أمنية", "release": "تحديث برمجي"}
-def update_summary(it):
-    """Arabic summary built only from the entry's facts (no language model): what, from whom, how many CVEs, versions."""
-    s = f"{UTYPE_AR.get(it.get('utype'), 'تحديث')} من {it.get('system')}"
-    fem = it.get("utype") == "advisory"                  # «نشرة» is feminine: تخص / تتناول
-    p = it.get("product") or ""
-    if p and p.lower() not in (it.get("system") or "").lower(): s += (" تخص " if fem else " يخص ") + p
-    n = len([c for c in (it.get("cves") or "").split(",") if c])
-    if n: s += ("، تتناول " if fem else "، يعالج ") + ("ثغرة واحدة" if n == 1 else "ثغرتين" if n == 2 else f"{n} ثغرة" if n > 10 else f"{n} ثغرات")
-    if it.get("fixed_ver"): s += f". الإصدار المصحح: {it['fixed_ver']}"
-    if it.get("affected_ver"): s += f". المتأثر: {it['affected_ver']}"
-    if it.get("vendor_flag") == "exploited": s += ". تذكر الشركة أن ثغرة واحدة على الأقل مستغلة فعلياً"
-    return s + ". التفاصيل في نشرة الشركة."
+update_summary = arabic_facts.update_summary      # Arabic text for vendor updates, from the entry's facts only (no language model)
 
 def parse_nvd(data):
     out = []
@@ -215,7 +204,8 @@ def nvd_refs(c):
             refs.append(dict(u=u[:300], t=tags))
     cwe = sorted({d.get("value", "") for w in c.get("weaknesses", []) for d in w.get("description", [])
                   if re.fullmatch(r"CWE-\d+", d.get("value", ""))})
-    return dict(refs=json.dumps(refs, separators=(",", ":")), cwe=",".join(cwe[:4]), nvd_status=c.get("vulnStatus", ""))
+    return dict(refs=json.dumps(refs, separators=(",", ":")), cwe=",".join(cwe[:4]), nvd_status=c.get("vulnStatus", ""),
+                product=repo_name([r.get("url", "") for r in c.get("references", [])]))
 
 def nvd_lookup(cve_id):
     """[إصلاح أسبوع 6] يجلب درجة CVSS وتاريخ النشر لرقم CVE واحد من NVD (لعناصر CISA KEV التي تصل بلا درجة)."""
@@ -314,18 +304,92 @@ def dedupe_name(n):
     """«WP User Manager WP User Manager» = «WP User Manager» (أوصاف Patchstack تكرر اسم المطوّر ثم المنتج)."""
     w = (n or "").split()
     if len(w) >= 2 and len(w) % 2 == 0 and w[:len(w) // 2] == w[len(w) // 2:]: w = w[:len(w) // 2]
+    if len(w) >= 3 and w[0] in w[1:-1]: w = w[len(w) - w[::-1].index(w[0]) - 1:]   # «Posit Software Posit Package Manager» -> the product itself
     return " ".join(w)
 
 def is_algo(n):
     return bool(n) and all(_ALGO.match(w) for w in n.split())
 
-def extract_system(desc):
-    """[إصلاح أسبوع 6] استخراج النظام المتأثر من وصف الثغرة (الثغرات الجديدة في NVD لا تحمل بيانات CPE بعد).
-    [المرحلة 6] يُرفض أي ناتج هو اسم خوارزمية، ويُدمج الاسم المكرر."""
-    n = dedupe_name(_extract_system(desc))
-    return "" if is_algo(n) else n
+# [2026-12-22] Product names read from the fixed sentence forms of the big CVE publishers (WPScan, Wordfence, Patchstack, VulDB,
+# Red Hat, TWCERT, GitHub, Chrome). These forms name the product explicitly, so they are tried before the generic patterns.
+_NAME = r"[A-Za-z@][\w.+@/&'!\-]*(?: (?!versions?\b|before\b|prior\b|through\b|up\b|contains?\b|is\b|has\b|and\b|with\b|when\b|due\b|on\b|in\b|via\b|from\b|for\b|to\b|where\b|that\b|which\b|allows?\b|by\b|at\b|of\b|or\b|as\b|are\b|was\b|does\b|did\b|may\b|can\b|could\b|fails?\b|prior\b)[A-Za-z][\w.+/&'!\-]*){0,5}"
+_NEXT = r"(?=\s+(?:v?\d|before\b|prior to\b|through\b|up to\b|versions?\b|contains?\b|has\b|allows?\b)|\s*[.,;(]|\s*$)"
+_SYS_WP = re.compile(r"^(?:The )?(.{2,140}?) (?:WordPress )?(plugin|theme)s?(?: for WordPress| WordPress)?(?=[ ,.])", re.S)
+_SYS_ISSUE = re.compile(r"\bThis issue affects ([A-Z][^:;]{1,60}?)\s*: ")
+_SYS_CHROME = re.compile(r"\bin (Google Chrome)(?: on [A-Za-z]+(?: [A-Za-z]+)?)? prior to\b")
+_SYS_DEV = re.compile(r"^(?:The |A )?([A-Za-z][\w.+ \-]{1,50}?),? (?:developed|provided|offered) by [A-Z]")
+_SYS_FOR = re.compile(r"^([A-Z][\w.+\-]*(?: [A-Z][\w.+\-]*){0,2}) for (?:Mac|macOS|Windows|Linux|Android|iOS)\b[^.]{0,60}? (?:before|through|prior to|up to|versions?) v?\d")
+_SYS_ISA = re.compile(r"^(?:The )?([A-Za-z@][\w.+@/\-]*(?: [A-Z][\w.+\-]*){0,3})(?: \([^)]{1,40}\))? is (?:a|an|the) (?!vulnerab|flaw|issue)")
+_SYS_LOWER = re.compile(r"^(?:In )?(@?[A-Za-z][\w.+@/\-]*(?: [A-Za-z][\w.+\-]*){0,3}?),? (?:(?:before|through|prior to|up to|versions?|from) )?v?\d[\w.]*[ ,]")
+_SYS_FOUND = re.compile(r"\b(?:found|detected|determined|identified|discovered|uncovered|reported) in (?:the )?(" + _NAME + r")(?:'s\b)?" + _NEXT)
+_SYS_FOUND_POSS = re.compile(r"\b(?:found|detected|identified|discovered) in (?:the )?([A-Za-z][\w.+\-]*)'s\b")
+_NOT_PRODUCT = re.compile(r"^(?:[A-Z0-9]+(?:_[A-Z0-9]+)+|HTTPS?|GET|POST|PUT|REST|API|GUI|CLI|WebUI|UI|SMS|PDU|SAML|LDAP|VPN|L2CAP|PTR|DNS|TCP|UDP|IP|BLE|USB|JSON|XML|"
+                          r"ACL|JVNDB|CSV|PDF|ZIP|URI|MCP|OAuth|OIDC|SSO|RCE|CVSS|NVD|Service|Client|Server|Core|Successful|Impacted|Affected)$")
+_GENERIC_ISA = {"It", "This", "There", "Here", "That", "The", "A", "An", "One", "In", "If", "When", "Server", "Client", "Application", "Impact"}
 
-def _extract_system(desc):
+_SYS_WP_IN = re.compile(r"\b[Ww]ord[Pp]ress (plugin|theme) ([A-Z][\w&+.\- ]{1,50}?)(?: (?:plugin|theme))?,? (?:before|through|prior to|up to|<=|v?\d)")   # "in WordPress plugin Foo before 1.2"
+def wp_name(m_name):
+    """'Redux Framework – Options panel for...' -> 'Redux Framework' (marketing tails are cut, at most six words)."""
+    n = re.split(r"\s+[–—|:-]\s+|: | \(", m_name.strip(" \"'“”"))[0].strip(" ,")
+    w = n.split()[:9]
+    while w and w[-1].lower() in ("for", "with", "and", "&", "by", "of", "to", "in", "the"): w.pop()
+    return " ".join(w)
+
+def wp_kind(desc):
+    """'plugin' / 'theme' when the description says the product is a WordPress plugin or theme, else ''."""
+    d = desc or ""
+    m = _SYS_WP_IN.search(d[:300])
+    if m: return m.group(1)
+    m = _SYS_WP.match(d[:400])
+    if m and "WordPress" in d[:m.end() + 14] and len(m.group(1).split()) <= 18: return m.group(2)
+    if re.search(r"\bThis issue affects [^:;]{1,60}: from (?:n/a|\d[\w.]*) (?:through|before) ", d) and re.search(r"\b[a-z0-9]+(?:-[a-z0-9]+)+ allows ", d): return "plugin"
+    return ""
+
+def _strong_system(desc):
+    m = _SYS_WP_IN.search(desc[:300])
+    if m: return wp_name(m.group(2))
+    m = _SYS_CHROME.search(desc)
+    if m: return m.group(1)
+    if re.search(r"\bprior to SMR [A-Z][a-z]{2}-\d{4} Release\b", desc): return "Samsung Mobile"
+    if wp_kind(desc):
+        m = _SYS_ISSUE.search(desc)
+        if m: return wp_name(m.group(1))
+        m = _SYS_WP.match(desc[:400])
+        if m and wp_name(m.group(1)): return wp_name(m.group(1))
+    m = _SYS_ISSUE.search(desc)
+    if m and len(m.group(1).split()) <= 6 and not _NOT_PRODUCT.match(m.group(1)): return m.group(1).strip()
+    m = _SYS_DEV.match(desc) or _SYS_FOR.match(desc)
+    if m: return m.group(1).strip()
+    if re.search(r"\bZephyr(?:'s| RTOS| DNS| kernel| Bluetooth| shell| USB| network\w*)\b", desc): return "Zephyr RTOS"
+    m = _SYS_ISA.match(desc)
+    if m and m.group(1).split()[0] not in (_GENERIC_ISA if " " in m.group(1) else _GENERIC_ISA | _SYS_STOP) and not is_algo(m.group(1)): return m.group(1)
+    m = _SYS_LOWER.match(desc)
+    if m and not set(m.group(1).split()) & (_SYS_STOP | {"in", "of", "the", "and", "all", "from"}): return m.group(1)
+    head = desc[:260]
+    m = _SYS_FOUND_POSS.search(head)
+    if m and m.group(1) not in _SYS_STOP and not _NOT_PRODUCT.match(m.group(1)): return m.group(1)
+    m = _SYS_FOUND.search(head)
+    if m:
+        n = re.split(r"[.,;:](?=\s)", re.sub(r"'s$", "", m.group(1)))[0].strip(" .")
+        w = n.split()
+        # a lower-case word on its own is accepted only when it looks like a package name or ends the phrase ("found in dnf5.")
+        if w and not _NOT_PRODUCT.match(n) and w[0] not in _SYS_STOP and w[0].lower() not in ("way", "function", "file", "component", "handling", "parsing", "all", "certain", "some", "multiple", "how", "a", "an"):
+            if re.search(r"[A-Z\d_\-]", n) or re.match(r"[a-z][\w\-]+(?: [\w\-]+)?[.,]", head[m.start(1):]): return n
+    return ""
+
+def extract_system(desc, repo=""):
+    """[إصلاح أسبوع 6] استخراج النظام المتأثر من وصف الثغرة (الثغرات الجديدة في NVD لا تحمل بيانات CPE بعد).
+    [المرحلة 6] يُرفض أي ناتج هو اسم خوارزمية، ويُدمج الاسم المكرر.
+    repo: the project named by the record's own GitHub links; preferred over the generic patterns, which can only guess."""
+    d = re.sub(r",? (?:Inc|LLC|Ltd|GmbH|PBC|Corp|Co)\b\.?,?(?= [A-Z])", "", desc or "")   # «Posit Software, PBC Posit Package Manager»
+    n = dedupe_name(_strong_system(d) or _fixed_forms(d))
+    n = re.sub(r"\s+(?:versions?|deployments?|firmware|(?:pip|npm)\s\S+)$", "", n, flags=re.I)
+    if n and not is_algo(n): return n
+    if repo: return repo
+    n = dedupe_name(_extract_system(d))
+    return "" if is_algo(n) or _NOT_PRODUCT.match(n) else n
+
+def _fixed_forms(desc):
     m = _SYS_JOOMLA.match(desc)                                # «Joomla Extension - vendor - ... in ChronoForms extension 8.0»
     if m: return "Joomla " + m.group(1)
     if desc.startswith("Joomla Extension"): return "Joomla"
@@ -341,13 +405,31 @@ def _extract_system(desc):
     for m in _SYS_COMP.finditer(desc):                         # «...the SAML identity brokering component of Keycloak»
         p = _product_at(desc, m.end())
         if p and not is_algo(p): return p
-    for m in _SYS_LEAD.finditer(desc):
-        p = _product_at(desc, m.end())
-        if p and not is_algo(p): return p
-    for m in _SYS_IN.finditer(desc):
-        p = _product_at(desc, m.end())
-        if p and not is_algo(p): return p
-    return _product_at(desc, 0)                                # صيغة ZDI: «DeepSpeed build_engine... Deserialization ... Vulnerability»
+    return ""
+
+def _extract_system(desc):
+    for rx in (_SYS_LEAD, _SYS_IN):
+        for m in rx.finditer(desc):
+            p = _product_at(desc, m.end())
+            if p and not is_algo(p) and not _NOT_PRODUCT.match(p): return p
+    p = _product_at(desc, 0)                                   # a single plain word ("Permission control vulnerability") is not a product
+    return p if len(p.split()) > 1 or re.search(r"[a-z][A-Z]|\d", p) else ""   # صيغة ZDI: «DeepSpeed build_engine... Deserialization ... Vulnerability»
+
+# The project behind a record's GitHub links (any reference, tagged or not). Names people know replace the repository's own.
+_REPO = re.compile(r"https?://github\.com/([\w.\-]+)/([\w.\-]+)", re.I)
+_REPO_NAMES = {"zephyrproject-rtos/zephyr": "Zephyr RTOS", "torvalds/linux": "Linux kernel"}
+_REPO_SKIP = {"advisories", "security", "orgs", "users", "sponsors", "github", "cveproject", "nomi-sec", "vuldb"}
+def repo_name(urls):
+    for u in urls:
+        m = _REPO.match(u or "")
+        if not m or m.group(1).lower() in _REPO_SKIP: continue
+        k = (m.group(1) + "/" + re.sub(r"\.git$", "", m.group(2))).lower()
+        if k in _REPO_NAMES: return _REPO_NAMES[k]
+        n = re.sub(r"\.git$", "", m.group(2))
+        # personal repositories that only host a write-up of the flaw are not the product
+        if re.search(r"cve|poc|vuln|exploit|advisor|security|bug|report|iot|disclos|research|writeup|issue", n, re.I): continue
+        return n
+    return ""
 
 def normalize(it):
     it["title"] = clean_text(it.get("title"), 200); it["text"] = clean_text(it.get("text"))
@@ -378,7 +460,7 @@ def classify(it):
         it["type"] = "vul"
         it.setdefault("system", "")
         if not it["system"]:
-            it["system"] = extract_system(it["text"]) or ", ".join(s for s in SYSTEMS if s.lower() in blob) or "غير محدد"
+            it["system"] = extract_system(it["text"], it.get("product") or "") or ", ".join(s for s in SYSTEMS if s.lower() in blob) or "غير محدد"
         # [إصلاح أسبوع 6] ثغرة بلا تقييم CVSS بعد تُعرض «غير مقيّمة» بدل «منخفضة» (كان تضليلاً)
         # [المرحلة 3] الخطورة من درجة CVSS وحدها، وحالة الاستغلال (kev) حقل مستقل: كانت كل ثغرة مستغلة تُحسب «حرجة» ولو درجتها 7
         it["severity"] = severity_of(it["score"])
@@ -433,7 +515,8 @@ def summary_problem(summary, source):
         return "الملخص يحتوي حروفاً من لغة غير العربية والإنجليزية"
     ar = len(re.findall(r"[؀-ۿ]", s)); la = len(re.findall(r"[A-Za-z]", s))
     if ar / max(1, ar + la) < 0.5: return "الملخص غالبه ليس بالعربية"
-    if re.search(r"[؀-ۿ][A-Za-z]|[A-Za-z][؀-ۿ]", s): return "كلمة مشوهة (حروف عربية ولاتينية ملتصقة)"
+    # letters only: an Arabic comma or question mark right after a Latin name («Google، ...») is correct writing
+    if re.search(r"[ؠ-ٟٮ-ۓ][A-Za-z]|[A-Za-z][ؠ-ٟٮ-ۓ]", s): return "كلمة مشوهة (حروف عربية ولاتينية ملتصقة)"
     # [2026-12-13] same, with a quote between: «المهاجم المُ'authorized'» (15 Microsoft summaries); «و'HttpOnly'» is fine
     if re.search(r"[ء-ي][ء-يً-ْـ]*[ء-يً-ْـ]['’‘\"`]+[A-Za-z]", s): return "كلمة مشوهة (حروف عربية ولاتينية ملتصقة)"
     if re.search(r"(?:^|\s)[ء-هىي]\s+[A-Za-z]", s): return "حرف عربي منفرد زائد قبل اسم لاتيني"   # «م maple» (ما عدا «و»)
@@ -543,8 +626,9 @@ CREATE TABLE IF NOT EXISTS vuln_history(uid TEXT PRIMARY KEY, published TEXT, sc
 EXTRA_COLS = ["modified", "vector", "cvss_ver", "kev_added", "kev_action", "kev_due", "kev_ransom", "summary_src", "checked", "nvd_published",
               "refs", "cwe", "nvd_status",   # [CTI] NVD reference tags (JSON), CWE ids, NVD analysis status
               "utype", "cves", "fixed_ver", "affected_ver", "vendor_flag", "product",   # [CTI] security updates pillar
+              "title_ar",   # Arabic headline of a news item (vulnerabilities and updates get theirs from the facts at export time)
               "link_state", "link_checked"]   # [UX] periodic check of source links (ok / broken / unknown)
-QUALITY_VERSION = 12  # [المرحلة 6] رفعه يعيد فحص البيانات المخزنة بقواعد الجودة الحالية مرة واحدة
+QUALITY_VERSION = 13  # [المرحلة 6] رفعه يعيد فحص البيانات المخزنة بقواعد الجودة الحالية مرة واحدة
 ITEM_COLS = ["uid", "kind", "type", "title", "link", "text", "summary", "pending", "source", "published", "severity", "score", "kev",
              "system", "status", "reason", "created"] + EXTRA_COLS
 TEMPLATE_PREFIX = "ثغرة أمنية خطورتها"
@@ -580,9 +664,11 @@ def requality(con):
     if row and int(row[0]) >= QUALITY_VERSION: return {}
     st = dict(summaries_pulled=0, reclassified=0, systems_fixed=0)
     ts = datetime.now(timezone.utc).isoformat()
-    for r in con.execute("SELECT uid, kind, type, title, text, summary, source, system, severity, score, kev, summary_src FROM items").fetchall():
-        uid, kind, typ, title, text, summ, source, system, sev, score, kev, src = r
-        if src == "llm" and summ:
+    for r in con.execute("SELECT uid, kind, type, title, text, summary, source, system, summary_src, product FROM items").fetchall():
+        uid, kind, typ, title, text, summ, source, system, src, repo = r
+        if kind != "news":     # their Arabic text is written from the facts at export time; nothing waits for the model
+            con.execute("UPDATE items SET pending=0 WHERE uid=? AND pending=1", (uid,))
+        elif src == "llm" and summ:
             why = summary_problem(summ, (title or "") + " " + (text or ""))
             if why:   # يُسحب ويعود لطابور التلخيص بالتعليمات الجديدة؛ إن فشل مرة أخرى يُعلَّم «تعذّر»
                 con.execute("UPDATE items SET summary='', summary_src='', pending=1 WHERE uid=?", (uid,))
@@ -592,32 +678,36 @@ def requality(con):
             if t != typ: con.execute("UPDATE items SET type=? WHERE uid=?", (t, uid)); st["reclassified"] += 1
         elif source == "NVD":
             blob = " " + ((title or "") + " " + (text or "")).lower() + " "
-            n = extract_system(text or "") or ", ".join(s for s in SYSTEMS if s.lower() in blob) or "غير محدد"
+            n = extract_system(text or "", repo or "") or ", ".join(s for s in SYSTEMS if s.lower() in blob) or "غير محدد"
             if n != system:
                 con.execute("UPDATE items SET system=? WHERE uid=?", (n, uid)); st["systems_fixed"] += 1
-                if src == "template":
-                    con.execute("UPDATE items SET summary=? WHERE uid=?",
-                                (template_summary(dict(severity=sev, score=score, system=n, kev=kev)), uid))
+                con.execute("UPDATE vuln_history SET system=? WHERE uid=?", ("" if n == "غير محدد" else n, uid))   # product rankings in the trends page
     con.execute("INSERT OR REPLACE INTO meta VALUES('quality_version', ?)", (QUALITY_VERSION,))
     log.info("requality: %s", st)
     return st
-ADVICE = "حدّث النظام أو البرنامج المتأثر إلى أحدث إصدار من المصدر الرسمي، وراجع نشرة الشركة لتفاصيل الإصلاح."
 SEV_AR = {"critical": "حرجة", "high": "عالية", "medium": "متوسطة", "low": "منخفضة", "unknown": "غير مقيّمة بعد"}
 MAX_ENRICH = 15      # أقصى عدد استعلامات NVD الفردية لكل دورة (لعناصر KEV بلا درجة)
 MAX_ALERTS = 5       # أكثر من هذا في دورة واحدة: ترسل الأهم فرادى + رسالة ملخّصة واحدة للباقي
 
 def needs_llm(it):
-    """[إصلاح أسبوع 6] «تلخيص المهم فقط»: كل الأخبار + الثغرات العالية والحرجة والمستغلة. الباقي ملخص قالبي من الحقائق فقط."""
-    if it["kind"] == "update": return False     # [CTI] update summaries are built from the vendor entry's facts only
-    return it["kind"] == "news" or it["severity"] in ("critical", "high") or bool(it.get("kev"))
+    """Only news goes to the language model. Vulnerabilities and vendor updates are structured records: their Arabic text is
+    written from the facts (arabic_facts.py), which is exact, instant, and leaves the model's time to the news."""
+    return it["kind"] == "news"
 
 def template_summary(it):
     if it.get("kind") == "update": return update_summary(it)
-    s = f"{TEMPLATE_PREFIX} {SEV_AR.get(it['severity'], 'غير مقيّمة بعد')}"
-    if it["score"] is not None: s += f" (CVSS {it['score']})"
-    if it.get("system") and it["system"] != "غير محدد": s += f" تؤثر على {it['system']}"
-    if it["kev"]: s += "، ومدرجة في قائمة CISA للثغرات المستغلة فعلياً"
-    return s + ". التفاصيل الكاملة في رابط المصدر."
+    return arabic_facts.summary(it, wp_kind(it.get("text")))
+
+LLM_SUMMARIES = ("llm", "edited")      # news summaries fit to show: written by the model, or edited afterwards (edit_news.py)
+def ar_text(r, st=None, fi=None):
+    """(Arabic headline, Arabic summary) of any stored item. Facts are read again every time, so a new score, fix or CISA listing
+    shows up in the text by itself. '' when there is none."""
+    r = dict(r)
+    if r["kind"] == "vuln":
+        w = wp_kind(r["text"]); sysn = r["system"] if r["source"] != "NVD" or r["system"] != "غير محدد" else ""
+        return (arabic_facts.title(sysn, r["cwe"], r["text"], w), arabic_facts.summary(r, w, (st or {}).get("fix", ""), fi))
+    if r["kind"] == "update": return arabic_facts.update_title(r), arabic_facts.update_summary(r)
+    return r.get("title_ar") or "", (r["summary"] or "") if r["summary_src"] in LLM_SUMMARIES else ""
 
 # ---------------------------------------------------------------- [CTI] Risk scoring engine
 # Transparent, reproducible 0-100 priority score. Same inputs + same reference time = same score.
@@ -736,31 +826,32 @@ def status_of(r, upd_idx):
 # or the product's distinctive name in a news title. Nothing is picked at random; an empty list is shown as empty.
 def related_index(con):
     vul, upd, news = {}, {}, []
-    for r in con.execute("SELECT uid, title, system, score, severity, kev, published FROM items WHERE kind='vuln' AND status='published'"):
+    for r in con.execute("SELECT uid, kind, title, system, score, severity, kev, published, cwe, text FROM items WHERE kind='vuln' AND status='published'"):
         k = (r["system"] or "").strip().lower()
         if k and k != "غير محدد": vul.setdefault(k, []).append(dict(r))
-    for r in con.execute("SELECT uid, title, link, system, cves, published FROM items WHERE kind='update' AND status='published' AND COALESCE(cves,'')<>''"):
+    for r in con.execute("SELECT uid, title, link, system, product, utype, text, cves, published FROM items WHERE kind='update' AND status='published' AND COALESCE(cves,'')<>''"):
         for c in r["cves"].split(","):
             if c: upd.setdefault(c, []).append(dict(r))
-    for r in con.execute("SELECT uid, title, link, source, published FROM items WHERE kind='news' AND status='published' ORDER BY published DESC LIMIT 600"):
+    for r in con.execute("SELECT uid, title, title_ar, link, source, published FROM items WHERE kind='news' AND status='published' ORDER BY published DESC LIMIT 600"):
         news.append(dict(r))
     return dict(vul=vul, upd=upd, news=news)
 
 def related_for(r, idx):
     out, uid = [], r["uid"]
     for u in sorted(idx["upd"].get(uid, []), key=lambda x: x["published"] or "", reverse=True)[:2]:
-        out.append(dict(t="upd", title=u["title"], link=u["link"], src=u["system"]))
+        out.append(dict(t="upd", title=u["title"], title_ar=arabic_facts.update_title(u), link=u["link"], src=u["system"]))
     k = (r["system"] or "").strip().lower()
     same = [v for v in idx["vul"].get(k, []) if v["uid"] != uid]
     same.sort(key=lambda v: (-int(bool(v["kev"])), -(v["score"] or 0), v["published"] or ""), reverse=False)
     for v in same[:4]:
-        out.append(dict(t="vul", id=v["uid"], title=v["title"], score=v["score"], severity=v["severity"], kev=bool(v["kev"])))
+        out.append(dict(t="vul", id=v["uid"], title=v["title"][:120], title_ar=arabic_facts.title(v["system"], v["cwe"], v["text"], wp_kind(v["text"])),
+                        score=v["score"], severity=v["severity"], kev=bool(v["kev"])))
     words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{4,}", r["system"] or "") if w.lower() not in ("enterprise", "server", "plugin", "software", "systems", "series")]
     n = 0
     for it in idx["news"]:
         t = it["title"] or ""
         if uid in t or (words and words[0].lower() in t.lower()):
-            out.append(dict(t="news", title=t, link=it["link"], src=it["source"])); n += 1
+            out.append(dict(t="news", title=t, title_ar=it["title_ar"] or "", link=it["link"], src=it["source"])); n += 1
             if n >= 2: break
     return out
 
@@ -869,11 +960,11 @@ def export(con, out):
     ridx = related_index(con)
     extras = {r["uid"]: vuln_extras(r, stat[r["uid"]][0], stat[r["uid"]][1], ridx) for r in rows if r["kind"] == "vuln"}
     pages = export_vuln_pages(con, os.path.dirname(out) or ".", gen, ridx)        # [UX] shareable pages (critical / exploited)
+    arx = {r["uid"]: ar_text(r, *stat.get(r["uid"], (None, None))) for r in rows}   # Arabic headline and summary
     data = {"generated_at": gen, "health": source_health(con, gen), "risk_model": dict(weights=RISK_WEIGHTS, levels=[[t, l] for t, l in RISK_LEVELS]), "items": [
-        dict(id=r["uid"], type=r["type"], title=r["title"], summary=r["summary"], severity=r["severity"], score=r["score"],
+        dict(id=r["uid"], type=r["type"], title=r["title"], title_ar=arx[r["uid"]][0], summary=arx[r["uid"]][1], severity=r["severity"], score=r["score"],
              kev=bool(r["kev"]), system=r["system"], source=r["source"], link=r["link"], date=r["published"],
-             sum_src=r["summary_src"] or ("pending" if r["pending"] else ""),
-             advice=ADVICE if r["kind"] == "vuln" else None,
+             sum_src="rules" if r["kind"] != "news" else r["summary_src"] or ("pending" if r["pending"] else ""),   # rules: from the record's facts
              **({"link_bad": True} if r["link_state"] == "broken" else {}),
              **({"risk": rk(r, "score"), "risk_level": rk(r, "level") or "unknown", **stat[r["uid"]][0], **({"page": True} if r["uid"] in pages else {})} if r["kind"] == "vuln" else {}),
              **(update_fields(r) if r["kind"] == "update" else {})) for r in rows]}
@@ -891,6 +982,7 @@ def export(con, out):
            for r in rows}
     with open(os.path.join(os.path.dirname(out) or ".", "details.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": gen, "items": det}, f, ensure_ascii=False, separators=(",", ":"))
+    export_detail_parts(os.path.dirname(out) or ".", {r["uid"]: det[r["uid"]] for r in rows if r["kind"] == "vuln"})
     # [المرحلة 3] سجل الأحداث: آخر 400 حدث، وآخر نجاح/فشل لكل مصدر بيانات
     evs = con.execute("SELECT ts, uid, kind, detail FROM events WHERE kind NOT IN ('fetch','fetch_part') ORDER BY ts DESC LIMIT 400").fetchall()
     sources = source_health(con)
@@ -905,11 +997,27 @@ def export(con, out):
         json.dump(trends(con, gen), f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(os.path.dirname(out) or ".", "map.json"), "w", encoding="utf-8") as f:     # [CTI] threat map
         json.dump(threat_map(con, gen), f, ensure_ascii=False, separators=(",", ":"))
-    make_reports(con, gen); con.commit()                           # [CTI] daily report(s) for finished days
+    make_reports(con, gen)                                         # [CTI] daily report(s) for finished days
+    make_weekly(con, gen)                                          # [UX] weekly report(s) for finished weeks
+    refresh_report_texts(con); con.commit()
     export_reports(con, os.path.dirname(out) or ".")
-    make_weekly(con, gen); con.commit()                            # [UX] weekly report(s) for finished weeks
     export_weekly(con, os.path.dirname(out) or ".")
     export_feed(con, os.path.dirname(out) or ".", gen)             # [UX] Atom feed: weekly reports + exploited / critical pages
+
+def export_detail_parts(outdir, det):
+    """The vulnerability details again, in 100 small files named by the last two digits of the CVE number (v/d/42.json), so opening
+    one vulnerability downloads about 2 KB instead of all of details.json. Only the files whose content changed are written."""
+    pd = os.path.join(outdir, "v", "d"); os.makedirs(pd, exist_ok=True)
+    parts = {f"{n:02d}": {} for n in range(100)}
+    for uid, x in det.items():
+        if re.fullmatch(r"CVE-\d{4}-\d{4,}", uid): parts[uid[-2:]][uid] = x
+    for n, items in parts.items():
+        fp = os.path.join(pd, n + ".json"); new = json.dumps(items, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        try:
+            with open(fp, encoding="utf-8") as f: old = f.read()
+        except OSError: old = None
+        if new != old:
+            with open(fp, "w", encoding="utf-8", newline="\n") as f: f.write(new)
 
 RIYADH = timezone(timedelta(hours=3))     # الأيام في الإحصائيات بتوقيت السعودية
 SEVS = ("critical", "high", "medium", "low", "unknown")
@@ -927,7 +1035,7 @@ TREND_RANGES = (1, 7, 30, 90)       # preset ranges (days) for which product and
 def history_put(con, it):
     """Store one NVD record's metadata in vuln_history (insert or refresh the score)."""
     text = it.get("text") or ""
-    sysn = extract_system(clean_text(text)) or ""
+    sysn = extract_system(clean_text(text), it.get("product") or "") or ""
     con.execute("INSERT INTO vuln_history VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET score=excluded.score, "
                 "severity=excluded.severity, cwe=COALESCE(NULLIF(excluded.cwe,''), vuln_history.cwe)",
                 (it["uid"], to_iso(it.get("date", "")), it.get("score"), severity_of(it.get("score")), it.get("cwe") or "", sysn))
@@ -1050,14 +1158,14 @@ def build_report(con, day, gen):
         x = v.get("_risk") or risk_score(v, gnow)
         return dict(id=v["uid"], title=v["title"], score=v["score"], severity=v["severity"], risk=x["score"] if x else None,
                     risk_level=x["level"] if x else "unknown", system=v["system"], kev=bool(v["kev"]), link=v["link"],
-                    exploit=(x or {}).get("evidence", {}).get("exploit"), summary=v["summary"] if v["summary_src"] == "llm" else "")
+                    exploit=(x or {}).get("evidence", {}).get("exploit"), title_ar=ar_text(v)[0], summary=ar_text(v)[1])
     kev = [dict(r) for r in q("SELECT * FROM items WHERE kind='vuln' AND status='published' AND kev=1 AND kev_added=?", day)]
     upd = [dict(r) for r in q("SELECT * FROM items WHERE kind='update' AND status='published' AND published >= ? AND published < ?", lo, hi)]
     upd.sort(key=lambda u: (-(bool(u["kev"]) or u["vendor_flag"] == "exploited"), {"patch": 0, "advisory": 1}.get(u["utype"], 2), u["published"]))
     news = [dict(r) for r in q("SELECT * FROM items WHERE kind='news' AND status='published' AND published >= ? AND published < ? "
                                "ORDER BY published DESC", lo, hi)]
-    def nrow(n): return dict(title=n["title"], source=n["source"], link=n["link"], date=n["published"], type=n["type"],
-                             summary=n["summary"] if n["summary_src"] == "llm" else "")
+    def nrow(n): return dict(title=n["title"], title_ar=n["title_ar"] or "", source=n["source"], link=n["link"], date=n["published"], type=n["type"],
+                             summary=ar_text(n)[1])
     fetch = q("SELECT detail FROM events WHERE kind='fetch' AND ts >= ? AND ts < ?", lo, hi)
     src = {}
     for (d,) in fetch:
@@ -1081,7 +1189,7 @@ def build_report(con, day, gen):
                     score_changes=score_changes),
         top_vulns=[vrow(v) for v in ranked[:5]],
         kev=[dict(vrow(k), added=k["kev_added"], due=k["kev_due"], action=k["kev_action"], ransom=k["kev_ransom"]) for k in kev[:10]],
-        updates=[dict(title=u["title"], vendor=u["system"], product=u["product"], utype=u["utype"], fixed=u["fixed_ver"], link=u["link"],
+        updates=[dict(title=u["title"], title_ar=arabic_facts.update_title(u), vendor=u["system"], product=u["product"], utype=u["utype"], fixed=u["fixed_ver"], link=u["link"],
                       cves=len([c for c in (u["cves"] or "").split(",") if c]), action=bool(u["kev"]) or u["vendor_flag"] == "exploited",
                       kev=bool(u["kev"]), vendor_exploited=u["vendor_flag"] == "exploited") for u in upd[:8]],
         news_security=[nrow(n) for n in news if n["type"] == "sec"][:5],
@@ -1106,6 +1214,27 @@ def make_reports(con, gen):
     cut = (today - timedelta(days=REPORT_KEEP)).isoformat()
     con.execute("DELETE FROM reports WHERE day < ?", (cut,))
     return made
+
+def refresh_report_texts(con):
+    """Stored daily and weekly reports keep their numbers, dates and order as they were built. Only the Arabic headline and summary of each
+    row are written again from the stored item, so an old report reads like the rest of the site. Returns how many reports changed."""
+    changed = 0
+    for table, key in (("reports", "day"), ("weekly_reports", "week")):
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone(): continue
+        for k, body in con.execute(f"SELECT {key}, body FROM {table}").fetchall():
+            r = json.loads(body)
+            for sect in ("top_vulns", "kev", "updates", "news_security", "news_tech", "news"):
+                for x in r.get(sect) if isinstance(r.get(sect), list) else ():
+                    if not isinstance(x, dict): continue
+                    it = con.execute("SELECT * FROM items WHERE " + ("uid=?" if x.get("id") else "link=? AND title=?"),
+                                     (x["id"],) if x.get("id") else (x.get("link"), x.get("title"))).fetchone()
+                    if not it: continue
+                    ti, su = ar_text(it, {"fix": x.get("fix", "")})      # the fix state the report itself shows, not today's
+                    if ti: x["title_ar"] = ti
+                    if su and "summary" in x: x["summary"] = su
+            new = json.dumps(r, ensure_ascii=False, separators=(",", ":"))
+            if new != body: con.execute(f"UPDATE {table} SET body=? WHERE {key}=?", (new, k)); changed += 1
+    return changed
 
 def export_reports(con, outdir):
     """site/reports/index.json (list of days) + one file per day. Files of days no longer kept are removed."""
@@ -1146,6 +1275,10 @@ NAV = [("index.html", "الرئيسية", "Home"), ("alerts.html", "الثغرا
 NAV_MORE = [("dashboard.html", "الإحصائيات", "Statistics"), ("trends.html", "الاتجاهات", "Trends"), ("map.html", "خريطة التهديدات", "Threat map"),
             ("report.html#day=latest", "التقارير اليومية", "Daily reports"), ("about.html", "عن المشروع", "About")]
 
+def text_dir(s):
+    """Direction for a headline: right to left as soon as it has an Arabic letter (dir="auto" would follow a leading product name)."""
+    return "rtl" if re.search(r"[\u0600-\u06ff]", s or "") else "ltr"
+
 def vpage_wanted(r):
     return r["kind"] == "vuln" and bool(CVE_RE.match(r["uid"] or "")) and (bool(r["kev"]) or r["severity"] == "critical")
 
@@ -1164,11 +1297,11 @@ def vuln_page(r, risk, st, fi, ex=None):
     title_en = re.sub(r"^CVE-\d{4}-\d+\s*:\s*", "", r["title"] or "")
     sev = r["severity"] if r["score"] is not None else None
     score = f"{r['score']:.1f}" if r["score"] is not None else "?"
-    summ = r["summary"] if r["summary_src"] == "llm" and r["summary"] else ""
+    t_ar, summ = ar_text(r, st, fi)
     prod = r["system"] if r["system"] and r["system"] != "غير محدد" else ""
     rk = risk["score"] if risk else None
-    og_t = cve + (f" في {prod}" if prod else "") + f" | {SEV_AR[sev]} {score}" + (" | ثبت استغلالها" if r["kev"] else "")
-    og_d = (summ or (r["text"] or title_en))[:190] + f" | {FIX_TXT[st['fix']][0]}"
+    og_t = f"{t_ar} | {cve}"
+    og_d = f"{summ} الخطورة: {SEV_AR[sev]}" + (f" ({score} من 10)" if score != "?" else "") + f". {FIX_TXT[st['fix']][0]}."
     def pill(kind, v):
         ar, en = (EXPL_TXT if kind == "expl" else FIX_TXT)[v]
         return f'<span class="st st-{TONE[v]}" data-en="{e(en)}">{e(ar)}</span>'
@@ -1209,11 +1342,10 @@ def vuln_page(r, risk, st, fi, ex=None):
     if fi.get("fixed"): rows.append(("الإصدار الذي يعالجها", "Fixed in", f'<bdi dir="ltr">{e(fi["fixed"])}</bdi>'))
     if fi.get("vendor"): rows.append(("الشركة المطورة", "Vendor", f'<bdi dir="ltr">{e(fi["vendor"])}</bdi>'))
     facts = "".join(f'<div class="fact"><dt data-en="{e(en)}">{e(ar)}</dt><dd>{v}</dd></div>' for ar, en, v in rows)
-    sum_sec = (f'<section class="v-sec"><h2 data-en="Arabic summary">الملخص بالعربية</h2><p class="v-sum" lang="ar" dir="rtl">{e(summ)}</p>'
-               f'<p class="d-note" data-en="Machine-written; the original description below is the reference.">ملخص آلي، والوصف الأصلي أدناه هو المرجع.</p></section>') if summ else ""
+    sum_sec = (f'<section class="v-sec"><h2 data-en="Arabic summary">الخلاصة</h2><p class="v-sum" lang="ar" dir="rtl">{e(summ)}</p>'
+               '<p class="d-note" data-en="Written from the official record. The original description below is the reference.">كُتبت من بيانات السجل الرسمي، والوصف الأصلي أدناه هو المرجع.</p></section>')
     acts_html = "".join(f'<li data-en="{e(en)}">{e(ar)}</li>' for ar, en in acts)
     links_html = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener noreferrer" data-en="{e(en)}">{e(ar)}</a> <small dir="ltr">{e(re.sub(r"^https?://", "", u)[:60])}</small></li>' for u, ar, en in links)
-    kicker = ("ثغرة أمنية في " + e(prod)) if prod else "ثغرة أمنية"
     ex = ex or {}
     sm = ex.get("simple") or {}
     qa = "".join(f'<div class="v-qa"><dt data-en="{e(q2[0])}">{e(q1[0])}</dt><dd data-en="{e(q2[1])}">{e(q1[1])}</dd></div>'
@@ -1227,10 +1359,10 @@ def vuln_page(r, risk, st, fi, ex=None):
     rel = []
     for x in ex.get("related", []):
         if x["t"] == "vul":
-            rel.append(f'<li><span class="v-rk" data-en="Same product">نفس المنتج</span><a href="../index.html#v={e(x["id"])}"><bdi>{e(x["id"])}</bdi></a> <small>CVSS {e(x["score"]) if x.get("score") is not None else "?"}</small></li>')
+            rel.append(f'<li><span class="v-rk" data-en="Same product">نفس المنتج</span><a href="../index.html#v={e(x["id"])}"><bdi>{e(x["id"])}</bdi></a> <span data-en="">{e(x.get("title_ar"))}</span> <small>CVSS {e(x["score"]) if x.get("score") is not None else "?"}</small></li>')
         else:
             lab = ("تحديث أمني يصلحها", "Security update that fixes it") if x["t"] == "upd" else ("خبر ذو صلة", "Related news")
-            rel.append(f'<li><span class="v-rk" data-en="{lab[1]}">{lab[0]}</span><a href="{e(x["link"])}" target="_blank" rel="noopener noreferrer" dir="auto">{e(x["title"])}</a></li>')
+            rel.append(f'<li><span class="v-rk" data-en="{lab[1]}">{lab[0]}</span><a href="{e(x["link"])}" target="_blank" rel="noopener noreferrer" dir="{text_dir(x.get("title_ar") or x["title"])}" data-en="{e(x["title"])}">{e(x.get("title_ar") or x["title"])}</a></li>')
     # [UX] lessons that explain this vulnerability (from its terms), then save / share at the end of the page
     by_slug = {l["slug"]: l for l in learn_content.LESSONS}; les = []
     for t in sorted(sm.get("terms", []), key=lambda t: t == "cve"):   # the general CVE lesson last
@@ -1246,7 +1378,7 @@ def vuln_page(r, risk, st, fi, ex=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(cve)} | رادار التقنية</title>
+<title>{e(t_ar)} ({e(cve)}) | رادار التقنية</title>
 <meta name="description" content="{e(og_d)}">
 <meta name="theme-color" content="#0A1428">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1270,9 +1402,9 @@ def vuln_page(r, risk, st, fi, ex=None):
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="../feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="../assets/app.css?v=r34">
-<link rel="stylesheet" href="../assets/vpage.css?v=r22">
-<script defer src="../assets/core.js?v=r34"></script>
+<link rel="stylesheet" href="../assets/app.css?v=r35">
+<link rel="stylesheet" href="../assets/vpage.css?v=r23">
+<script defer src="../assets/core.js?v=r35"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
@@ -1290,8 +1422,8 @@ def vuln_page(r, risk, st, fi, ex=None):
       </div>
     </div>
     <div class="page-head v-head">
-      <p class="v-kicker" data-en="Security vulnerability{(' in ' + e(prod)) if prod else ''}">{kicker}</p>
-      <h1><bdi>{e(cve)}</bdi></h1>
+      <p class="v-kicker"><bdi>{e(cve)}</bdi></p>
+      <h1 data-en="{e('Vulnerability in ' + prod if prod else cve)}">{e(t_ar)}</h1>
       <p class="v-title" dir="ltr" lang="en">{e(title_en)}</p>
     </div>
   </div>
@@ -1306,8 +1438,8 @@ def vuln_page(r, risk, st, fi, ex=None):
   <div class="lvl" role="group" aria-label="مستوى الشرح" data-en-aria-label="Explanation level" data-level-toggle>
     <button type="button" data-level="simple" data-en="Simple">مبسّط</button><button type="button" data-level="tech" data-en="Technical">تقني</button>
   </div>
-  {simple_sec}
   {sum_sec}
+  {simple_sec}
   <section class="v-sec" data-layer="tech"><h2 data-en="Original description">الوصف الأصلي</h2><p class="d-en" dir="ltr" lang="en">{e(r["text"] or title_en)}</p></section>
   <section class="v-sec"><h2 data-en="Suggested actions">الإجراءات المقترحة</h2><ul class="v-acts">{acts_html}</ul>
     <p class="d-note" data-en="Fixed rules from the facts on this page, not advice tailored to your environment.">قواعد ثابتة مبنية على حقائق هذه الصفحة، وليست نصيحة مخصصة لبيئتك.</p></section>
@@ -1361,8 +1493,8 @@ def _shell(depth, title, desc, url, body, css=(), attrs=""):
 <link rel="icon" href="{up}assets/favicon.svg">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="{up}feed.xml">
 <script>{VPAGE_HEAD_JS}</script>
-<link rel="stylesheet" href="{up}assets/app.css?v=r34">{links}
-<script defer src="{up}assets/core.js?v=r34"></script>
+<link rel="stylesheet" href="{up}assets/app.css?v=r35">{links}
+<script defer src="{up}assets/core.js?v=r35"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
@@ -1433,14 +1565,14 @@ def weekly_page(r):
                         f"Counts from this week's vulnerabilities only, not an explanation of why. The weakness type is known for {so.get('with_cwe', 0)} of {c.get('vulns', 0)}.")))
     up = r.get("updates") or []
     if up:
-        li = "".join(f'<li><b>{e(u["vendor"])}:</b> <a href="{e(u["link"])}" target="_blank" rel="noopener noreferrer" dir="auto">{e(u["title"])}</a>'
+        li = "".join(f'<li><b>{e(u["vendor"])}:</b> <a href="{e(u["link"])}" target="_blank" rel="noopener noreferrer" dir="{text_dir(u.get("title_ar") or u["title"])}" data-en="{e(u["title"])}">{e(u.get("title_ar") or u["title"])}</a>'
                      + (' <span class="r-flag" data-en="Fixes an exploited flaw">يصلح ثغرة مستغلة</span>' if u.get("action") else "") + "</li>" for u in up)
         out.append(sec("أهم التحديثات الأمنية", "Important security updates", f'<ul class="r-list">{li}</ul>'))
     nw = (r.get("news_sec_top") or []) + (r.get("news_tech") or [])
     if nw:
-        li = "".join(f'<li><a href="{e(n["link"])}" target="_blank" rel="noopener noreferrer" dir="auto">{e(n["title"])}</a> <small dir="ltr">{e(n["source"])}</small>'
+        li = "".join(f'<li><a href="{e(n["link"])}" target="_blank" rel="noopener noreferrer" dir="{text_dir(n.get("title_ar") or n["title"])}" data-en="{e(n["title"])}">{e(n.get("title_ar") or n["title"])}</a> <small dir="ltr">{e(n["source"])}</small>'
                      + (f'<p lang="ar" dir="rtl">{e(n["summary"])}</p>' if n.get("summary") else "") + "</li>" for n in nw)
-        out.append(sec("أبرز الأخبار", "Top news", f'<ul class="r-list">{li}</ul>', ("منقولة عن مصادرها، والملخصات آلية وقد تخطئ.", "From their sources; summaries are machine-written and can be wrong.")))
+        out.append(sec("أبرز الأخبار", "Top news", f'<ul class="r-list">{li}</ul>', ("منقولة عن مصادرها، والعناوين والملخصات العربية مكتوبة بالذكاء الاصطناعي وقد تخطئ.", "From their sources. Arabic headlines and summaries are written with AI and can be wrong.")))
     ls = r.get("lessons") or []
     if ls:
         li = "".join(f'<li><a href="../../learn/{e(l["slug"])}.html"><b>{e(l["title"])}</b><span>{e(l["goal"])}</span></a></li>' for l in ls)
@@ -1464,7 +1596,7 @@ def weekly_page(r):
 <div class="wrap"><footer class="foot">
   <p data-en="Every number comes from the radar's records for this week. Exploitation from CISA's list, scores from NVD.">كل رقم هنا من سجلات الرادار لهذا الأسبوع. الاستغلال من قائمة CISA، والدرجات من NVD.</p>
 </footer></div>'''
-    return _shell(2, title, desc, url, body, css=("report.css?v=r29", "vpage.css?v=r22"), attrs=f' data-week="{e(wk)}"')
+    return _shell(2, title, desc, url, body, css=("report.css?v=r30", "vpage.css?v=r23"), attrs=f' data-week="{e(wk)}"')
 
 def export_feed(con, outdir, gen):
     """site/feed.xml (Atom): weekly reports and the shareable pages of exploited / critical vulnerabilities, newest first.
@@ -1481,7 +1613,7 @@ def export_feed(con, outdir, gen):
     for r in rows[:30]:
         prod = r["system"] if r["system"] and r["system"] != "غير محدد" else ""
         t = r["uid"] + (f" في {prod}" if prod else "") + (" | ثبت استغلالها" if r["kev"] else f" | حرجة {r['score']:.1f}" if r["score"] is not None else "")
-        summ = r["summary"] if r["summary_src"] == "llm" and r["summary"] else (r["title"] or "")
+        t_ar, summ = ar_text(r); summ = f"{t_ar}. {summ}"
         entries.append((r["created"], f"{SITE_URL}v/{r['uid']}.html", t, summ))
     entries.sort(key=lambda e_: e_[0] or "", reverse=True); entries = entries[:40]
     upd = entries[0][0] if entries else gen
@@ -1569,7 +1701,7 @@ def build_weekly(con, start, gen):
         stv, fi = status_of(v, uidx)
         return dict(id=v["uid"], title=v["title"], score=v["score"], severity=v["severity"], risk=x["score"] if x else None,
                     risk_level=x["level"] if x else "unknown", system=v["system"], kev=bool(v["kev"]), link=v["link"],
-                    summary=v["summary"] if v["summary_src"] == "llm" else "", fix_url=fi.get("url", ""), page=vpage_wanted(v), **stv)
+                    title_ar=ar_text(v)[0], summary=ar_text(v, stv, fi)[1], fix_url=fi.get("url", ""), page=vpage_wanted(v), **stv)
     # priority: known exploited first, then risk score, then CVSS; one row per CVE
     pool, seen = [], set()
     for v in kev + vul:
@@ -1577,12 +1709,12 @@ def build_weekly(con, start, gen):
         seen.add(v["uid"]); v.setdefault("_risk", risk_score(v, gnow)); pool.append(v)
     pool.sort(key=lambda v: (-bool(v["kev"]), -((v["_risk"] or {}).get("score") or -1), -(v["score"] or 0), v["uid"]))
     # tech news: newest of each category in turn (AI, tech companies, operating systems, devices, fixed issues)
-    by = {t: [n for n in news if n["type"] == t and n["summary_src"] == "llm"] for t in NEWS_TYPES_ROTATION}
+    by = {t: [n for n in news if n["type"] == t and n["summary_src"] in LLM_SUMMARIES] for t in NEWS_TYPES_ROTATION}
     tech = []
     while len(tech) < 5 and any(by.values()):
         for t in NEWS_TYPES_ROTATION:
             if by[t] and len(tech) < 5: tech.append(by[t].pop(0))
-    def nrow(n): return dict(title=n["title"], source=n["source"], link=n["link"], date=n["published"], type=n["type"], summary=n["summary"])
+    def nrow(n): return dict(title=n["title"], title_ar=n["title_ar"] or "", source=n["source"], link=n["link"], date=n["published"], type=n["type"], summary=ar_text(n)[1])
     upd.sort(key=lambda u: (-(bool(u["kev"]) or u["vendor_flag"] == "exploited"), {"patch": 0, "advisory": 1}.get(u["utype"], 2),
                             -len([c for c in (u["cves"] or "").split(",") if c]), u["published"]))
     p_start = (datetime.fromisoformat(start).date() - timedelta(days=7)).isoformat()
@@ -1613,13 +1745,13 @@ def build_weekly(con, start, gen):
         previous=dict(week=p_start, coverage_days=pcov, counts=prev_counts, comparable=cov == 7 and pcov == 7),
         top_vulns=[vrow(v) for v in pool[:5]],
         news_tech=[nrow(n) for n in tech],
-        news_sec_top=[nrow(n) for n in news if n["type"] == "sec" and n["summary_src"] == "llm"][:3],
-        updates=[dict(title=u["title"], vendor=u["system"], product=u["product"], utype=u["utype"], fixed=u["fixed_ver"], link=u["link"],
+        news_sec_top=[nrow(n) for n in news if n["type"] == "sec" and n["summary_src"] in LLM_SUMMARIES][:3],
+        updates=[dict(title=u["title"], title_ar=arabic_facts.update_title(u), vendor=u["system"], product=u["product"], utype=u["utype"], fixed=u["fixed_ver"], link=u["link"],
                       affected=u["affected_ver"], date=u["published"], cves=[c for c in (u["cves"] or "").split(",") if c][:6],
                       cve_n=len([c for c in (u["cves"] or "").split(",") if c]), action=bool(u["kev"]) or u["vendor_flag"] == "exploited",
                       kev=bool(u["kev"]), vendor_exploited=u["vendor_flag"] == "exploited") for u in upd[:8]],
         kev_new=[dict(id=v["uid"], system=v["system"] if known(v["system"]) else "", title=v["title"], kev_added=v["kev_added"], kev_due=v["kev_due"],
-                      score=v["score"], severity=v["severity"], summary=v["summary"] if v["summary_src"] == "llm" else "", page=vpage_wanted(v))
+                      score=v["score"], severity=v["severity"], title_ar=ar_text(v)[0], summary=ar_text(v)[1], page=vpage_wanted(v))
                  for v in kev_rows[:12]],
         stood_out=dict(products=[dict(name=k, n=n, critical=crit.get(k, 0)) for k, n in prods.most_common(6)], cwes=top_cwe,
                        with_cwe=sum(cwes.values())),
@@ -1760,14 +1892,14 @@ def threat_map(con, gen):
             if x and (best is None or x["score"] > best[1]): best = (cid, x["score"], x["level"])
         return best
     inc, unloc = [], []
-    for r in con.execute("SELECT uid, title, text, link, source, published, type FROM items WHERE kind='news' AND status='published' "
+    for r in con.execute("SELECT uid, title, title_ar, text, link, source, published, type FROM items WHERE kind='news' AND status='published' "
                          "AND published >= ? ORDER BY published DESC", (since,)):
         blob = r["title"] + " " + (r["text"] or "")
         cyber = r["type"] == "sec" or bool(_ATTACK.search(r["title"]))
         if not cyber: continue
         facts = geo_facts(r["title"], r["text"] or "")
         cl = cve_level(blob)
-        row = dict(id=r["uid"], title=r["title"], link=r["link"], source=r["source"], date=r["published"], category=threat_category(blob),
+        row = dict(id=r["uid"], title=r["title"], title_ar=r["title_ar"] or "", link=r["link"], source=r["source"], date=r["published"], category=threat_category(blob),
                    severity=cl[2] if cl else "unknown", cve=cl[0] if cl else "", risk=cl[1] if cl else None)
         if facts: inc.append(dict(row, places=[dict(code=c, role=ro, evidence=e) for c, ro, e in facts]))
         else: unloc.append(row)
@@ -1825,7 +1957,7 @@ def stats(con, gen, days=14):
         if n and n != "غير محدد": systems[n] = systems.get(n, 0) + 1
     top = sorted(systems.items(), key=lambda x: (-x[1], x[0]))[:10]
     def sumsrc(rows):
-        c = dict(llm=0, template=0, failed=0, pending=0)
+        c = dict(llm=0, edited=0, template=0, failed=0, pending=0)
         for r in rows:
             k = "pending" if r["pending"] else (r["summary_src"] or "")
             if k in c: c[k] += 1
@@ -1844,7 +1976,7 @@ def stats(con, gen, days=14):
                 top_systems=[dict(name=n, n=c) for n, c in top],
                 news=dict(total=len(news), last24=recent(news, 24), last7=recent(news, 24 * 7),
                           by_type=by_type, by_source=by_src),
-                summaries=dict(vuln=sumsrc(vul), news=sumsrc(news)),
+                summaries=dict(vuln=dict(rules=len(vul)), news=sumsrc(news)),   # vulnerabilities: arabic_facts, no model
                 updates=dict(total=len(upd), last24=recent(upd, 24), last7=recent(upd, 24 * 7),      # [CTI] pillar 3
                              action=sum(1 for r in upd if r["kev"] or r["vendor_flag"] == "exploited"),
                              by_vendor=_count(r["system"] for r in upd), by_utype=_count(r["utype"] for r in upd)))
@@ -1996,7 +2128,7 @@ def run(a, fetchers=None, summarizer=None, notifier=None):
     # [المرحلة 3] إعادة فحص ثغرات مخزنة في NVD: الدرجة قد تصدر لاحقاً أو تتغير، وتاريخ آخر تعديل يتجدد
     if refresher and not enrich_down:
         recheck = (datetime.now(timezone.utc) - timedelta(hours=6)).isoformat(timespec="seconds")
-        q = ("SELECT uid, score, severity, title, link, kev FROM items WHERE kind='vuln' AND status='published' "
+        q = ("SELECT uid, score, severity, title, link, kev, system, text FROM items WHERE kind='vuln' AND status='published' "
              "AND (checked IS NULL OR (score IS NULL AND checked < ?) OR (source='CISA KEV' AND nvd_published IS NULL) "
              # [CTI] NVD adds reference tags (Exploit/Patch) when it analyses a CVE, days after publication: re-check daily for 30 days
              "OR (COALESCE(nvd_status,'') NOT IN ('Analyzed','Modified','Deferred','Rejected') AND checked < ? AND published > ?)) ORDER BY (checked IS NULL) DESC, (score IS NULL) DESC, published DESC LIMIT ?")
@@ -2012,9 +2144,11 @@ def run(a, fetchers=None, summarizer=None, notifier=None):
             new_sev = severity_of(new_score)
             con.execute("UPDATE items SET score=?, severity=?, vector=COALESCE(NULLIF(?,''),vector), cvss_ver=COALESCE(NULLIF(?,''),cvss_ver), "
                         "modified=COALESCE(NULLIF(?,''),modified), nvd_published=COALESCE(NULLIF(?,''),nvd_published), checked=?, "
-                        "refs=COALESCE(?,refs), cwe=COALESCE(?,cwe), nvd_status=COALESCE(NULLIF(?,''),nvd_status) WHERE uid=?",
+                        "refs=COALESCE(?,refs), cwe=COALESCE(?,cwe), nvd_status=COALESCE(NULLIF(?,''),nvd_status), product=COALESCE(NULLIF(?,''),product) WHERE uid=?",
                         (new_score, new_sev, n.get("vector", ""), n.get("cvss_ver", ""), n.get("modified", ""), to_iso(n["date"]) if n.get("date") else "",
-                         now_iso(), n.get("refs"), n.get("cwe"), n.get("nvd_status", ""), r["uid"]))
+                         now_iso(), n.get("refs"), n.get("cwe"), n.get("nvd_status", ""), n.get("product", ""), r["uid"]))
+            if n.get("product") and r["system"] == "غير محدد":    # the record gained a project link: name the product now
+                con.execute("UPDATE items SET system=? WHERE uid=?", (extract_system(r["text"] or "", n["product"]) or r["system"], r["uid"]))
             if new_score != r["score"]:
                 old = r["score"] if r["score"] is not None else "-"
                 event(con, "score", r["uid"], f"{old}>{new_score}|{r['severity']}>{new_sev}")
@@ -2045,6 +2179,27 @@ def run(a, fetchers=None, summarizer=None, notifier=None):
     st.update(critical=critical, alert_messages=[m for m, _ in msgs], alerts_sent=alerts, errors=[f"{s}: {m}" for s, m in ERR])
     return st
 
+
+def backfill_repo(db, days=14, step=2):
+    """One-time fill of `product` (the project a record links to) for the vulnerabilities published in the last `days`, then their names."""
+    now = datetime.now(timezone.utc); found = {}
+    for i in range(0, days, step):          # small windows: a long one makes NVD answer too slowly
+        try:
+            for n in fetch_nvd(0, now - timedelta(days=min(days, i + step)), now - timedelta(days=i)):
+                if n.get("product"): found[n["uid"]] = n["product"]
+        except Exception as e: log.warning("backfill_repo, days %d-%d ago: %s", i, i + step, e)
+        time.sleep(0.7 if NVD_KEY else 6.2)
+    con = sqlite3.connect(db, timeout=60); con.row_factory = sqlite3.Row; con.executescript(SCHEMA); migrate(con); named = 0
+    for r in con.execute("SELECT uid, text, system FROM items WHERE kind='vuln' AND COALESCE(product,'')=''").fetchall():
+        p = found.get(r["uid"])
+        if not p: continue
+        con.execute("UPDATE items SET product=? WHERE uid=?", (p, r["uid"]))
+        n = extract_system(r["text"] or "", p)
+        if n and n != r["system"]:
+            con.execute("UPDATE items SET system=? WHERE uid=?", (n, r["uid"])); named += 1
+            con.execute("UPDATE vuln_history SET system=? WHERE uid=?", (n, r["uid"]))
+    con.commit(); con.close()
+    return dict(records_with_project=len(found), renamed=named)
 
 def backfill_history(db, days=TREND_DAYS):
     """[CTI] One-time load of NVD metadata for the last `days` days into vuln_history (no summaries, no site items)."""
@@ -2104,11 +2259,20 @@ def main():
     p.add_argument("--status-file", default="", help="write this cycle's status JSON here (read by notify.py)")
     p.add_argument("--backfill-refs", action="store_true", help="[CTI] fill NVD reference tags/CWE for stored vulns, then exit")
     p.add_argument("--backfill-history", action="store_true", help="[CTI] load 90 days of NVD metadata for trends, then exit")
+    p.add_argument("--backfill-repo", action="store_true", help="store the project link of recent vulnerabilities and name their products, then exit")
+    p.add_argument("--export-only", action="store_true", help="rewrite the site data from the database without fetching anything, then exit")
     a = p.parse_args(); logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     if a.backfill_refs:
         print(json.dumps(backfill_refs(a.db))); return 0
     if a.backfill_history:
         print(json.dumps(backfill_history(a.db))); return 0
+    if a.backfill_repo:
+        print(json.dumps(backfill_repo(a.db))); return 0
+    if a.export_only:
+        con = sqlite3.connect(a.db, timeout=60); con.row_factory = sqlite3.Row; con.executescript(SCHEMA); migrate(con)
+        try: export(con, a.out)
+        finally: con.close()
+        return 0
     st = run(a)
     if a.status_file:
         os.makedirs(os.path.dirname(os.path.abspath(a.status_file)), exist_ok=True)

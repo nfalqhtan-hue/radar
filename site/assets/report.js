@@ -19,12 +19,14 @@
   }
   function linkTo(text, url, dir) {
     var u = R.safeUrl(url), a = el(u ? "a" : "span", null, text);
-    if (u) R.link(a, u); if (dir) a.setAttribute("dir", dir); return a;
+    if (u) R.link(a, u); if (dir) a.setAttribute("dir", dir === "auto" ? R.dirOf(text) : dir); return a;
   }
+  // Arabic headline on the Arabic site (older saved reports have none), the original one in English
+  function ti(x, n) { return str((!R.en && x.title_ar) || x.title, n); }
   function cveCell(v) {
     var c = el("td", "r-id"), cv = R.splitCve({ title: str(v.title, 300), source: "NVD" });
     var a = el("a", null, null); a.appendChild(el("bdi", null, str(v.id, 40))); a.href = v.page === true ? "v/" + encodeURIComponent(str(v.id, 40)) + ".html" : "./#v=" + encodeURIComponent(str(v.id, 40)); c.appendChild(a);
-    var t = el("span", null, R.en || !v.summary ? (cv.rest || "") : str(v.summary, 400)); t.setAttribute("dir", "auto"); c.appendChild(t);
+    var t = el("span", null, !R.en && (v.title_ar || v.summary) ? str(v.title_ar || v.summary, 400) : cv.rest || ""); t.setAttribute("dir", R.dirOf(t.textContent)); c.appendChild(t);
     return c;
   }
 
@@ -66,8 +68,8 @@
         L("لأنها مدرجة في قائمة الثغرات المستغلة.", "Because it is in the exploited list.")]);
     });
     (r.updates || []).filter(function (u) { return u.action; }).slice(0, 3).forEach(function (u) {
-      out.push([R.en ? "Install the " + str(u.vendor, 60) + " update “" + str(u.title, 140) + "”" + (u.fixed ? " (fixed version " + str(u.fixed, 80) + ")" : "") + "."
-        : "ثبّت تحديث " + str(u.vendor, 60) + " «" + str(u.title, 140) + "»" + (u.fixed ? " (الإصدار المصحح " + str(u.fixed, 80) + ")" : "") + ".",
+      out.push([R.en ? "Install the " + str(u.vendor, 60) + " update “" + ti(u, 140) + "”" + (u.fixed ? " (fixed version " + str(u.fixed, 80) + ")" : "") + "."
+        : "ثبّت تحديث " + str(u.vendor, 60) + " «" + ti(u, 140) + "»" + (u.fixed ? " (الإصدار المصحح " + str(u.fixed, 80) + ")" : "") + ".",
         u.kev ? L("لأنه يصلح ثغرة في قائمة CISA.", "Because it fixes a vulnerability in CISA's list.") : L("لأن الشركة تذكر أن ثغرة فيه مستغلة.", "Because the vendor says a vulnerability in it is exploited.")]);
     });
     var ex = (r.top_vulns || []).filter(function (v) { return !v.kev && v.exploit; }).slice(0, 3);
@@ -140,7 +142,7 @@
       var ul2 = el("ul", "r-list");
       r.updates.forEach(function (u) {
         var li = el("li"); if (u.action) li.className = "act";
-        li.appendChild(el("b", null, str(u.vendor, 60) + ": ")); li.appendChild(linkTo(str(u.title, 200), u.link, "auto"));
+        li.appendChild(el("b", null, str(u.vendor, 60) + ": ")); li.appendChild(linkTo(ti(u, 200), u.link, "auto"));
         li.appendChild(document.createTextNode(" (" + (R.UTYPE[u.utype] || "") + (u.fixed ? L("، الإصدار المصحح ", ", fixed in ") + str(u.fixed, 80) : "") + (num(u.cves) ? R.comma + cnt(num(u.cves), VULN[0], VULN[1]) : "") + ")"));
         if (u.action) li.appendChild(el("span", "r-flag", u.kev ? L("يصلح ثغرة في قائمة CISA", "Fixes a CISA-listed vulnerability") : L("الشركة تذكر استغلالاً", "Vendor reports exploitation")));
         ul2.appendChild(li);
@@ -148,13 +150,13 @@
       s4.appendChild(ul2);
     }
 
-    var s5 = sec(doc, L("الأخبار", "News"), L("عناوين منقولة عن مصادرها كما نُشرت، وليست حوادث تحقق منها الرادار. الملخصات العربية آلية وقد تخطئ.", "Headlines as published by their sources, not incidents the radar verified. Arabic summaries are machine-written and can be wrong."));
+    var s5 = sec(doc, L("الأخبار", "News"), L("عناوين منقولة عن مصادرها كما نُشرت، وليست حوادث تحقق منها الرادار. العناوين والملخصات العربية مكتوبة بالذكاء الاصطناعي وقد تخطئ.", "Headlines as published by their sources, not incidents the radar verified. Arabic headlines and summaries are written with AI and can be wrong."));
     [[L("أخبار أمنية", "Security news"), r.news_security], [L("أخبار تقنية", "Tech news"), r.news_tech]].forEach(function (grp) {
       s5.appendChild(el("h4", null, grp[0]));
       if (!(grp[1] || []).length) { s5.appendChild(el("p", "r-empty", L("لا شيء في هذا اليوم.", "Nothing that day."))); return; }
       var ul3 = el("ul", "r-list");
       grp[1].forEach(function (n) {
-        var li = el("li"); li.appendChild(linkTo(str(n.title, 200), n.link, "auto"));
+        var li = el("li"); li.appendChild(linkTo(ti(n, 200), n.link, "auto"));
         li.appendChild(el("small", null, " " + R.srcName(str(n.source, 80))));
         if (!R.en && n.summary) li.appendChild(el("p", null, str(n.summary, 500)));
         ul3.appendChild(li);
@@ -215,7 +217,7 @@
         L("لأنها مدرجة في قائمة CISA للثغرات التي ثبت استغلالها.", "Because it is in CISA's Known Exploited list.")]);
     });
     (r.updates || []).filter(function (u) { return u.action; }).slice(0, 3).forEach(function (u) {
-      out.push([(R.en ? "Install the " + str(u.vendor, 60) + " update “" : "ثبّت تحديث " + str(u.vendor, 60) + " «") + str(u.title, 140) + L("»", "”") + (u.fixed ? L(" (الإصدار المصحح ", " (fixed version ") + str(u.fixed, 80) + ")" : "") + ".",
+      out.push([(R.en ? "Install the " + str(u.vendor, 60) + " update “" : "ثبّت تحديث " + str(u.vendor, 60) + " «") + ti(u, 140) + L("»", "”") + (u.fixed ? L(" (الإصدار المصحح ", " (fixed version ") + str(u.fixed, 80) + ")" : "") + ".",
         u.kev ? L("لأنه يصلح ثغرة في قائمة CISA.", "Because it fixes a CISA-listed vulnerability.") : L("لأن الشركة تذكر أن ثغرة فيه مستغلة.", "Because the vendor says a flaw in it is exploited.")]);
     });
     var c = r.counts || {};
@@ -280,7 +282,7 @@
         a.href = v.page === true ? "v/" + encodeURIComponent(str(v.id, 40)) + ".html" : "./#v=" + encodeURIComponent(str(v.id, 40)); li.appendChild(a);
         if (v.system) { li.appendChild(document.createTextNode(L(" في ", " in "))); li.appendChild(el("bdi", null, R.sysName(str(v.system, 120)))); }
         if (v.kev_added) li.appendChild(el("small", null, L(" أُضيفت ", " added ") + R.fmtDate(v.kev_added)));
-        if (!R.en && v.summary) { var pp = el("p", null, str(v.summary, 400)); pp.setAttribute("dir", "auto"); li.appendChild(pp); }
+        if (!R.en && v.summary) { var pp = el("p", null, str(v.summary, 400)); pp.dir = R.dirOf(pp.textContent); li.appendChild(pp); }
         ulk.appendChild(li);
       });
       sk.appendChild(ulk);
@@ -321,12 +323,12 @@
       ss.appendChild(grid);
     }
 
-    var s3 = sec(doc, L("أهم الأخبار التقنية", "Top tech news"), L("الأحدث من كل مجال بالتناوب (الذكاء الاصطناعي، والشركات، وأنظمة التشغيل، والأجهزة، والبرمجيات). منقولة عن مصادرها كما نُشرت، والملخصات آلية وقد تخطئ.", "The newest of each field in turn (AI, companies, operating systems, devices, software). As published by their sources; summaries are machine-written and can be wrong."));
+    var s3 = sec(doc, L("أهم الأخبار التقنية", "Top tech news"), L("الأحدث من كل مجال بالتناوب (الذكاء الاصطناعي، والشركات، وأنظمة التشغيل، والأجهزة، والبرمجيات). منقولة عن مصادرها كما نُشرت، والعناوين والملخصات العربية مكتوبة بالذكاء الاصطناعي وقد تخطئ.", "The newest of each field in turn (AI, companies, operating systems, devices, software). As published by their sources; summaries are machine-written and can be wrong."));
     if (!(r.news_tech || []).length) s3.appendChild(el("p", "r-empty", L("لا أخبار تقنية ملخّصة هذا الأسبوع.", "No summarized tech news this week.")));
     else {
       var ul = el("ul", "r-list");
       r.news_tech.forEach(function (n) {
-        var li = el("li"); li.appendChild(el("span", "r-cat", NEWS_T[n.type] || "")); li.appendChild(linkTo(str(n.title, 200), n.link, "auto"));
+        var li = el("li"); li.appendChild(el("span", "r-cat", NEWS_T[n.type] || "")); li.appendChild(linkTo(ti(n, 200), n.link, "auto"));
         li.appendChild(el("small", null, " " + R.srcName(str(n.source, 80)) + (n.date ? R.comma + R.fmtDate(n.date) : "")));
         if (!R.en && n.summary) li.appendChild(el("p", null, str(n.summary, 500)));
         ul.appendChild(li);
@@ -340,7 +342,7 @@
       var ul2 = el("ul", "r-list");
       r.updates.forEach(function (u) {
         var li = el("li"); if (u.action) li.className = "act";
-        li.appendChild(el("b", null, str(u.vendor, 60) + ": ")); li.appendChild(linkTo(str(u.title, 200), u.link, "auto"));
+        li.appendChild(el("b", null, str(u.vendor, 60) + ": ")); li.appendChild(linkTo(ti(u, 200), u.link, "auto"));
         var bits = [];
         if (u.product) bits.push(L("المنتج: ", "Product: ") + str(u.product, 80));
         if (u.fixed) bits.push(L("الإصدار المصحح: ", "Fixed in: ") + str(u.fixed, 80));

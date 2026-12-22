@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var R = window.Radar, $ = R.$, el = R.el, nf = R.nf, L = R.L;
-  var PAGE = 50;
+  var PAGE = 25;
   // كل تبويب قاعدة مستقلة: الاستغلال من CISA، والحرجة والعالية من درجة CVSS وحدها
   var TABS = [
     { k: "all", label: L("كل التنبيهات", "All alerts"), c: "var(--brass)", test: function (it) { return it.kev || it.severity === "critical" || it.severity === "high"; },
@@ -79,11 +79,11 @@
     a.appendChild(el("bdi", null, cv.id || it.id)); a.href = "#v=" + encodeURIComponent(it.id);
     a.onclick = function (e) { e.preventDefault(); R.openDetail(it); };
     td.appendChild(a);
-    var p = el("p", null, !R.en && it.summary && it.sumSrc === "llm" ? it.summary : (cv.rest || "")); p.setAttribute("dir", "auto"); td.appendChild(p);
+    var p = el("p", null, R.titleOf(it)); p.setAttribute("dir", R.dirOf(p.textContent)); td.appendChild(p);
     var lk = el("span", "c-links");
-    var dl = el("a", null, L("التفاصيل وحالة الإصلاح", "Details and fix status")); dl.href = "#v=" + encodeURIComponent(it.id);
+    var dl = el("a", null, L("التفاصيل والحل", "Details and fix")); dl.href = "#v=" + encodeURIComponent(it.id);
     dl.onclick = function (e) { e.preventDefault(); R.openDetail(it); }; lk.appendChild(dl);
-    lk.appendChild(R.link(el("a", null, L("المصدر الرسمي (NVD)", "Official source (NVD)")), "https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(cv.id || it.id)));
+    lk.appendChild(R.link(el("a", null, L("السجل الرسمي", "Official record")), "https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(cv.id || it.id)));
     td.appendChild(lk);
     tr.appendChild(td);
     function cell(cls, label, content) {
@@ -98,7 +98,6 @@
     cell("c-risk", L("درجة الخطر", "Risk"), R.riskBadge(it));
     cell("c-kev", L("الاستغلال", "Exploitation"), R.statusPill("expl", it, true));
     cell("c-fix", L("الإصلاح", "Fix"), R.statusPill("fix", it, true));
-    cell("c-src", L("المصدر", "Source"), el("bdi", null, R.srcName(it.source)));
     var d = el("time", null, R.fmtDate(it.date) || "—"); if (it.t) d.dateTime = new Date(it.t).toISOString();
     // لعناصر قائمة CISA التاريخ هو تاريخ إدراجها في القائمة
     d.title = R.dateLabel(it);
@@ -180,7 +179,7 @@
     genAt = d.genAt;
     all = d.items.filter(function (it) { return it.type === "vul"; });
     all.forEach(function (it) { byId[it.id] = it; });
-    readHash(); update(); R.openFromHash(byId); renderSent();
+    readHash(); update(); R.openFromHash(byId); renderSent(); R.warmDetail();
   }).catch(function (err) {
     $("rows").textContent = ""; $("tabs").textContent = "";
     R.errorNotice($("state"), err, function () { location.reload(); });

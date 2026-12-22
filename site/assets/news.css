@@ -23,16 +23,17 @@
 .n-card h2 a { text-decoration: none; }
 .n-card h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .n-sum { margin: 6px 0 0; line-height: 1.75; }
-.n-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.n-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 6px; font-size: 13.5px; }
+.n-foot a { margin-inline-start: auto; }
+.n-orig { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
 .n-foot a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .n-foot a:hover { text-decoration: underline; }
-.src-tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-inline-end: 8px; line-height: 1.7; vertical-align: 2px; }
 .link-bad { color: var(--s-high); font-size: 12.5px; font-weight: 600; }
 .result-line { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
 .result-line:empty { display: none; }
 .more { display: block; margin: 22px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 9px 22px; cursor: pointer; min-height: 44px; }
 .skel-row { padding: 16px 0; display: grid; gap: 8px; }
-@media (max-width: 520px) { .n-top time { margin-inline-start: 0; } .n-card { padding: 12px; } }
+@media (max-width: 520px) { .n-top time { margin-inline-start: 0; } .n-card { padding: 12px 12px 6px; } .n-orig { display: none; } }
 /* [QA] tap targets */
 .n-foot a { display: inline-flex; align-items: center; min-height: 28px; }
 @media (pointer: coarse) { .n-foot a { min-height: 36px; } }

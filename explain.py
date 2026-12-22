@@ -20,7 +20,7 @@ CWE = {
                "Command injection", "An attacker can slip commands into input that the program passes on to another tool or system, which then runs them.", "rce"),
     "CWE-94": ("حقن شيفرة برمجية", "يستطيع المهاجم جعل البرنامج يشغّل شيفرة يكتبها هو، وهذا من أخطر الأنواع.",
                "Code injection", "An attacker can make the program run code they wrote, one of the most serious kinds of flaw.", "rce"),
-    "CWE-74": ("حقن (مدخلات غير منقّاة)", "البرنامج يمرّر مدخلات المستخدم إلى مكوّن آخر دون تنقيتها، فيستطيع المهاجم تغيير ما يفعله ذلك المكوّن.",
+    "CWE-74": ("حقن عبر مدخلات غير منقّاة", "البرنامج يمرّر مدخلات المستخدم إلى مكوّن آخر دون تنقيتها، فيستطيع المهاجم تغيير ما يفعله ذلك المكوّن.",
                "Injection", "The program passes user input to another component without cleaning it, so an attacker can change what that component does.", "injection"),
     "CWE-22": ("تجاوز المسارات (Path Traversal)", "يستطيع المهاجم الوصول إلى ملفات خارج المجلد المسموح، مثل ملفات الإعدادات أو كلمات المرور.",
                "Path traversal", "An attacker can reach files outside the allowed folder, such as configuration or password files.", "path-traversal"),
@@ -74,7 +74,7 @@ CWE = {
                 "An overflow in memory the program allocates while running, which may allow running code.", "memory"),
     "CWE-416": ("استخدام ذاكرة بعد تحريرها", "يستمر البرنامج في استخدام ذاكرة سبق أن أفرغها، ويمكن استغلال ذلك لتشغيل شيفرة.",
                 "Use after free", "The program keeps using memory it already released, which can be used to run code.", "memory"),
-    "CWE-476": ("مؤشر فارغ", "يحاول البرنامج استخدام شيء غير موجود فيتوقف عن العمل.", "Null pointer dereference",
+    "CWE-476": ("استخدام مؤشر فارغ (NULL)", "يحاول البرنامج استخدام شيء غير موجود فيتوقف عن العمل.", "Null pointer dereference",
                 "The program tries to use something that does not exist and crashes.", "dos"),
     "CWE-190": ("تجاوز حدود الأرقام", "يتجاوز رقم الحد الأقصى المسموح فينقلب إلى قيمة خاطئة، وقد يفتح باباً لأخطاء في الذاكرة.",
                 "Integer overflow", "A number goes past its maximum and wraps to a wrong value, which can open the door to memory errors.", "memory"),
@@ -110,13 +110,218 @@ CWE = {
                  "Clickjacking", "The site's page is hidden under another page so the user clicks buttons without knowing.", "phishing"),
     "CWE-640": ("استعادة كلمة مرور ضعيفة", "يمكن استغلال خاصية «نسيت كلمة المرور» للاستيلاء على حساب.", "Weak password recovery",
                 "The forgot-password feature can be used to take over an account.", "credentials"),
-    "CWE-636": ("فشل غير آمن", "عندما يحدث خطأ يفتح البرنامج الباب بدل أن يغلقه.", "Not failing securely",
+    "CWE-636": ("سلوك غير آمن عند حدوث خطأ", "عندما يحدث خطأ يفتح البرنامج الباب بدل أن يغلقه.", "Not failing securely",
                 "When something goes wrong, the program opens the door instead of closing it.", ""),
     "CWE-668": ("كشف مورد لجهة خاطئة", "مورد داخلي يصبح متاحاً لمن لا يُفترض أن يصل إليه.", "Exposure of a resource to the wrong sphere",
                 "An internal resource becomes reachable by people who should not reach it.", "info-leak"),
     "CWE-1188": ("إعدادات افتراضية غير آمنة", "الإعدادات التي يأتي بها البرنامج تترك ثغرة مفتوحة ما لم يغيّرها المستخدم.",
                  "Insecure default settings", "The settings the program ships with leave a hole open unless the user changes them.", ""),
 }
+
+# More flaw types seen in the last 90 days of NVD data (each one named and explained from its MITRE definition)
+CWE.update({
+    "CWE-95": ("تنفيذ شيفرة عبر دالة تقييم (Eval)", "يمرّر البرنامج نصاً من المستخدم إلى دالة تنفّذه كشيفرة، فيستطيع المهاجم تشغيل ما يكتبه.",
+               "Eval injection", "The program passes user text to a function that runs it as code, so an attacker can run what they write.", "rce"),
+    "CWE-98": ("تضمين ملفات يختارها المهاجم", "يختار المهاجم الملف الذي يحمّله الموقع ضمن صفحاته، فقد يقرأ ملفات من الخادم أو يشغّل شيفرة.",
+               "File inclusion", "The attacker chooses which file the site includes in its pages, which can expose server files or run code.", "rce"),
+    "CWE-1336": ("حقن في قوالب الصفحات (SSTI)", "يدخل نص المستخدم في قالب الصفحة فيُنفَّذ كتعليمات بدل أن يُعرض كنص.",
+                 "Template injection", "User text ends up inside a page template and is run as instructions instead of being shown as text.", "injection"),
+    "CWE-917": ("حقن في لغة التعبيرات", "يُعالَج نص المستخدم كتعبير برمجي، وقد يؤدي ذلك إلى تشغيل شيفرة على الخادم.",
+                "Expression language injection", "User text is evaluated as an expression, which can lead to running code on the server.", "injection"),
+    "CWE-943": ("حقن في استعلامات البيانات", "يستطيع المهاجم تغيير الاستعلام الموجّه إلى قاعدة البيانات، فقد يقرأ بيانات لا تخصه أو يتجاوز الدخول.",
+                "Data query injection", "An attacker can change the query sent to the data store, which can expose data or skip the login.", "injection"),
+    "CWE-90": ("حقن في استعلامات LDAP", "يستطيع المهاجم تغيير الاستعلام الموجّه إلى دليل المستخدمين، فقد يتجاوز الدخول أو يقرأ بيانات.",
+               "LDAP injection", "An attacker can change the query sent to the user directory, which can skip the login or expose data.", "injection"),
+    "CWE-91": ("حقن في بيانات XML", "يستطيع المهاجم إدخال عناصر إضافية في ملف XML فيتغير معناه.",
+               "XML injection", "An attacker can insert extra elements into an XML document and change its meaning.", "injection"),
+    "CWE-88": ("حقن معاملات في الأوامر", "يضيف المهاجم خيارات إلى أمر يشغّله البرنامج، فيتغير ما يفعله ذلك الأمر.",
+               "Argument injection", "An attacker adds options to a command the program runs, changing what that command does.", "rce"),
+    "CWE-93": ("حقن أسطر جديدة (CRLF)", "يُدخل المهاجم فواصل أسطر في البيانات، فيضيف ترويسات أو أوامر لم يقصدها البرنامج.",
+               "CRLF injection", "An attacker inserts line breaks into the data to add headers or commands the program did not intend.", "injection"),
+    "CWE-117": ("التلاعب بملفات السجل", "يستطيع المهاجم كتابة أسطر مزيفة في السجلات لإخفاء أثره أو تضليل المراجع.",
+                "Log injection", "An attacker can write fake lines into the logs to hide traces or mislead reviewers.", "injection"),
+    "CWE-1236": ("حقن معادلات في ملفات الجداول", "تُصدَّر بيانات المستخدم إلى ملف جدول دون تنقية، فتعمل كمعادلة عند فتح الملف.",
+                 "Formula injection", "User data is exported to a spreadsheet uncleaned and runs as a formula when the file is opened.", "injection"),
+    "CWE-116": ("ترميز ناقص للمخرجات", "لا يهيّئ البرنامج النص قبل إرساله إلى مكوّن آخر، فقد يُفهم جزء منه على أنه تعليمات.",
+                "Improper output encoding", "The program does not prepare text before passing it on, so part of it may be read as instructions.", "injection"),
+    "CWE-134": ("تحكم المهاجم في صيغة النص", "يُستخدم نص المستخدم كقالب تنسيق، فقد يقرأ المهاجم من الذاكرة أو يكتب فيها.",
+                "Format string flaw", "User text is used as a formatting template, which can let an attacker read or write memory.", "memory"),
+    "CWE-73": ("تحكم المهاجم في مسار الملف", "يحدد المستخدم اسم الملف أو مساره، فقد يصل إلى ملف غير المقصود.",
+               "External control of file path", "The user decides the file name or path, so they may reach a file that was not intended.", "path-traversal"),
+    "CWE-552": ("ملفات متاحة لغير المخوّلين", "ملفات أو مجلدات داخلية يمكن أن يصل إليها أشخاص من خارج النظام.",
+                "Files accessible to others", "Internal files or folders can be reached by people outside the system.", "info-leak"),
+    "CWE-427": ("تحميل مكتبات من مسار غير آمن", "يبحث البرنامج عن ملفات يحتاجها في مجلد يستطيع المهاجم الكتابة فيه، فيحمّل ملفاً خبيثاً بدلاً منها.",
+                "Uncontrolled search path", "The program looks for files it needs in a folder an attacker can write to, and loads a malicious one instead.", "privilege"),
+    "CWE-829": ("تحميل مكونات من مصدر غير موثوق", "يشغّل البرنامج شيفرة أو مكتبة من جهة لا يتحقق منها.",
+                "Inclusion from an untrusted source", "The program runs code or a library from a source it does not verify.", "rce"),
+    "CWE-494": ("تحميل شيفرة دون التحقق من سلامتها", "ينزّل البرنامج تحديثاً أو شيفرة دون التأكد أنها لم تُعدَّل في الطريق.",
+                "Download without integrity check", "The program downloads code or an update without checking that it was not altered.", "rce"),
+    "CWE-470": ("اختيار غير آمن للشيفرة المنفَّذة", "تحدد مدخلات المستخدم أي جزء من البرنامج يُشغَّل، فقد يشغّل جزءاً لا يُفترض أن يصل إليه.",
+                "Unsafe reflection", "User input decides which part of the program runs, so a part that should be out of reach may run.", "rce"),
+    "CWE-915": ("تعديل خصائص غير مسموحة", "يقبل البرنامج حقولاً إضافية في الطلب، فيغيّر المستخدم بيانات لا يحق له تغييرها.",
+                "Mass assignment", "The program accepts extra fields in a request, so a user changes data they should not.", "privilege"),
+    "CWE-285": ("خلل في ضبط الصلاحيات", "لا يطبّق البرنامج حدود الصلاحيات كما يجب، فيُسمح بإجراءات يفترض منعها.",
+                "Improper authorization", "The program does not apply permission limits properly, allowing actions that should be blocked.", "privilege"),
+    "CWE-732": ("أذونات خاطئة على ملف أو مورد مهم", "يُترك ملف أو مورد حساس بأذونات واسعة، فيقرؤه أو يعدّله من لا يحق له.",
+                "Incorrect permission assignment", "A sensitive file or resource is left with wide permissions, so others can read or change it.", "privilege"),
+    "CWE-276": ("أذونات افتراضية واسعة", "تُنشأ الملفات بأذونات أوسع من اللازم، فيستطيع مستخدم آخر على الجهاز تعديلها.",
+                "Incorrect default permissions", "Files are created with wider permissions than needed, so another user on the machine can change them.", "privilege"),
+    "CWE-250": ("العمل بصلاحيات أعلى من اللازم", "يعمل جزء من البرنامج بصلاحيات عالية لا يحتاجها، فيكبر أثر أي خلل فيه.",
+                "Unnecessary privileges", "Part of the program runs with high privileges it does not need, which makes any flaw in it worse.", "privilege"),
+    "CWE-749": ("وظيفة خطرة متاحة للآخرين", "يعرض البرنامج وظيفة داخلية قوية دون تقييد من يستخدمها.",
+                "Exposed dangerous function", "The program exposes a powerful internal function without limiting who can use it.", "privilege"),
+    "CWE-425": ("الوصول المباشر إلى صفحات محمية", "يصل المهاجم إلى صفحة داخلية بكتابة رابطها مباشرة دون المرور بالتحقق.",
+                "Forced browsing", "An attacker reaches an internal page by typing its link directly, skipping the check.", "privilege"),
+    "CWE-290": ("انتحال هوية لتجاوز التحقق", "يخدع المهاجم النظام بادعاء هوية أو عنوان ليس له، فيُقبل كأنه جهة موثوقة.",
+                "Authentication bypass by spoofing", "An attacker claims an identity or address that is not theirs and is accepted as trusted.", "auth-bypass"),
+    "CWE-294": ("إعادة استخدام بيانات دخول ملتقطة", "يلتقط المهاجم رسالة تحقق صحيحة ثم يعيد إرسالها ليدخل بها.",
+                "Capture-replay", "An attacker captures a valid login message and sends it again to get in.", "auth-bypass"),
+    "CWE-307": ("غياب حد لمحاولات الدخول", "لا يوقف النظام المحاولات المتكررة، فيستطيع المهاجم تخمين كلمة المرور.",
+                "No limit on login attempts", "The system does not stop repeated attempts, so an attacker can guess the password.", "credentials"),
+    "CWE-384": ("تثبيت جلسة المستخدم", "يجعل المهاجم الضحية يدخل بجلسة يعرف رقمها مسبقاً، ثم يستخدمها هو.",
+                "Session fixation", "An attacker makes the victim log in with a session whose ID they already know, then uses it.", "auth-bypass"),
+    "CWE-613": ("جلسات لا تنتهي في وقتها", "تبقى الجلسة صالحة بعد الخروج أو تغيير كلمة المرور، فقد يستخدمها غير صاحبها.",
+                "Insufficient session expiration", "A session stays valid after logout or a password change, so someone else may use it.", "auth-bypass"),
+    "CWE-345": ("عدم التحقق من صحة البيانات", "يقبل البرنامج بيانات دون التأكد من مصدرها وأنها لم تُعدَّل.",
+                "Insufficient data verification", "The program accepts data without checking where it came from or that it was not altered.", ""),
+    "CWE-346": ("عدم التحقق من مصدر الطلب", "لا يتأكد البرنامج من الجهة التي أرسلت الطلب، فيقبله من موقع أو تطبيق غير موثوق.",
+                "Origin validation error", "The program does not check who sent the request, so it accepts one from an untrusted site or app.", ""),
+    "CWE-347": ("تحقق خاطئ من التوقيع الرقمي", "لا يفحص البرنامج التوقيع كما يجب، فيقبل بيانات مزوّرة على أنها أصلية.",
+                "Improper signature verification", "The program does not check the signature properly, so forged data is accepted as genuine.", "encryption"),
+    "CWE-354": ("فحص ناقص لسلامة البيانات", "لا يتأكد البرنامج أن البيانات وصلت كما أُرسلت، فقد تُعدَّل دون أن يلاحظ.",
+                "Improper integrity check", "The program does not check that data arrived as it was sent, so changes may go unnoticed.", "encryption"),
+    "CWE-319": ("إرسال بيانات حساسة بلا تشفير", "تنتقل المعلومات عبر الشبكة كنص مقروء، فيستطيع من يراقب الشبكة قراءتها.",
+                "Cleartext transmission", "Information crosses the network as readable text, so anyone watching can read it.", "encryption"),
+    "CWE-326": ("تشفير بقوة غير كافية", "التشفير المستخدم أضعف من أن يحمي البيانات أمام مهاجم جاد.",
+                "Inadequate encryption strength", "The encryption in use is too weak to protect the data from a serious attacker.", "encryption"),
+    "CWE-330": ("أرقام عشوائية يمكن توقعها", "يستخدم البرنامج قيماً يُفترض أنها عشوائية لكن يمكن توقعها، مثل رموز الجلسات.",
+                "Insufficiently random values", "The program relies on values meant to be random that can be predicted, such as session tokens.", "encryption"),
+    "CWE-201": ("بيانات حساسة ضمن الردود المرسلة", "يرسل البرنامج في ردوده معلومات أكثر مما يحق للمستلم أن يراه.",
+                "Sensitive data in sent information", "The program's replies carry more information than the receiver should see.", "info-leak"),
+    "CWE-203": ("كشف معلومات من اختلاف الردود", "يستنتج المهاجم معلومات من اختلاف رد النظام أو زمنه، مثل وجود حساب معيّن.",
+                "Observable discrepancy", "An attacker learns something from differences in replies or timing, such as whether an account exists.", "info-leak"),
+    "CWE-212": ("بيانات حساسة لم تُحذف قبل المشاركة", "ينشر البرنامج ملفاً أو سجلاً دون إزالة المعلومات الخاصة منه.",
+                "Improper removal of sensitive data", "The program shares a file or record without removing the private information in it.", "info-leak"),
+    "CWE-488": ("اختلاط بيانات المستخدمين", "تظهر بيانات جلسة مستخدم لمستخدم آخر.",
+                "Data exposed to the wrong session", "Data from one user's session appears to another user.", "info-leak"),
+    "CWE-256": ("كلمات مرور محفوظة كنص مقروء", "تُحفظ كلمات المرور دون تشفير، ومن يصل إلى الملف يقرؤها مباشرة.",
+                "Plaintext storage of a password", "Passwords are stored unencrypted, so anyone who reaches the file can read them.", "credentials"),
+    "CWE-1391": ("بيانات دخول ضعيفة أو افتراضية", "يعمل النظام بكلمة مرور افتراضية أو سهلة التخمين.",
+                 "Weak or default credentials", "The system works with a default or easily guessed password.", "credentials"),
+    "CWE-444": ("تهريب طلبات HTTP", "يفهم خادمان الطلب نفسه بطريقتين مختلفتين، فيمرّر المهاجم طلباً مخفياً داخل طلب آخر.",
+                "HTTP request smuggling", "Two servers read the same request differently, so an attacker hides one request inside another.", "injection"),
+    "CWE-436": ("اختلاف في تفسير البيانات", "يفهم مكوّنان البيانات نفسها بشكل مختلف، فيمر ما كان يجب منعه.",
+                "Interpretation conflict", "Two components read the same data differently, so something that should be blocked gets through.", ""),
+    "CWE-441": ("استخدام النظام وسيطاً لهجمات أخرى", "يمرّر النظام طلبات المهاجم إلى جهات أخرى فتبدو كأنها صادرة منه.",
+                "Unintended proxy", "The system passes the attacker's requests on to others, so they appear to come from it.", "ssrf"),
+    "CWE-178": ("خلط بين الحروف الكبيرة والصغيرة", "يعامل البرنامج الاسم نفسه بطريقتين بحسب حالة الحروف، فيمكن تجاوز قاعدة منع.",
+                "Improper case handling", "The program treats the same name differently depending on letter case, so a block rule can be skipped.", ""),
+    "CWE-184": ("قائمة منع ناقصة", "يمنع البرنامج بعض المدخلات الخطرة وينسى غيرها، فيستخدم المهاجم ما لم يُذكر.",
+                "Incomplete block list", "The program blocks some dangerous inputs but misses others, and an attacker uses the ones left out.", "input-validation"),
+    "CWE-807": ("الاعتماد على مدخلات غير موثوقة في قرار أمني", "يبني البرنامج قراراً أمنياً على قيمة يستطيع المستخدم تغييرها.",
+                "Security decision on untrusted input", "The program bases a security decision on a value the user can change.", "auth-bypass"),
+    "CWE-693": ("خلل في آلية الحماية", "توجد وسيلة حماية لكنها ناقصة أو يمكن تعطيلها، فلا تمنع الهجوم الذي صُممت له.",
+                "Protection mechanism failure", "A protection exists but is incomplete or can be switched off, so it does not stop the attack it was built for.", ""),
+    "CWE-841": ("تخطي خطوات مطلوبة", "لا يفرض البرنامج ترتيب الخطوات، فيقفز المهاجم إلى خطوة متقدمة دون إكمال ما قبلها.",
+                "Workflow bypass", "The program does not enforce the order of steps, so an attacker jumps ahead without finishing earlier ones.", ""),
+    "CWE-451": ("واجهة تخفي معلومة مهمة", "تعرض الواجهة معلومات مضللة أو تخفي مهمة، فيُخدع المستخدم بها.",
+                "Misleading user interface", "The interface shows misleading information or hides something important, which can fool the user.", "phishing"),
+    "CWE-367": ("استغلال الفاصل بين الفحص والاستخدام", "يتغير الشيء بعد أن يفحصه البرنامج وقبل أن يستخدمه، فيتجاوز المهاجم الفحص.",
+                "Time-of-check to time-of-use race", "Something changes after the program checks it and before it uses it, so an attacker gets past the check.", ""),
+    "CWE-667": ("خلل في تنظيم الوصول المتزامن", "لا ينظّم البرنامج استخدام المورد نفسه من أكثر من عملية، فقد يتوقف أو تفسد بياناته.",
+                "Improper locking", "The program does not coordinate access to a shared resource, so it may hang or corrupt data.", "dos"),
+    "CWE-908": ("استخدام ذاكرة غير مهيأة", "يقرأ البرنامج من ذاكرة لم تُكتب فيها قيمة بعد، فقد يكشف بقايا بيانات أو يتصرف بشكل خاطئ.",
+                "Use of uninitialized memory", "The program reads memory that was never given a value, which can leak leftover data or cause wrong behaviour.", "memory"),
+    "CWE-843": ("خلط بين أنواع البيانات", "يتعامل البرنامج مع بيانات على أنها من نوع آخر، ويمكن استغلال ذلك لتشغيل شيفرة.",
+                "Type confusion", "The program treats data as if it were another type, which can be used to run code.", "memory"),
+    "CWE-415": ("تحرير الذاكرة مرتين", "يحرر البرنامج المساحة نفسها مرتين فتفسد الذاكرة، وقد يؤدي ذلك إلى توقفه أو تشغيل شيفرة.",
+                "Double free", "The program releases the same memory twice and corrupts it, which can crash it or run code.", "memory"),
+    "CWE-763": ("تحرير خاطئ للذاكرة", "يحرر البرنامج عنواناً غير صحيح في الذاكرة، فقد يتوقف أو تفسد بياناته.",
+                "Invalid release of memory", "The program releases a wrong memory address, which can crash it or corrupt data.", "memory"),
+    "CWE-822": ("استخدام مؤشر غير موثوق", "يستخدم البرنامج عنواناً في الذاكرة جاء من مصدر غير موثوق، فقد يقرأ أو يكتب في مكان خاطئ.",
+                "Untrusted pointer dereference", "The program uses a memory address from an untrusted source and may read or write in the wrong place.", "memory"),
+    "CWE-191": ("نزول الرقم تحت الحد الأدنى", "ينقص رقم عن أقل قيمة مسموحة فينقلب إلى قيمة ضخمة، وقد يفتح باباً لأخطاء في الذاكرة.",
+                "Integer underflow", "A number drops below its minimum and wraps to a huge value, which can open the door to memory errors.", "memory"),
+    "CWE-131": ("حساب خاطئ لحجم الذاكرة", "يحجز البرنامج مساحة أصغر من المطلوب فتطغى البيانات على ما بعدها.",
+                "Incorrect buffer size", "The program sets aside less memory than needed, so data overwrites what comes after it.", "memory"),
+    "CWE-129": ("استخدام موقع غير مفحوص في مصفوفة", "لا يتأكد البرنامج أن الرقم المستخدم ضمن حدود القائمة، فيقرأ أو يكتب خارجها.",
+                "Improper array index validation", "The program does not check that an index is within the list, so it reads or writes outside it.", "memory"),
+    "CWE-401": ("تسرّب في الذاكرة", "لا يعيد البرنامج الذاكرة التي استخدمها، فتنفد مع الوقت ويتوقف.",
+                "Memory leak", "The program does not give back the memory it used, so it runs out over time and stops.", "dos"),
+    "CWE-674": ("استدعاء متكرر بلا حد", "يستدعي البرنامج نفسه مرات كثيرة بسبب بيانات مُعدّة، فيتوقف عن العمل.",
+                "Uncontrolled recursion", "Crafted data makes the program call itself too many times until it crashes.", "dos"),
+    "CWE-835": ("حلقة لا تنتهي", "يدخل البرنامج في تكرار لا يتوقف، فيبقى مشغولاً ولا يخدم أحداً.",
+                "Infinite loop", "The program enters a loop that never ends and stops serving anyone.", "dos"),
+    "CWE-407": ("معالجة بطيئة لبيانات مُعدّة", "تستغرق بعض المدخلات وقتاً أطول بكثير من المعتاد، فيستطيع المهاجم إبطاء النظام أو تعطيله.",
+                "Inefficient algorithm", "Some inputs take far longer than usual to process, so an attacker can slow or stall the system.", "dos"),
+    "CWE-409": ("ملفات مضغوطة تستنزف الموارد", "ملف صغير يتضخم كثيراً عند فكه، فيملأ الذاكرة أو القرص.",
+                "Decompression bomb", "A small file grows enormously when unpacked and fills the memory or disk.", "dos"),
+    "CWE-617": ("توقف البرنامج بسبب فحص داخلي", "يصل المهاجم إلى فحص داخلي يوقف البرنامج كله عند فشله.",
+                "Reachable assertion", "An attacker can reach an internal check that stops the whole program when it fails.", "dos"),
+    "CWE-248": ("خطأ غير معالَج يوقف البرنامج", "يقع خطأ لا يتعامل معه البرنامج فيتوقف عن العمل.",
+                "Uncaught exception", "An error happens that the program does not handle, and it stops.", "dos"),
+    "CWE-754": ("إهمال حالات غير متوقعة", "لا يتحقق البرنامج من حالات نادرة، فيتوقف أو يتصرف بشكل خاطئ عند حدوثها.",
+                "Improper check for unusual conditions", "The program does not check for rare conditions and fails or misbehaves when they happen.", "dos"),
+    "CWE-369": ("القسمة على صفر", "تصل قيمة صفر إلى عملية قسمة فيتوقف البرنامج.",
+                "Divide by zero", "A zero reaches a division and the program stops.", "dos"),
+    "CWE-459": ("تنظيف ناقص بعد الاستخدام", "يترك البرنامج ملفات أو بيانات مؤقتة كان يجب حذفها.",
+                "Incomplete cleanup", "The program leaves behind temporary files or data it should have removed.", "info-leak"),
+    "CWE-377": ("ملفات مؤقتة غير آمنة", "ينشئ البرنامج ملفاً مؤقتاً يستطيع مستخدم آخر توقعه أو تعديله.",
+                "Insecure temporary file", "The program creates a temporary file another user can predict or change.", "privilege"),
+    "CWE-923": ("قبول اتصال من جهة غير مقصودة", "لا يتأكد البرنامج من الطرف الذي يتصل به، فيتواصل مع جهة غير التي يقصدها.",
+                "Improper restriction of a communication channel", "The program does not make sure who it is talking to and may communicate with the wrong party.", ""),
+    "CWE-942": ("سماح واسع لمواقع أخرى", "تسمح إعدادات الموقع لمواقع غير موثوقة بقراءة ردوده من متصفح المستخدم.",
+                "Permissive cross-domain policy", "The site's settings let untrusted sites read its replies from the user's browser.", ""),
+    "CWE-1385": ("اتصال WebSocket دون التحقق من المصدر", "يستطيع موقع خبيث فتح اتصال باسم المستخدم المسجّل لأن الخادم لا يفحص مصدره.",
+                 "Missing origin check in WebSockets", "A malicious site can open a connection as the logged-in user because the server does not check its origin.", "csrf"),
+    "CWE-776": ("تضخم ملفات XML", "ملف XML صغير يتضخم عند قراءته حتى يستنزف الذاكرة.",
+                "XML entity expansion", "A small XML file grows when read until it uses up the memory.", "dos"),
+    "CWE-489": ("شيفرة اختبار متروكة في المنتج", "بقيت أدوات خاصة بالمطورين في النسخة المنشورة، وقد تفتح باباً للمهاجم.",
+                "Active debug code", "Developer tools were left in the released version and may open a door to attackers.", ""),
+    "CWE-647": ("تجاوز الصلاحيات بتغيير صيغة الرابط", "يفحص البرنامج الرابط بصيغة واحدة فقط، فيتجاوز المهاجم الفحص بكتابته بصيغة أخرى.",
+                "Authorization on a non-canonical URL", "The program checks only one form of a link, so an attacker gets past the check by writing it another way.", "privilege"),
+    "CWE-626": ("خداع الفحص بمحرف فارغ", "يتوقف جزء من البرنامج عند محرف خفي ويكمل جزء آخر بعده، فيختلف ما يُفحص عما يُستخدم.",
+                "Null byte error", "One part of the program stops at a hidden character and another goes on, so what is checked differs from what is used.", "input-validation"),
+    "CWE-197": ("اقتطاع رقمي", "تُحفظ قيمة كبيرة في مساحة أصغر فيضيع جزء منها، وقد يفتح ذلك باباً لأخطاء في الذاكرة.",
+                "Numeric truncation", "A large value is stored in a smaller space and loses part of itself, which can open the door to memory errors.", "memory"),
+    "CWE-223": ("إغفال معلومات أمنية في السجلات", "لا يسجّل البرنامج حدثاً مهماً أو يسجّله ناقصاً، فيمر الهجوم دون أن يُلاحظ.",
+                "Omission of security-relevant information", "The program does not record an important event, or records it incompletely, so an attack goes unnoticed.", ""),
+    "CWE-642": ("بيانات حالة يغيّرها المستخدم", "يعتمد البرنامج على قيمة محفوظة عند المستخدم، فيغيّرها المهاجم لتغيير سلوك النظام.",
+                "External control of state data", "The program relies on a value kept on the user's side, so an attacker changes it to alter how the system behaves.", ""),
+    "CWE-281": ("فقدان الأذونات الأصلية", "لا يحافظ البرنامج على الأذونات عند النسخ أو النقل، فيصل إلى البيانات من لا يحق له.",
+                "Permissions not preserved", "The program does not keep permissions when copying or moving, so others reach the data.", "privilege"),
+    "CWE-41": ("تجاوز الفحص بصيغة بديلة للمسار", "يُكتب مسار الملف بطريقة مختلفة فيتجاوز الفحص ويصل إلى الملف نفسه.",
+               "Path equivalence", "A file path is written another way, gets past the check and still reaches the same file.", "path-traversal"),
+    "CWE-648": ("استخدام خاطئ لواجهات ذات صلاحيات", "يستدعي البرنامج وظائف قوية بطريقة خاطئة، فيستفيد المهاجم من صلاحياتها.",
+                "Incorrect use of privileged APIs", "The program calls powerful functions the wrong way, so an attacker benefits from their privileges.", "privilege"),
+    "CWE-939": ("روابط تطبيق دون تحقق من المرسل", "ينفّذ التطبيق طلبات تصله عبر رابطه الخاص دون التأكد من الجهة التي أرسلتها.",
+                "Unchecked custom link handler", "The app acts on requests sent through its own link type without checking who sent them.", ""),
+    "CWE-697": ("مقارنة خاطئة في فحص أمني", "يقارن البرنامج قيمتين بطريقة غير دقيقة، فيقبل ما كان يجب رفضه.",
+                "Incorrect comparison", "The program compares two values imprecisely and accepts something it should reject.", ""),
+    "CWE-653": ("عزل ناقص بين أجزاء النظام", "لا يفصل النظام بين أجزائه كما يجب، فيمتد أثر الخلل من جزء إلى آخر.",
+                "Improper isolation", "The system does not keep its parts separate, so a flaw in one reaches another.", "privilege"),
+    "CWE-610": ("الإشارة إلى مورد خارجي يختاره المهاجم", "يستخدم البرنامج عنواناً يحدده المستخدم، فيتعامل مع مورد خارج نطاقه.",
+                "Externally controlled reference", "The program uses an address the user chooses and works with a resource outside its scope.", ""),
+    "CWE-665": ("تهيئة ناقصة", "يبدأ البرنامج العمل قبل أن يضبط قيمه أو موارده كما يجب.",
+                "Improper initialization", "The program starts working before its values or resources are set up properly.", ""),
+    "CWE-782": ("واجهة تعريف متاحة دون تقييد", "يسمح برنامج تعريف الجهاز لأي مستخدم بإرسال أوامر يفترض أن تكون محصورة بالنظام.",
+                "Exposed driver interface", "The device driver lets any user send commands that should be reserved for the system.", "privilege"),
+    "CWE-506": ("شيفرة خبيثة داخل المنتج", "تحتوي النسخة المنشورة على شيفرة خبيثة زُرعت فيها.",
+                "Embedded malicious code", "The released version contains malicious code that was planted in it.", "malware"),
+})
+# Close variants that share an explanation (the CWE id shown to the reader stays the original one)
+for _parent, _kids in {"CWE-79": "80 83 87 692", "CWE-22": "23 24 25 26 27 35 36 29 37", "CWE-59": "61 62 65", "CWE-125": "126 127", "CWE-787": "123 124",
+                       "CWE-287": "303 304 305 289 1390 302", "CWE-1391": "1392 521 1393", "CWE-93": "113", "CWE-89": "564", "CWE-321": "",
+                       "CWE-798": "321 259", "CWE-522": "523 549", "CWE-770": "789 1325", "CWE-400": "405 834 799", "CWE-404": "772 775",
+                       "CWE-200": "359 497 538 540 548", "CWE-203": "204 208", "CWE-330": "338 331 340 341 335", "CWE-327": "328 323 916",
+                       "CWE-295": "297 299", "CWE-908": "457 824 909", "CWE-119": "805 788 786", "CWE-20": "1284 1286 1287 1285", "CWE-347": "",
+                       "CWE-427": "426 428", "CWE-346": "940", "CWE-754": "252 755 253", "CWE-284": "264", "CWE-416": "825 672", "CWE-763": "590 762 761",
+                       "CWE-667": "833", "CWE-256": "257", "CWE-693": "", "CWE-668": "", "CWE-131": "130", "CWE-73": "706"}.items():
+    for _k in _kids.split():
+        if "CWE-" + _k not in CWE: CWE["CWE-" + _k] = CWE[_parent]
+
+# Broad classes: used only when no more specific id is listed next to them (NVD often lists both, e.g. CWE-20 and CWE-78)
+BROAD = {"CWE-" + x for x in "20 74 116 119 200 264 284 285 345 400 404 436 610 664 668 693 697 703 707 710 754 755".split()}
 
 # Glossary terms linked from the beginner layer (the full dictionary arrives with Radar Learn)
 TERMS = {
@@ -159,9 +364,9 @@ def _vec(vector):
     return m
 
 def first_cwe(cwe):
-    for c in (cwe or "").replace(" ", "").split(","):
-        if c in CWE: return c
-    return ""
+    """The most specific known flaw type among a record's CWE ids ("" when none is known)."""
+    known = [c for c in (cwe or "").replace(" ", "").split(",") if c in CWE]
+    return next((c for c in known if c not in BROAD), known[0] if known else "")
 
 def simple(product, cwe, vector, score, severity, expl, fix, fix_info, kev_due=""):
     """Returns {"ar": [[question, answer], ...], "en": [...], "terms": [...], "cwe": id or ""}."""
@@ -170,12 +375,12 @@ def simple(product, cwe, vector, score, severity, expl, fix, fix_info, kev_due="
     ar, en, terms = [], [], ["cve"]
     # what happened
     if c:
-        ar.append(["وش صار؟", f"اكتُشفت ثغرة في {prod or 'المنتج المذكور في الوصف'}، ونوعها: {CWE[c][0]}."])
+        ar.append(["ما الذي حدث؟", f"اكتُشفت ثغرة في {prod or 'المنتج المذكور في الوصف'}، ونوعها: {CWE[c][0]}."])
         en.append(["What happened?", f"A vulnerability was found in {prod or 'the product named in the description'}. Its kind: {CWE[c][2]}."])
-        ar.append(["وش يعني هذا؟", CWE[c][1]]); en.append(["What does it mean?", CWE[c][3]])
+        ar.append(["ماذا يعني ذلك؟", CWE[c][1]]); en.append(["What does it mean?", CWE[c][3]])
         if CWE[c][4]: terms.append(CWE[c][4])
     else:
-        ar.append(["وش صار؟", f"اكتُشفت ثغرة في {prod or 'المنتج المذكور في الوصف'}، ونوعها غير مصنّف في بياناتنا بعد، فالوصف الأصلي هو المرجع."])
+        ar.append(["ما الذي حدث؟", f"اكتُشفت ثغرة في {prod or 'المنتج المذكور في الوصف'}، ونوعها غير مصنّف في بياناتنا بعد، فالوصف الأصلي هو المرجع."])
         en.append(["What happened?", f"A vulnerability was found in {prod or 'the product named in the description'}. Its kind is not classified in our data yet; the original description is the reference."])
     # how it can be reached
     if v.get("AV") in AV:
@@ -184,7 +389,7 @@ def simple(product, cwe, vector, score, severity, expl, fix, fix_info, kev_due="
         ui = v.get("UI")
         if ui == "N": a_ar += "، ولا تحتاج أي تفاعل من المستخدم"; a_en += ", and needs no action from the user"
         elif ui in ("R", "P", "A"): a_ar += "، وتحتاج أن يتفاعل المستخدم، مثل فتح رابط أو ملف"; a_en += ", and needs the user to do something, such as open a link or file"
-        ar.append(["كيف ممكن تُستغل؟", a_ar + "."]); en.append(["How could it be used?", a_en[0].upper() + a_en[1:] + "."])
+        ar.append(["كيف يمكن استغلالها؟", a_ar + "."]); en.append(["How could it be used?", a_en[0].upper() + a_en[1:] + "."])
     # why it matters
     if score is not None and severity in SEV:
         w_ar = f"خطورتها {SEV[severity][0]}، ودرجتها {score:.1f} من 10 على مقياس CVSS"; w_en = f"It is {SEV[severity][1]}, {score:.1f} of 10 on the CVSS scale"
@@ -194,12 +399,12 @@ def simple(product, cwe, vector, score, severity, expl, fix, fix_info, kev_due="
     if expl == "confirmed": w_ar += "، وثبت أن المهاجمين يستغلونها فعلاً حسب قائمة CISA"; w_en += ", and attackers are known to exploit it, per CISA's list"; terms.append("kev")
     elif expl == "poc": w_ar += "، وتفاصيل استغلالها منشورة علناً، فقد تُستغل قريباً"; w_en += ", and exploit details are public, so attacks may follow"; terms.append("poc")
     elif expl == "none": w_ar += "، ولم يُبلَّغ عن استغلالها في المصادر التي نتابعها (وهذا لا يعني أنها آمنة)"; w_en += ", and no exploitation is reported in the sources we follow (that does not make it safe)"
-    ar.append(["ليش مهمة؟", w_ar + "."]); en.append(["Why does it matter?", w_en + "."])
+    ar.append(["لماذا تهمّك؟", w_ar + "."]); en.append(["Why does it matter?", w_en + "."])
     # who is affected
     who_ar = f"من يستخدم {prod}" if prod else "من يستخدم المنتج المذكور في الوصف"; who_en = f"Anyone using {prod}" if prod else "Anyone using the product named in the description"
     if fi.get("affected"): who_ar += f"، والإصدارات المتأثرة: {fi['affected']}"; who_en += f"; affected versions: {fi['affected']}"
     else: who_ar += "، والإصدارات المتأثرة بالتحديد مذكورة في الوصف الأصلي ونشرة الشركة"; who_en += "; the exact affected versions are in the original description and the vendor's bulletin"
-    ar.append(["مين المتأثر؟", who_ar + "."]); en.append(["Who is affected?", who_en + "."])
+    ar.append(["من المتأثر؟", who_ar + "."]); en.append(["Who is affected?", who_en + "."])
     # what to do
     urgent_ar = "بشكل عاجل: " if expl == "confirmed" else ""; urgent_en = "Urgently: " if expl == "confirmed" else ""
     if fix == "fixed":
@@ -213,7 +418,7 @@ def simple(product, cwe, vector, score, severity, expl, fix, fix_info, kev_due="
     else:
         d_ar = "لم نجد إصلاحاً موثّقاً في مصادرنا بعد: راجع نشرة الشركة المطورة وحدّث فور صدور الإصلاح"; d_en = "We found no documented fix in our sources yet: check the vendor's bulletin and update as soon as a fix ships"
     if expl == "confirmed" and kev_due: d_ar += f"، والموعد الذي حددته CISA للجهات الأمريكية {ar_date(kev_due)}"; d_en += f"; CISA's deadline for US agencies is {en_date(kev_due)}"
-    ar.append(["وش أسوي؟", urgent_ar + d_ar + "."]); en.append(["What should I do?", urgent_en + d_en + "."])
+    ar.append(["ما الذي أفعله؟", urgent_ar + d_ar + "."]); en.append(["What should I do?", urgent_en + d_en + "."])
     seen = []
     for t in terms:
         if t not in seen: seen.append(t)

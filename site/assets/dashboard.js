@@ -165,12 +165,12 @@
       return [R.UTYPE[t], num(bt[t]), { href: "updates.html#tab=" + t }]; }));
   }
   function renderSums() {
-    var LB = R.en ? { llm: "Language model, passed the check", template: "Built from the vulnerability data", failed: "Rejected by the check, not published", pending: "Waiting to be summarized" }
-      : { llm: "نموذج لغوي، اجتاز الفحص", template: "مبني من بيانات الثغرة", failed: "رفضه فحص الجودة فلم يُنشر", pending: "بانتظار التلخيص" };
-    var C = { llm: "var(--chart)", template: "var(--s-unknown)", failed: "var(--s-high)", pending: "var(--muted)" };
+    var LB = R.en ? { rules: "Written from the official record", edited: "Written and reviewed with Claude", llm: "Local language model, passed the check", template: "Built from the vulnerability data", failed: "Rejected by the check, not published", pending: "Waiting to be summarized" }
+      : { rules: "مكتوب من السجل الرسمي", edited: "صياغة ومراجعة بنموذج Claude", llm: "نموذج محلي، اجتاز الفحص", template: "مبني من بيانات الثغرة", failed: "رفضه فحص الجودة فلم يُنشر", pending: "بانتظار التلخيص" };
+    var C = { rules: "var(--chart)", edited: "var(--s-low)", llm: "var(--chart)", template: "var(--s-unknown)", failed: "var(--s-high)", pending: "var(--muted)" };
     function one(id, o) {
       o = o || {};
-      bars(id, ["llm", "template", "failed", "pending"].filter(function (k) { return num(o[k]); }).map(function (k) { return [LB[k], num(o[k]), { color: C[k] }]; }));
+      bars(id, ["rules", "edited", "llm", "template", "failed", "pending"].filter(function (k) { return num(o[k]); }).map(function (k) { return [LB[k], num(o[k]), { color: C[k] }]; }));
     }
     one("sum-v", (S.summaries || {}).vuln); one("sum-n", (S.summaries || {}).news);
   }
