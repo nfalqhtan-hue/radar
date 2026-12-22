@@ -19,11 +19,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230A1428'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23C9A063' stroke-width='1.5' opacity='.6'/%3E%3Cpath d='M16 16 L16 3 A13 13 0 0 1 27.3 9.5 Z' fill='%23C9A063' opacity='.55'/%3E%3Ccircle cx='22' cy='9' r='2.4' fill='%23FF6B66'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="feed.xml">
 <script>try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}</script>
-<link rel="stylesheet" href="assets/app.css?v=r34">
-<link rel="stylesheet" href="assets/home.css?v=r25">
+<link rel="stylesheet" href="assets/app.css?v=r35">
+<link rel="stylesheet" href="assets/home.css?v=r26">
 <link rel="preload" href="data.json" as="fetch" crossorigin>
-<script defer src="assets/core.js?v=r34"></script>
-<script defer src="assets/home.js?v=r25"></script>
+<script defer src="assets/core.js?v=r35"></script>
+<script defer src="assets/home.js?v=r26"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the feed">انتقل إلى الخلاصة</a>
@@ -79,12 +79,15 @@
     </search>
     <ul class="kpis" id="kpis" aria-label="مؤشرات مختصرة من بيانات الرادار" data-en-aria-label="Key figures from the radar's data"></ul>
 
-    <section class="today" aria-labelledby="today-h">
-      <h2 id="today-h" data-en="Today on the radar">رادار اليوم</h2>
-      <div class="today-grid" id="today"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
-    </section>
-
     <div class="hero">
+      <section class="now-panel" aria-labelledby="now-h">
+        <div class="now-panel-head">
+          <h2 id="now-h"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4m0 3v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-en="Most dangerous and exploited">الأخطر والمستغلة الآن</span></h2>
+          <a class="now-more" id="now-more" href="alerts.html" data-en="View all alerts">عرض جميع التنبيهات</a>
+        </div>
+        <p class="now-note" id="lede"></p>
+        <ol class="now-list" id="now"><li class="now-skel" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span></li></ol>
+      </section>
       <figure class="radar" id="radar">
         <svg viewBox="-112 -112 224 224" role="img" aria-labelledby="radar-cap">
           <defs>
@@ -113,15 +116,13 @@
         </figcaption>
         <div class="radar-tooltip" id="tip" role="presentation"></div>
       </figure>
-      <section class="now-panel" aria-labelledby="now-h">
-        <div class="now-panel-head">
-          <h2 id="now-h"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4m0 3v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-en="Most dangerous and exploited">الأخطر والمستغلة الآن</span></h2>
-          <a class="now-more" id="now-more" href="alerts.html" data-en="View all alerts">عرض جميع التنبيهات</a>
-        </div>
-        <p class="now-note" id="lede"></p>
-        <ol class="now-list" id="now"><li class="now-skel" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span></li></ol>
-      </section>
     </div>
+
+    <section class="today" aria-labelledby="today-h">
+      <h2 id="today-h" data-en="Today on the radar">رادار اليوم</h2>
+      <div class="today-grid" id="today"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
+    </section>
+
   </div>
 </header>
 
@@ -132,7 +133,25 @@
   </nav>
 </div>
 
-<div class="wrap page">
+<main class="wrap page" id="main" tabindex="-1">
+  <div class="feed-head">
+    <h2 data-en="Everything we tracked">كل ما رصدناه</h2>
+    <div class="head-controls">
+      <button class="newswitch" id="newonly" type="button" role="switch" aria-checked="false">
+        <span class="track" aria-hidden="true"></span><span id="newonly-label" data-en="New only">الجديد فقط</span><span class="c" id="newonly-count"></span>
+      </button>
+      <button class="export-btn" id="export" type="button" title="يفتح نافذة الطباعة: اختر «حفظ كـ PDF»" data-en-title="Opens the print dialog: choose “Save as PDF”"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Export PDF">تصدير PDF</span></button>
+      <label class="sortsel"><span data-en="Sort by">الترتيب</span>
+        <select id="sort">
+          <option value="new" data-en="Newest">الأحدث</option>
+          <option value="imp" data-en="Most severe">الأخطر</option>
+          <option value="risk" data-en="Highest priority">الأعلى أولوية</option>
+          <option value="old" data-en="Oldest">الأقدم</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
   <aside class="side" aria-label="البحث والتصفية" data-en-aria-label="Search and filters">
     <button class="filters-toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">
       <span><span data-en="Filters">التصفية</span> <span class="on" id="filters-on"></span></span>
@@ -166,22 +185,8 @@
     </div>
   </aside>
 
-  <main id="main" tabindex="-1">
-    <div class="feed-head">
-      <h2 data-en="Everything we tracked">كل ما رصدناه</h2>
-      <div class="head-controls">
-        <button class="newswitch" id="newonly" type="button" role="switch" aria-checked="false">
-          <span class="track" aria-hidden="true"></span><span id="newonly-label" data-en="New only">الجديد فقط</span><span class="c" id="newonly-count"></span>
-        </button>
-        <button class="export-btn" id="export" type="button" title="يفتح نافذة الطباعة: اختر «حفظ كـ PDF»" data-en-title="Opens the print dialog: choose “Save as PDF”"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Export PDF">تصدير PDF</span></button>
-        <div class="sort" role="group" aria-label="الترتيب" data-en-aria-label="Sort">
-          <button type="button" data-sort="new" aria-pressed="true" data-en="Newest">الأحدث</button>
-          <button type="button" data-sort="old" aria-pressed="false" data-en="Oldest">الأقدم</button>
-          <button type="button" data-sort="imp" aria-pressed="false" data-en="Most severe">الأخطر</button>
-          <button type="button" data-sort="risk" aria-pressed="false" data-en="Highest risk">الأعلى خطراً</button>
-        </div>
-      </div>
-    </div>
+  <div class="feed-list">
+    <div class="kinds" id="kinds" role="group" aria-label="نوع المحتوى" data-en-aria-label="Content type"></div>
     <p class="result-line" id="result" aria-live="polite"></p>
     <p class="focus-line" id="focus-line" hidden></p>
     <div class="learn-hits" id="learn-hits" aria-live="polite" hidden></div>
@@ -192,13 +197,13 @@
       <div class="skel-row" aria-hidden="true"><span class="skel a"></span><span class="skel b"></span><span class="skel c"></span></div>
     </div>
     <button class="more" id="more" type="button" hidden></button>
-  </main>
-</div>
+  </div>
+</main>
 
 <div class="wrap">
   <footer class="foot">
     <p data-en="A graduation project by Abdullah Talal Alqahtani and Abdullah Yaqoub Alkhalifa.">مشروع تخرج من إعداد عبدالله طلال القحطاني وعبدالله يعقوب الخليفة.</p>
-    <p><span data-en="Summaries are machine-written and can be wrong. Check the source before acting on them.">الملخصات يكتبها نموذج آلي وقد يخطئ، فارجع إلى المصدر قبل أن تتصرف بناءً عليها.</span> <a href="about.html#h-how" data-en="How the radar works">كيف يعمل الرادار</a></p>
+    <p><span data-en="Vulnerability and update summaries are written from the official records' facts. News summaries are written with AI and can be wrong: check the source before acting.">ملخصات الثغرات والتحديثات مكتوبة من بيانات السجلات الرسمية. أما ملخصات الأخبار فتُكتب بالذكاء الاصطناعي وقد تخطئ، فارجع إلى المصدر قبل أي قرار.</span> <a href="about.html#h-how" data-en="How the radar works">كيف يعمل الرادار</a></p>
   </footer>
 </div>
 

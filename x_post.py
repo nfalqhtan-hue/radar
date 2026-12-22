@@ -99,7 +99,7 @@ def remember(item_id):
 def candidates(kind, items, gen, done):
     def fresh(it, hours): return (_t(it.get("date")) or gen) >= gen - timedelta(hours=hours)
     types = ("sec",) if kind == "sec" else ("gen", "ai", "os", "dev", "fix")
-    c = [i for i in items if i["type"] in types and i.get("sum_src") == "llm" and i.get("summary") and i["id"] not in done and fresh(i, 36)]
+    c = [i for i in items if i["type"] in types and i.get("sum_src") in ("llm", "edited") and i.get("summary") and i["id"] not in done and fresh(i, 36)]
     return sorted(c, key=lambda i: -(_t(i["date"]) or gen).timestamp())
 
 def load_data():

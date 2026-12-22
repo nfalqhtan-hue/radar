@@ -63,7 +63,7 @@
     if (x.severity && x.severity !== "unknown") { var sv = el("span", "pill", SEV[x.severity] + (x.cve ? " · " + x.cve : "")); sv.style.setProperty("--c", "var(--s-" + x.severity + ")"); top.appendChild(sv); }
     var tm = el("time", null, R.fmtDate(x.date)); tm.dateTime = str(x.date, 40); top.appendChild(tm);
     li.appendChild(top);
-    var u = R.safeUrl(x.link), a = el(u ? "a" : "span", null, str(x.title, 300)); if (u) R.link(a, u); a.setAttribute("dir", "auto"); li.appendChild(a);
+    var u = R.safeUrl(x.link), a = el(u ? "a" : "span", null, str((!R.en && x.title_ar) || x.title, 300)); if (u) R.link(a, u); a.setAttribute("dir", R.dirOf(a.textContent)); li.appendChild(a);
     if (p && p.evidence) { var q = el("blockquote", "m-ev"); q.setAttribute("dir", "ltr"); q.setAttribute("lang", "en"); q.textContent = str(p.evidence, 300); li.appendChild(q); }
     li.appendChild(el("small", null, L("المصدر: ", "Source: ") + R.srcName(str(x.source, 80))));
     return li;

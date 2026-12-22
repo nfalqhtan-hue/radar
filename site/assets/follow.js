@@ -23,11 +23,11 @@
     es.forEach(function (e) {
       var get = function (n) { var x = e.getElementsByTagName(n)[0]; return x ? x.textContent : ""; };
       var lk = e.getElementsByTagName("link")[0], href = lk ? lk.getAttribute("href") : "", u = R.safeUrl(href);
-      var li = el("li"), a = el(u ? "a" : "span", null, get("title")); a.setAttribute("dir", "auto");
+      var li = el("li"), a = el(u ? "a" : "span", null, get("title")); a.dir = R.dirOf(a.textContent);
       if (u) { var x = new URL(u); a.href = x.origin === location.origin ? x.pathname + x.search : u; }
       li.appendChild(a);
       var d = get("updated"); if (d) { var tm = el("time", null, R.fmtDate(d)); tm.dateTime = d; li.appendChild(tm); }
-      var s = get("summary"); if (s && !R.en) { var p = el("p", null, s.slice(0, 220)); p.setAttribute("dir", "auto"); li.appendChild(p); }
+      var s = get("summary"); if (s && !R.en) { var p = el("p", null, s.slice(0, 220)); p.dir = R.dirOf(p.textContent); li.appendChild(p); }
       ol.appendChild(li);
     });
   }).catch(function (e) { R.errorNotice(state, e, function () { location.reload(); }); });

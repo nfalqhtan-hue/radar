@@ -1,5 +1,6 @@
-IBM Plex Sans Arabic: Copyright 2017 IBM Corp. with Reserved Font Name "Plex".
+Radar Sans: a reduced copy of IBM Plex Sans Arabic, Copyright 2017 IBM Corp. with Reserved Font Name "Plex".
+It holds only the letters and signs this site uses and is renamed as the license requires.
 Noto Kufi Arabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic).
+Also a reduced copy: the letters and signs this site uses, weights 500 to 800.
 
 Both fonts are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
-The files are unchanged copies of the ones served by Google Fonts.

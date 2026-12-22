@@ -46,7 +46,8 @@ types = {r["title"][:12]: r["type"] for r in con.execute("select title,type from
 check("classification: AI news -> ai, Android fix -> os/fix", any(v == "ai" for v in types.values()) and any(v in ("os", "fix") for v in types.values()))
 data = json.load(open(args.out, encoding="utf-8"))
 check("data.json exports only published items", len(data["items"]) == 3 and all(i["title"] for i in data["items"]))
-check("exported vuln has advice + critical severity", any(i["severity"] == "critical" and i["advice"] for i in data["items"]))
+check("exported vuln: critical severity, Arabic headline and summary written from the facts",
+      any(i["severity"] == "critical" and i["title_ar"] and i["summary"] and i["sum_src"] == "rules" for i in data["items"]))
 
 # KEV later marks a stored medium vuln as exploited -> upgraded + alert
 kid = {"CVE-2026-3333"}
@@ -68,8 +69,8 @@ check("pending summaries retried when LLM returns", left == 0)
 # hallucination guard: summary mentions a different CVE
 halluc = lambda it: "هذه الثغرة CVE-2099-9999 خطيرة."
 a3 = argparse.Namespace(db=os.path.join(tempfile.mkdtemp(), "t.db"), out=os.path.join(d, "o3.json"), hours=2, no_llm=False, no_alert=True)
-s3 = rp.run(a3, dict(kev=lambda: (set(), []), nvd=lambda: nvd, rss=lambda: []), halluc, None)
-check("summary with foreign CVE id -> review queue", s3["review"] == 1 and s3["published"] == 0)
+s3 = rp.run(a3, dict(kev=lambda: (set(), []), nvd=lambda: [], rss=news), halluc, None)
+check("summary with foreign CVE id -> review queue", s3["review"] == 2 and s3["published"] == 0)
 
 # a failing source does not stop the others
 def boom(): raise RuntimeError("source down")
@@ -114,7 +115,7 @@ k = c6.execute("select * from items where uid='CVE-2026-6666'").fetchone(); m = 
 # [المرحلة 3] الخطورة من الدرجة وحدها: مستغلة بدرجة 8.6 تبقى «عالية» مع علامة الاستغلال (لم تعد تُرفع إلى «حرجة»)
 check("KEV score enriched from NVD (8.6): severity high, exploited flag kept separately",
       looked == ["CVE-2026-6666"] and k["score"] == 8.6 and k["severity"] == "high" and k["kev"] == 1)
-check("medium vuln: template summary, LLM not called", "متوسطة" in m["summary"] and "CVSS 5.0" in m["summary"] and llm_seen == ["CVE-2026-6666: KEV flaw"])
+check("vulnerabilities are never sent to the LLM, exploited or not", llm_seen == [] and k["summary_src"] == m["summary_src"] == "template")
 check("KEV alert labelled as exploited", len(sent6) == 1 and "CISA KEV" in sent6[0] and "8.6" in sent6[0])
 
 # alert flood: 12 critical in one cycle -> 5 single alerts + 1 digest, KEV first
@@ -175,17 +176,17 @@ from datetime import datetime as _dt, timezone as _tz
 _now = _dt.now(_tz.utc).isoformat()
 vul10 = [dict(kind="vuln", source="NVD", uid=f"CVE-2026-90{i:03d}", title=f"CVE-2026-90{i:03d}: Product{i} RCE", link=f"https://nvd.nist.gov/vuln/detail/CVE-2026-90{i:03d}",
               text=f"Product{i} before 2.0 allows remote code execution.", date=_now, score=8.1, kev=0, system="") for i in range(10)]
-news3 = [dict(kind="news", source="ex.com", title=f"Tech news {i}", link=f"https://ex.com/n{i}", text="Some tech news text.", date=_now) for i in range(3)]
+news3 = [dict(kind="news", source="ex.com", title=f"Tech news {i}", link=f"https://ex.com/n{i}", text="Some tech news text.", date=_now) for i in range(6)]
 asked = []
 def rec(it): asked.append(it["title"]); return "ملخص عربي تجريبي للخبر."
 a10 = argparse.Namespace(db=os.path.join(tempfile.mkdtemp(), "t.db"), out=os.path.join(d, "o10.json"), hours=2, no_llm=False, no_alert=True, max_llm=4)
 s10 = rp.run(a10, dict(kev=lambda: (set(), []), nvd=lambda: list(vul10), rss=lambda: list(news3), nvd_lookup=lambda u: None), rec, None)
-check("summary budget goes to news first (3 news + 1 vuln within a cap of 4)",
-      s10["llm_calls"] == 4 and all(t.startswith("Tech news") for t in asked[:3]))
+check("the whole summary budget goes to news (10 new vulnerabilities take none of it)",
+      s10["llm_calls"] == 4 and all(t.startswith("Tech news") for t in asked))
 c10 = sqlite3.connect(a10.db)
 s10b = rp.run(a10, dict(kev=lambda: (set(), []), nvd=lambda: [], rss=lambda: [], nvd_lookup=lambda u: None), rec, None)
 check("pending queue uses the whole remaining budget on the next cycle",
-      s10b["llm_calls"] == 4 and c10.execute("select count(*) from items where pending=1").fetchone()[0] == 5)
+      s10b["llm_calls"] == 2 and c10.execute("select count(*) from items where pending=1").fetchone()[0] == 0)
 
 # ---------------- المرحلة 3: تفاصيل الثغرة، فصل الخطورة عن الاستغلال، سجل الأحداث
 # قاعدة قديمة (قبل أعمدة المرحلة 3) فيها ثغرة مستغلة درجتها 7.2 مخزنة «حرجة»: الترقية تضيف الأعمدة وتصحح الخطورة وتملأ السجل
@@ -217,10 +218,15 @@ check("events backfilled from stored discovery time + fetch results logged (kev,
       ("new", "CVE-2026-1200") in ev and sum(1 for k, _ in ev if k == "fetch") == 4)
 check("alert sent for the newly exploited vuln and logged as an alert event", any("CVE-2026-1201" in m for m in sento) and ("alert", "CVE-2026-1201") in ev)
 det = json.load(open(os.path.join(os.path.dirname(ao.out), "details.json"), encoding="utf-8"))["items"]
+_pd = os.path.join(os.path.dirname(ao.out), "v", "d"); _all = {}
+for _f in os.listdir(_pd):
+    for _k, _x in json.load(open(os.path.join(_pd, _f), encoding="utf-8")).items(): _all[_k] = _x; assert _k[-2:] == _f[:2], _k
+check("v/d parts hold the same details as details.json, each CVE in the file of its last two digits",
+      len(os.listdir(_pd)) == 100 and _all and _all == {k: v for k, v in det.items() if k in _all} and {k for k in det if k.startswith("CVE-")} <= set(_all))
 check("details.json carries original description, last-modified and CISA data",
       det["CVE-2026-1200"]["text"] == "Old desc." and det["CVE-2026-1200"]["modified"].startswith("2026-11-26") and det["CVE-2026-1201"]["kev_due"] == "2026-12-17")
 dj = {i["id"]: i for i in json.load(open(ao.out, encoding="utf-8"))["items"]}
-check("data.json says where each summary came from", dj["CVE-2026-1200"]["sum_src"] == "llm" and dj["CVE-2026-1201"]["sum_src"] == "template")
+check("data.json says where each summary came from", dj["CVE-2026-1200"]["sum_src"] == dj["CVE-2026-1201"]["sum_src"] == "rules")
 so2 = rp.run(ao, dict(kev=lambda: (cat, []), nvd=lambda: [], rss=lambda: [], refresh=refresh), None, lambda m: sento.append(m) or True)
 evj = json.load(open(os.path.join(os.path.dirname(ao.out), "events.json"), encoding="utf-8"))
 check("events.json: real events (no fetch noise) + last success per source",
@@ -275,13 +281,15 @@ check("AI type needs the term in the title or twice in the text", sw["type"] != 
 dq = os.path.join(tempfile.mkdtemp(), "q.db"); cq = sqlite3.connect(dq); cq.executescript(rp.SCHEMA); rp.migrate(cq)
 cq.execute("DELETE FROM meta")
 cq.execute("INSERT INTO items(uid,kind,type,title,text,summary,pending,source,status,summary_src,system) VALUES"
-           "('CVE-2026-6001','vuln','vul','CVE-2026-6001: x',?,'ثغرة في Keycloak يمكن استغلالها دون مصادقة.',0,'NVD','published','llm','SAML')", (src6,))
+           "('CVE-2026-6001','vuln','vul','CVE-2026-6001: x',?,'',1,'NVD','published','','SAML')", (src6,))
+cq.execute("INSERT INTO items(uid,kind,type,title,text,summary,pending,source,status,summary_src) VALUES"
+           "('n0','news','sec','Keycloak flaw',?,'ثغرة في Keycloak يمكن استغلالها دون مصادقة.',0,'x','published','llm')", (src6,))
 cq.execute("INSERT INTO items(uid,kind,type,title,text,summary,pending,source,status,summary_src) VALUES"
            "('n1','news','ai','SonicWall Warns Gen 6 Firewalls Won''t Get Patches','Old devices, unlike AI ones, lose support.','',0,'x','published','')")
 rq = rp.requality(cq); rq2 = rp.requality(cq)
 r6 = cq.execute("select summary, pending, summary_src, system from items where uid='CVE-2026-6001'").fetchone()
 check("stored summary with an unsupported claim is pulled and queued again; product and news type corrected; runs once",
-      r6 == ("", 1, "", "Keycloak") and cq.execute("select type from items where uid='n1'").fetchone()[0] == "gen"
+      r6 == ("", 0, "", "Keycloak") and tuple(cq.execute("select summary, pending, summary_src from items where uid='n0'").fetchone()) == ("", 1, "") and cq.execute("select type from items where uid='n1'").fetchone()[0] == "gen"
       and rq["summaries_pulled"] == 1 and rq2 == {})
 # [المرحلة 7] ما كشفه تقرير PDF: مصطلح من المسرد مُقحم، وحرف لاتيني شارد
 esx = "ESX contains a heap out-of-bounds write vulnerability in the I/O filter service. Broadcom has evaluated the severity as Critical, CVSSv3 9.8."
@@ -372,7 +380,7 @@ ATOM2 = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entr
 check("Atom: the rel=alternate article link is used, not the comments link", rp.parse_feed(ATOM2, "x")[0]["link"] == "https://ex.com/post")
 s_upd = rp.update_summary(cu)
 check("update summary is built from facts only (vendor, CVE count, fixed version, vendor exploitation note)",
-      s_upd.startswith("تحديث أمني من Google Chrome") and "يعالج ثغرتين" in s_upd and "159.0.8154.33/.34" in s_upd and "مستغلة فعلياً" in s_upd)
+      "Chrome" in rp.arabic_facts.update_title(cu) and "يعالج التحديث ثغرتين" in s_upd and "159.0.8154.33" in s_upd and "مستغلة فعلياً" in s_upd)
 # run(): updates stored, linked to KEV, exported with their fields, never trigger a Telegram vulnerability alert
 du = tempfile.mkdtemp(); au = argparse.Namespace(db=os.path.join(du, "u.db"), out=os.path.join(du, "data.json"), hours=2, no_llm=True, no_alert=False, max_llm=30)
 sent_u = []
@@ -382,13 +390,38 @@ su = rp.run(au, dict(kev=lambda: ({"CVE-2026-1111"}, []), nvd=lambda: [], rss=la
 du_j = json.load(open(au.out, encoding="utf-8")); ui = next(i for i in du_j["items"] if i["type"] == "upd")
 check("update stored and exported: type upd, utype, product, affected, CVEs, template summary, action because its CVE is in CISA KEV",
       ui["utype"] == "patch" and ui["product"] == "GNU binutils" and ui["cves"] == ["CVE-2026-1111"] and ui["action"] is True
-      and ui["kev"] is True and ui["sum_src"] == "template" and ui["summary"].startswith("تحديث أمني من Ubuntu"))
+      and ui["kev"] is True and ui["sum_src"] == "rules" and ui["title_ar"] == "تحديث أمني لحزمة GNU binutils في Ubuntu" and ui["summary"].startswith("يعالج التحديث ثغرة"))
 check("no Telegram alert for an update (alerts stay for vulnerabilities)", sent_u == [] and su["alerts_sent"] == 0)
 st_u = json.load(open(os.path.join(du, "stats.json"), encoding="utf-8"))["updates"]
 check("stats.json has the updates pillar", st_u["total"] == 1 and st_u["action"] == 1 and st_u["by_vendor"] == {"Ubuntu": 1})
 check("security news is its own type, general tech news stays gen",
       rp.classify(dict(kind="news", title="Ransomware gang hits hospital", text="", score=None, kev=0))["type"] == "sec"
       and rp.classify(dict(kind="news", title="New laptop chips announced at trade show", text="", score=None, kev=0))["type"] in ("gen", "dev"))
+# ---------------------------------------------------------------- [2026-12-22] Arabic text written from the facts (no language model)
+import arabic_facts as af
+def _ar(text, cwe="", score=9.8, vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", kev=0, fix=""):
+    r = dict(kind="vuln", source="NVD", title="", text=text, cwe=cwe, score=score, vector=vector, kev=kev, kev_ransom="", severity=rp.severity_of(score),
+             system=rp.extract_system(text) or "غير محدد", summary="", summary_src="template")
+    return rp.ar_text(r, dict(fix=fix), {})
+t1, s1_ = _ar("The BP Profile Search plugin for WordPress is vulnerable to SQL Injection in all versions up to, and including, 5.8 due to insufficient escaping. "
+              "This makes it possible for unauthenticated attackers to extract sensitive information from the database.", "CWE-89")
+check("facts: WordPress plugin named as a plugin, flaw type in the headline, affected versions in the summary",
+      "إضافة BP Profile Search لووردبريس" in t1 and "SQL" in t1 and "5.8" in s1_ and "دون تسجيل دخول" in s1_)
+t2, s2_ = _ar("FooBar before 2.4.1 contains a stack-based buffer overflow that allows remote attackers to execute arbitrary code.", "CWE-121", kev=1)
+check("facts: known exploitation is stated with its source, and the fixed version follows 'before X'",
+      "ثبت استغلالها" in s2_ and "CISA" in s2_ and "فحدّث إلى 2.4.1" in s2_ and "FooBar" in t2)
+s3_ = _ar("Iconify sanitizes icons. But libxml versions before 2.12 stop parsing at a NUL byte, so a script passes.", "CWE-79")[1]
+check("facts: a version of another product is never given as the fixed version", "2.12" not in s3_)
+s4_ = _ar("Unspecified issue.", "", None, "")[1]
+check("facts: too little information is said plainly, nothing is guessed", "لا تتوفر" in s4_ and "مهاجم" not in s4_)
+check("facts: every weakness type has Arabic and English names and meanings, with a known glossary key",
+      all(len(v) == 5 and all(v[:4]) and (not v[4] or v[4] in rp.learn_content.GLOSSARY or v[4] in rp.explain.TERMS) for v in rp.explain.CWE.values()))
+check("facts: number forms (one, two, few, many, capped list)",
+      [af.n_flaws(n) for n in (1, 2, 3, 11, 40)] == ["ثغرة واحدة", "ثغرتين", "3 ثغرات", "11 ثغرة", "40 ثغرة أو أكثر"])
+check("product: the linked project names a record whose text does not",
+      rp.extract_system("The full-stack check in z_impl_k_stack_push() (kernel/stack.c) was written with a macro.", "Zephyr RTOS") == "Zephyr RTOS")
+check("product: a plain word is not a product", rp.extract_system("Permission control vulnerability in the network management module.") == "")
+
 # ---------------------------------------------------------------- [CTI] trends & analytics
 dt_ = tempfile.mkdtemp(); ct = sqlite3.connect(os.path.join(dt_, "t.db")); ct.row_factory = sqlite3.Row; ct.executescript(rp.SCHEMA); rp.migrate(ct)
 gen_t = "2026-11-27T09:00:00+00:00"          # = 12:00 Riyadh, 27 Nov
@@ -417,7 +450,7 @@ check("trends: news by type from first collection day, older backlog not counted
 check("trends: updates by kind, covered 30 days back from first fetch", at("u_patch", "2026-11-26") == 1 and T["coverage"]["updates"] == "2026-10-29")
 r7 = T["ranges"]["7"]
 check("trends: 7-day ranking of weakness types and products", r7["total"] == 3 and r7["cwe"][0] == ["CWE-89", 2] and r7["with_cwe"] == 2
-      and T["ranges"]["90"]["cwe"][0] == ["CWE-79", 2] and T["ranges"]["90"]["products"][0][0] == "WordPress")
+      and T["ranges"]["90"]["cwe"][0] == ["CWE-79", 2] and T["ranges"]["90"]["products"][0][0] == "Foo")
 check("trends: labelled as history, no forecasting", "no forecasting" in T["note"])
 # ---------------------------------------------------------------- [CTI] daily intelligence report
 dr_ = tempfile.mkdtemp(); cr = sqlite3.connect(os.path.join(dr_, "r.db")); cr.row_factory = sqlite3.Row; cr.executescript(rp.SCHEMA); rp.migrate(cr)
@@ -451,6 +484,11 @@ check("daily report: KEV list, updates needing action, security news", rep["kev"
       and rep["news_security"][0]["title"] == "Ransomware hits X" and rep["news_tech"] == [])
 check("daily report: collection failures disclosed with the error", rep["collection"]["sources"]["nvd"] == {"ok": 1, "fail": 1, "errors": ["HTTP Error 503: Service Unavailable"]}
       and rep["collection"]["cycles"] == 2 and rep["collection"]["collected"]["vuln"] == 3)
+_old = json.loads(cr.execute("SELECT body FROM reports ORDER BY day DESC LIMIT 1").fetchone()[0]); _n = rp.refresh_report_texts(cr)
+_new = json.loads(cr.execute("SELECT body FROM reports ORDER BY day DESC LIMIT 1").fetchone()[0])
+_strip = lambda r: json.dumps({k: [{a: b for a, b in x.items() if a not in ("title_ar", "summary")} for x in v] if isinstance(v, list) else v for k, v in r.items()}, sort_keys=True)
+check("refresh_report_texts: only the Arabic headline and summary of a stored report may change, and a second run changes nothing",
+      _strip(_old) == _strip(_new) and rp.refresh_report_texts(cr) == 0)
 export_dir = os.path.join(dr_, "site"); rp.export_reports(cr, export_dir)
 check("daily report: archive exported (index + one file per day)",
       json.load(open(os.path.join(export_dir, "reports", "index.json"), encoding="utf-8"))["reports"][0]["day"] == "2026-11-26"

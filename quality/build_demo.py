@@ -40,13 +40,14 @@ def main():
     for name in ("app.css", "home.css", "dashboard.css", "map.css", "map.js"):
         shutil.copyfile(os.path.join(SITE, "assets", name), os.path.join(AS, name))
 
-    core = open(os.path.join(SITE, "assets", "core.js"), encoding="utf-8").read()
+    core = "\n".join(open(os.path.join(SITE, "assets", n), encoding="utf-8").read() for n in ("core.js", "detail.js"))   # the demo keeps both in one file
     core = patch(core, [
         ('var R = window.Radar = {};', 'var R = window.Radar = {};\n  var MAIN = "' + MAIN + '";   // [demo] other pages live on the main site'),
         ('pg.href = "v/" +', 'pg.href = MAIN + "v/" +'),
         ('a.href = "learn.html#t-" +', 'a.href = MAIN + "learn.html#t-" +'),
         ('a.href = "learn/" + sl', 'a.href = MAIN + "learn/" + sl'),
         ('else a.href = (location.pathname.indexOf("/v/") >= 0 ? "../" : "") + "index.html#v="', 'else a.href = MAIN + "index.html#v="'),
+        ('if (detailsP || !/^CVE', 'if (true || !/^CVE'),   # [demo] details come from the snapshot
         ('    links.appendChild(sv2);\n', '    /* [demo] no "save" button */\n'),
         ('if (location.hostname === "nfalqhtan-hue.github.io" && navigator.doNotTrack !== "1")', 'if (false)   /* [demo] no visit counter */'),
     ])
