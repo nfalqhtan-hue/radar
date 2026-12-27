@@ -43,8 +43,8 @@
     $("k-kev-l").textContent = L("ثبت استغلالها، منها ", "known exploited, ") + nf.format(num(v.kev_critical)) + L(" حرجة", " of them critical");
     var first = Date.parse(S.first_seen);
     $("intro").textContent = R.en
-      ? "Computed from everything the radar has tracked" + (first ? " since " + R.dateF.format(first) : "") + ", refreshed every cycle (last computed " + R.ago(Date.parse(S.generated_at)) + ")."
-      : "أرقام محسوبة من كل ما رصده الرادار" + (first ? " منذ " + R.dateF.format(first) : "") + "، وتتحدث مع كل دورة (آخر حساب " + R.ago(Date.parse(S.generated_at)) + ").";
+      ? "Computed from everything the radar has tracked" + (first ? " since " + R.dateF.format(first) : "") + ", up to the last update on " + R.dateF.format(Date.parse(S.generated_at)) + "."
+      : "أرقام محسوبة من كل ما رصده الرادار" + (first ? " منذ " + R.dateF.format(first) : "") + " حتى آخر تحديث في " + R.dateF.format(Date.parse(S.generated_at)) + ".";
   }
 
   function renderSev() {

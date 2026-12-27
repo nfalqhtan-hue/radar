@@ -114,7 +114,7 @@
     $("count").textContent = st.fx ? L("المعروض: ", "Showing: ") + (R.en ? list.length + " vulnerabilities" : R.count(list.length, "ثغرة واحدة", "ثغرتان", "ثغرات", "ثغرة")) : "";
     if (!list.length) {
       var e = el("div", "empty"); e.appendChild(el("b", null, st.fx ? L("لا ثغرات بهذه الحالة في هذا التصنيف. ", "No vulnerabilities with this status in this category. ") : L("لا توجد ثغرات في هذا التصنيف الآن. ", "No vulnerabilities in this category right now. ")));
-      e.appendChild(document.createTextNode(L("الرادار يتحدث كل ساعة.", "The radar updates hourly.")));
+      e.appendChild(document.createTextNode(L("توقف تحديث الموقع يوم 27 ديسمبر 2026.", "This site stopped updating on 27 December 2026.")));
       state.appendChild(e);
     }
     var frag = document.createDocumentFragment();

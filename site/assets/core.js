@@ -251,20 +251,10 @@
     s.classList.remove("loading", "stale", "down", "warn");
     if (state === "loading") { s.classList.add("loading"); t.textContent = L("جارٍ التحميل", "Loading"); s.title = ""; return; }
     if (state === "error") { s.classList.add("down"); t.textContent = L("تعذّر التحميل", "Could not load"); s.title = L("لم نتمكن من قراءة ملف البيانات.", "The data file could not be read."); return; }
-    var h = (Date.now() - genAt) / 36e5;
-    t.textContent = L("آخر تحديث ", "Updated ") + R.ago(genAt);
-    s.title = L("يتحدث كل ساعة. آخر تحديث الساعة ", "Updates every hour. Last update at ") + R.timeF.format(genAt);
-    var iss = R.healthIssues(health), fails = iss.filter(function (x) { return x.level === "fail"; });
-    s.classList.remove("warn");
-    if (fails.length && h <= 2) {
-      s.classList.add("warn"); t.textContent += L("، مشكلة مؤقتة في أحد المصادر", ", a source has a temporary problem");
-    }
-    if (iss.length) s.title += "\n" + iss.map(function (x) { return x.text; }).join("\n") + L("\nبقية المصادر تعمل، والبيانات الظاهرة من آخر جلب ناجح.", "\nThe other sources work; what you see comes from the last successful fetch.");
-    if (h > 2) {
-      s.classList.add("stale"); t.textContent += L(" (متأخر عن موعده)", " (overdue)");
-      s.title = L("يتحدث عادةً كل ساعة، وآخر تحديث وصل ", "Usually updates every hour; the last update arrived ") + R.at(genAt)
-        + L(". قد يكون جهاز الرادار مطفأً.", ". The radar machine may be switched off.");
-    }
+    // the site is an archive since 27 December 2026: it names the day it stopped, and never calls itself late
+    s.classList.add("ended");
+    t.textContent = R.en ? "Updated " + new Date(genAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "آخر تحديث " + R.dateF.format(genAt);
+    s.title = L("توقف تحديث الموقع. آخر تحديث ", "This site no longer updates. Last update ") + R.at(genAt);
   };
 
   // ---------- تحميل البيانات والتحقق منها
@@ -403,7 +393,7 @@
       ? L("فتحت الصفحة كملف من جهازك، والمتصفح يمنع قراءة البيانات بهذه الطريقة. شغّلها عبر خادم محلي (python -m http.server داخل مجلد site).",
           "You opened the page as a local file, and the browser blocks reading data that way. Serve it locally (python -m http.server inside the site folder).")
       : (String(err && err.message) === "bad-format"
-        ? L("ملف البيانات وصل بصيغة غير متوقعة. سيُصلَح مع التحديث القادم.", "The data file arrived in an unexpected format. The next update should fix it.")
+        ? L("ملف البيانات وصل بصيغة غير متوقعة. أعد تحميل الصفحة.", "The data file arrived in an unexpected format. Reload the page.")
         : L("تحقق من اتصالك بالإنترنت ثم أعد المحاولة.", "Check your internet connection, then try again."))));
     if (retry && !local) {
       var b = R.el("button", "btn", L("أعد المحاولة", "Try again")); b.type = "button";

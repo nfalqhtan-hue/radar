@@ -11,14 +11,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230A1428'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23C9A063' stroke-width='1.5' opacity='.6'/%3E%3Cpath d='M16 16 L16 3 A13 13 0 0 1 27.3 9.5 Z' fill='%23C9A063' opacity='.55'/%3E%3Ccircle cx='22' cy='9' r='2.4' fill='%23FF6B66'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/atom+xml" title="رادار التقنية" href="feed.xml">
 <script>try{var d=document.documentElement,t=localStorage.getItem("radar-theme");if(t==="dark"||t==="light")d.dataset.theme=t;var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("radar-lang");if(l==="en"){d.lang="en";d.dir="ltr"}}catch(e){}</script>
-<link rel="stylesheet" href="assets/app.css?v=r35">
+<link rel="stylesheet" href="assets/app.css?v=r36">
 <link rel="stylesheet" href="assets/about.css?v=r9">
 <link rel="preload" href="stats.json" as="fetch" crossorigin>
-<script defer src="assets/core.js?v=r35"></script>
+<script defer src="assets/core.js?v=r36"></script>
 <script defer src="assets/about.js?v=r30"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to the content">انتقل إلى المحتوى</a>
+<div class="ended" role="note"><p class="wrap"><b data-en="Archive">أرشيف</b> <span data-en="This site stopped updating on 27 December 2026. Check the official source for anything newer.">توقف تحديث الموقع يوم 27 ديسمبر 2026. راجع المصدر الرسمي لمعرفة أي جديد بعده.</span></p></div>
 <header class="scope">
   <div class="wrap">
     <div class="topbar">
@@ -51,12 +52,12 @@
     </div>
     <div class="page-head ab-head">
       <h1 data-en="About Tech Radar">عن رادار التقنية</h1>
-      <p class="ab-lead" data-en="An AI agent that watches official security and tech sources every hour, classifies what it finds, summarizes it in Arabic, and alerts on the vulnerabilities that need action first.">وكيل ذكاء اصطناعي يراقب المصادر الأمنية والتقنية الرسمية كل ساعة، يصنف ما يجده ويلخصه بالعربية، وينبه بالثغرات التي تحتاج تصرفاً قبل غيرها.</p>
+      <p class="ab-lead" data-en="An AI agent that watched official security and tech sources every hour up to 27 December 2026, classified what it found, summarized it in Arabic, and alerted on the vulnerabilities that needed action first.">وكيل ذكاء اصطناعي راقب المصادر الأمنية والتقنية الرسمية كل ساعة حتى 27 ديسمبر 2026، وصنّف ما وجده ولخّصه بالعربية، ونبّه بالثغرات التي تحتاج تصرفاً قبل غيرها.</p>
       <dl class="ab-live" id="live" aria-live="polite">
         <div><dt data-en="Vulnerabilities tracked">ثغرة رصدها</dt><dd class="num" id="l-v">…</dd></div>
         <div><dt data-en="Tech news stories">خبراً تقنياً</dt><dd class="num" id="l-n">…</dd></div>
         <div><dt data-en="Known exploited">ثبت استغلالها</dt><dd class="num" id="l-k">…</dd></div>
-        <div><dt data-en="Tracking since">يرصد منذ</dt><dd id="l-s">…</dd></div>
+        <div><dt data-en="Tracking started">بدأ الرصد</dt><dd id="l-s">…</dd></div>
       </dl>
     </div>
   </div>
@@ -88,7 +89,7 @@
 
   <section aria-labelledby="h-how">
     <h2 id="h-how" data-en="How the platform works">آلية عمل المنصة</h2>
-    <p class="ab-note" data-en="Task Scheduler starts one full cycle every hour on our computer. Each step's output is the next step's input.">يبدأ «مُجدول المهام» في ويندوز دورة كاملة كل ساعة على جهازنا، ومخرجات كل خطوة مدخلات التي تليها.</p>
+    <p class="ab-note" data-en="Up to 27 December 2026, Task Scheduler started one full cycle every hour on our computer. Each step's output was the next step's input.">كان «مُجدول المهام» في ويندوز يبدأ دورة كاملة كل ساعة على جهازنا حتى 27 ديسمبر 2026، ومخرجات كل خطوة مدخلات التي تليها.</p>
     <ol class="ab-steps">
       <li><b data-en="Fetch">الجلب</b><span data-en="NVD vulnerabilities published since the last successful fetch, CISA's full exploited catalog, and five tech news RSS feeds.">ثغرات NVD المنشورة منذ آخر جلب ناجح، وقائمة CISA الكاملة للثغرات المستغلة، وخمس خلاصات أخبار تقنية.</span></li>
       <li><b data-en="Clean">التنظيف</b><span data-en="Strip HTML, unify dates and format, drop rejected CVEs and duplicates.">إزالة HTML، وتوحيد التواريخ والصيغة، واستبعاد أرقام CVE المرفوضة والمكرر.</span></li>
@@ -134,7 +135,7 @@
 
   <section id="fix-status" class="ab-risk ab-status" aria-labelledby="h-status">
     <h2 id="h-status" data-en="Exploitation and fix status">حالة الاستغلال والإصلاح</h2>
-    <p class="ab-note" data-en="Every vulnerability carries two separate statuses. They are independent: a vulnerability can be exploited by attackers and have a fix released at the same time, and the site shows both. Both are recomputed from the stored data in every hourly update, and we never guess them from a vulnerability's date or severity.">لكل ثغرة حالتان منفصلتان لا تُدمجان: قد تكون الثغرة مستغلة من المهاجمين وقد صدر لها إصلاح في الوقت نفسه، فيعرض الموقع الحالتين معاً. تُحسب الحالتان من البيانات المخزنة في كل تحديث كل ساعة، ولا نخمّنهما أبداً من تاريخ الثغرة أو خطورتها.</p>
+    <p class="ab-note" data-en="Every vulnerability carries two separate statuses. They are independent: a vulnerability can be exploited by attackers and have a fix released at the same time, and the site shows both. Both were computed from the stored data up to the last update on 27 December 2026, and we never guessed them from a vulnerability's date or severity.">لكل ثغرة حالتان منفصلتان لا تُدمجان: قد تكون الثغرة مستغلة من المهاجمين وقد صدر لها إصلاح في الوقت نفسه، فيعرض الموقع الحالتين معاً. حُسبت الحالتان من البيانات المخزنة حتى آخر تحديث في 27 ديسمبر 2026، ولم نخمّنهما من تاريخ الثغرة أو خطورتها. وقد تتغير الحالة بعد هذا التاريخ، فراجع المصدر.</p>
     <div class="ab-table-wrap">
       <table class="ab-table">
         <thead><tr><th scope="col" data-en="Status">الحالة</th><th scope="col" data-en="When we show it">متى نعرضها</th></tr></thead>
@@ -158,7 +159,7 @@
       <div><b>Python 3</b><span data-en="The whole agent, standard library only (no external packages).">الوكيل كاملاً، بالمكتبة القياسية فقط ودون حزم خارجية.</span></div>
       <div><b>Ollama + Qwen3 8B</b><span data-en="A local open-source language model for the news summaries: free, no API key, data stays on our machine.">نموذج لغوي مفتوح المصدر يعمل محلياً لملخصات الأخبار: مجاني، بلا مفتاح API، والبيانات لا تغادر جهازنا.</span></div>
       <div><b>SQLite</b><span data-en="The database: items, events log and errors.">قاعدة البيانات: العناصر وسجل الأحداث والأخطاء.</span></div>
-      <div><b data-en="Windows Task Scheduler">مُجدول مهام ويندوز</b><span data-en="Runs the cycle every hour, hidden, and retries a failed upload on the next cycle.">يشغّل الدورة كل ساعة في الخلفية، ويعيد رفع ما فشل في الدورة التالية.</span></div>
+      <div><b data-en="Windows Task Scheduler">مُجدول مهام ويندوز</b><span data-en="Ran the cycle every hour, hidden, up to 27 December 2026, and retried a failed upload on the next cycle.">شغّل الدورة كل ساعة في الخلفية حتى 27 ديسمبر 2026، وأعاد رفع ما فشل في الدورة التالية.</span></div>
       <div><b>GitHub Pages + Actions</b><span data-en="Free hosting at github.io; every data push republishes the site automatically.">استضافة مجانية على github.io، وكل رفع للبيانات يعيد نشر الموقع تلقائياً.</span></div>
       <div><b>Telegram Bot API</b><span data-en="Instant alerts, capped at five messages plus one digest per cycle.">التنبيه الفوري، بحد خمس رسائل ورسالة جامعة لكل دورة.</span></div>
       <div><b>HTML, CSS, JavaScript</b><span data-en="The site itself, with no framework or library: Arabic and English, light and dark, mobile first.">الموقع نفسه دون أي إطار أو مكتبة: عربي وإنجليزي، فاتح وداكن، ويعمل على الجوال أولاً.</span></div>
@@ -191,7 +192,7 @@
       <h2 id="h-limits" data-en="Known limits">حدود معروفة</h2>
       <ul class="ab-list">
         <li data-en="News summaries are written with AI and can be wrong, so every item links to its source. Vulnerability summaries stopped using a language model in December 2026 and are now written from the official record.">ملخصات الأخبار مكتوبة بالذكاء الاصطناعي وقد تخطئ، لذا يرتبط كل خبر بمصدره. أما ملخصات الثغرات فلم تعد تعتمد على نموذج لغوي منذ ديسمبر 2026، بل تُكتب من السجل الرسمي مباشرة.</li>
-        <li data-en="There is no server: the agent runs on our computer, so the site does not update while it is off. Missed hours are fetched on the next run.">لا يوجد خادم: الوكيل يعمل على جهازنا، فلا يتحدث الموقع وهو مطفأ، وما فات يُجلب في الدورة التالية.</li>
+        <li data-en="Updates stopped on 27 December 2026. Vulnerabilities, fixes and news published after that date are not here.">توقف التحديث يوم 27 ديسمبر 2026، فما نُشر بعد هذا التاريخ من ثغرات وإصلاحات وأخبار غير موجود هنا.</li>
         <li data-en="The affected product is extracted by rules from the description and is not always found.">المنتج المتأثر يُستخرج بقواعد من نص الوصف، ولا يُعرف دائماً.</li>
         <li data-en="Visits are counted with GoatCounter, without cookies or tracking: each page view sends only the page address, its title, the referring site and the screen width. Browsers that ask not to be tracked are not counted.">نعدّ الزيارات بخدمة GoatCounter دون كوكيز ودون تتبع: كل زيارة ترسل عنوان الصفحة وعنوانها والموقع الذي جاء منه الزائر وعرض الشاشة فقط، ولا نعدّ المتصفحات التي تطلب عدم التتبع.</li>
         <li data-en="The threat map places a country only when the article states its role; most security news names no country and stays unlocated.">خريطة التهديدات لا تضع دولة إلا إذا ذكر الخبر دورها صراحة، وأغلب الأخبار الأمنية لا تذكر دولة فتبقى بلا موقع.</li>

@@ -117,7 +117,7 @@
       var e = el("div", "empty");
       e.appendChild(el("b", null, all.length ? L("لا توجد تحديثات بهذا التصنيف الآن. ", "No updates in this category right now. ")
         : L("لم تصل تحديثات بعد. ", "No updates yet. ")));
-      e.appendChild(document.createTextNode(L("الرادار يجلبها من المصادر الرسمية كل ساعة.", "The radar fetches them from the official sources every hour.")));
+      e.appendChild(document.createTextNode(L("توقف تحديث الموقع يوم 27 ديسمبر 2026.", "This site stopped updating on 27 December 2026.")));
       state.appendChild(e);
     }
     var frag = document.createDocumentFragment();
