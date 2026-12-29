@@ -65,7 +65,7 @@
     st.q = (p.get("q") || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 80);
     st.since = RANGES.some(function (r) { return r[0] && r[0] === p.get("d"); }) ? p.get("d") : "";
     st.sort = SORTS[p.get("sort")] ? p.get("sort") : "new";
-    st.newOnly = false;   // an archive has nothing new, so its switch is hidden
+    st.newOnly = p.get("new") === "1";
     st.all = p.get("all") === "1";
     $("q").value = st.q;
   }
@@ -331,7 +331,7 @@
       } else if (st.newOnly && !(st.type || st.sev || st.q || st.since)) {
         e.appendChild(el("b", null, lastVisit ? L("لا جديد منذ زيارتك الأخيرة. ", "Nothing new since your last visit. ")
           : L("لم يصل شيء في آخر ", "Nothing arrived in the last ") + R.countL(FIRST_VISIT_H, ["ساعة", "ساعتين", "ساعات", "ساعة"], ["hour", "hours"]) + ". "));
-        e.appendChild(document.createTextNode(L("توقف تحديث الموقع يوم 27 ديسمبر 2026.", "This site stopped updating on 27 December 2026.")));
+        e.appendChild(document.createTextNode(L("الرادار يتحدث كل ساعة، أو أطفئ «الجديد فقط» لترى كل ما رصدناه.", "The radar updates hourly. Turn off “New only” to see everything.")));
       } else {
         e.appendChild(el("b", null, st.q ? L("لا نتائج لـ «", "No results for “") + st.q + L("». ", "”. ") : L("لا توجد نتائج مطابقة. ", "No matching results. ")));
         e.appendChild(document.createTextNode(st.q
@@ -546,7 +546,7 @@
       ["crit", vul.filter(function (it) { return it.severity === "critical"; }).length, L("ثغرة حرجة", "critical vulnerabilities"), "critical", function () { st.type = "vul"; st.sev = "critical"; st.stat = ""; }],
       ["expl", vul.filter(function (it) { return it.expl === "confirmed"; }).length, L("ثبت استغلالها", "known exploited"), "critical", function () { st.type = "vul"; st.stat = "expl"; st.sev = ""; }],
       ["fixed", vul.filter(function (it) { return it.fix === "fixed"; }).length, L("صدر لها إصلاح موثّق", "with a documented fix"), "low", function () { st.type = "vul"; st.stat = "fixed"; st.sev = ""; }],
-      ["news", all.filter(function (it) { return it.type !== "vul" && ageH(it) <= 24; }).length, L("خبر وتحديث في آخر يوم رصد", "news items and updates on the last day tracked"), "news", function () { st.type = ""; st.sev = ""; st.stat = ""; st.since = "24h"; }]
+      ["news", all.filter(function (it) { return it.type !== "vul" && ageH(it) <= 24; }).length, L("خبر وتحديث في آخر 24 ساعة", "news items and updates in 24 hours"), "news", function () { st.type = ""; st.sev = ""; st.stat = ""; st.since = "24h"; }]
     ];
     var ul = $("kpis"); ul.textContent = "";
     rows.forEach(function (r) {
@@ -559,7 +559,7 @@
     var up = $("updated"); up.textContent = "";
     up.appendChild(document.createTextNode(L("آخر تحديث للبيانات: ", "Data last updated: ")));
     var t = el("time", null, R.dateF.format(genAt) + L("، الساعة ", ", ") + R.timeF.format(genAt)); t.dateTime = new Date(genAt).toISOString(); up.appendChild(t);
-    up.appendChild(document.createTextNode(L(". توقف التحديث بعدها.", ". Updates stopped after that.")));
+    up.appendChild(document.createTextNode(L(". يتحدث تلقائياً كل ساعة تقريباً، وليس لحظياً.", ". Updates automatically about once an hour, not in real time.")));
   }
   // suggestions that would find nothing in today's data are skipped, so a suggestion never leads to an empty list
   function renderSugg() {

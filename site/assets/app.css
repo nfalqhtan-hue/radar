@@ -517,9 +517,3 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
   .brand, .nav a, .nav-more > summary, .export-btn { min-height: 44px; }
   .icon-btn { width: 44px; height: 44px; }
 }
-/* ===== أرشيف ٢٠٢٦-١٢-٢٧: سطر أعلى كل صفحة يقول إن التحديث توقف ===== */
-.ended { background: var(--ink-2); color: var(--ink-text); border-bottom: 1px solid var(--ink-line-2); }
-.ended p { margin-block: 0; padding-block: 10px; font-size: 14.5px; line-height: 1.6; }
-.ended b { color: var(--dk-accent); font-weight: 700; margin-inline-end: 6px; }
-.status.ended { background: none; border: 0; color: inherit; }
-.status.ended .status-dot { background: var(--ink-muted); box-shadow: none; animation: none; }
